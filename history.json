@@ -1,0 +1,112 @@
+[
+{
+"date": "2026-12-11",
+"symbol": "POONAWALLA",
+"name": "Poonawalla Fincorp Limited",
+"pattern": "Bull flag",
+"entry": 510.28,
+"stop": 488.35,
+"target": 645.9,
+"score": 90.4,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "AJAXENGG",
+"name": "Ajax Engineering Limited",
+"pattern": "Bull flag",
+"entry": 609.47,
+"stop": 581.9,
+"target": 718.9,
+"score": 88.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "APOLLOHOSP",
+"name": "Apollo Hospitals Enterprise Limited",
+"pattern": "Cup & handle",
+"entry": 9440.74,
+"stop": 9204.72,
+"target": 11018.0,
+"score": 87.9,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "SHREEJISPG",
+"name": "Shreeji Shipping Global Limited",
+"pattern": "Bull flag",
+"entry": 937.91,
+"stop": 911.9,
+"target": 1117.95,
+"score": 87.3,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "INDIGO",
+"name": "InterGlobe Aviation Limited",
+"pattern": "Cup & handle",
+"entry": 5782.29,
+"stop": 5429.0,
+"target": 6808.6,
+"score": 86.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "ATHERENERG",
+"name": "Ather Energy Limited",
+"pattern": "Pennant",
+"entry": 2046.12,
+"stop": 1932.6,
+"target": 2417.0,
+"score": 86.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "GHCLTEXTIL",
+"name": "GHCL Textiles Limited",
+"pattern": "Pennant",
+"entry": 158.98,
+"stop": 147.78,
+"target": 210.09,
+"score": 86.5,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "ICICIBANK",
+"name": "ICICI Bank Limited",
+"pattern": "Bull flag",
+"entry": 1686.64,
+"stop": 1610.3,
+"target": 2005.3,
+"score": 86.4,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "LGEINDIA",
+"name": "LG Electronics India Limited",
+"pattern": "Bull flag",
+"entry": 1779.92,
+"stop": 1720.2,
+"target": 2020.1,
+"score": 85.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "GCSL",
+"name": "Gretex Corporate Services Limited",
+"pattern": "Bull flag",
+"entry": 896.35,
+"stop": 862.05,
+"target": 1033.52,
+"score": 85.5,
+"result": "waiting"
+}
+]
