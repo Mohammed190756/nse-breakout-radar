@@ -15,6 +15,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine as E
+import tf as TF
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -241,7 +242,7 @@ def update_history(hist: list, data: dict) -> list:
                 res, exitp = "stopped", s; break
             if fut.High.iloc[j] >= tg:
                 res, exitp = "target", tg; break
-        if res == "open" and len(fut) - trig > 30:
+        if res == "open" and len(fut) - trig > p.get("hold", 30):
             res = "expired"
         p["result"] = res
         p["last"] = round(exitp, 2)
@@ -294,11 +295,12 @@ def main():
     if a.limit:
         uni = uni.head(a.limit)
     info = uni.set_index("symbol")[["name", "exch"]].to_dict("index")
-    data, LV, LIFE = {}, {}, {}
+    data, LV, LIFE, MON = {}, {}, {}, {}
     for sym, full in download_full(uni):
         data[sym] = full.iloc[-KEEP_BARS:]
         LV[sym] = levels(full)
         LIFE[sym] = weekly(full)
+        MON[sym] = TF.resample(full, "ME")
     if not data:
         sys.exit("no data downloaded")
     asof = max(df.index[-1] for df in data.values())
@@ -331,47 +333,72 @@ def main():
     r6 = {s: df.Close.iloc[-1] / df.Close.iloc[-min(126, len(df) - 1)] - 1 for s, df in data.items()}
     rs = pd.Series(r6).rank(pct=True) * 100
 
+    # every stock is scanned on three timeframes: monthly (long-term), weekly (medium-term), daily (short-term)
     setups = []
     for s, df in data.items():
+        liq = float((df.Close * df.Volume).iloc[-20:].mean() / 1e7)
+        if liq < 1.0:
+            continue
+        rsv = float(rs.get(s, 50))
+        found = []
         try:
-            r = E.scan_stock(df, rs_pct=float(rs.get(s, 50)), min_value_cr=1.0)
+            r = E.scan_stock(df, rs_pct=rsv, min_value_cr=1.0)
+            if r:
+                r["tf"] = "D"; found.append(r)
         except Exception:
-            r = None
-        if r:
+            pass
+        try:
+            m = MON[s]
+            cands = [x for x in (TF.ath_breakout(m, rsv), TF.scan_tf(m, rsv, "M") if len(m) >= 36 else None) if x]
+            if cands:
+                found.append(max(cands, key=lambda x: x["score"]))
+        except Exception as e:
+            print("monthly scan failed", s, e)
+        try:
+            if len(LIFE[s]) >= 60:
+                r = TF.scan_tf(LIFE[s], rsv, "W")
+                if r:
+                    found.append(r)
+        except Exception as e:
+            print("weekly scan failed", s, e)
+        for r in found:
             r["symbol"] = s; r["name"] = info.get(s, {}).get("name", s); r["exch"] = info.get(s, {}).get("exch", "NSE")
-            r["rs"] = round(float(rs.get(s, 50)), 0)
-            r["group"] = band_of(r["close"], LV[s])
+            r["rs"] = round(rsv, 0); r["value_cr"] = liq; r["price"] = float(df.Close.iloc[-1])
+            r["zone"] = band_of(float(df.Close.iloc[-1]), LV[s])
             setups.append(r)
     print("setups found:", len(setups))
     if not setups:
         sys.exit("no setups")
     S = pd.DataFrame(setups).sort_values("score", ascending=False)
+    print("setups by timeframe:", S.tf.value_counts().to_dict())
     S.drop(columns=["lines"]).to_csv(os.path.join(a.out, "all_setups.csv"), index=False)
 
-    # ---- 20 picks in 5 groups: 3 each 20–30% from the all-time high / 52-week high / all-time low /
-    #      52-week low, the rest from the middle range (empty slots are filled from the middle range)
-    elig = S[(S.status.isin(["Near breakout", "Breakout today"])) & (S.value_cr >= a.min_value_cr) & (S.rr >= 2.0)
-             & (S.dist <= 0.03)]
-    grp = {}
-    for _, label in BANDS:
-        for s_ in elig[elig.group == label].symbol[:3]:
-            grp[s_] = label
-    for s_ in list(elig[elig.group == G_MID].symbol) + list(elig.symbol):
-        if len(grp) >= a.top:
-            break
-        if s_ not in grp:
-            grp[s_] = G_MID
-    ORDER = [G_ATH, G_H52, G_ATL, G_L52, G_MID]
-    picks = elig[elig.symbol.isin(list(grp))].copy()
-    picks["group"] = picks.symbol.map(grp)
-    picks["g_order"] = picks.group.map(ORDER.index)
-    picks = picks.sort_values(["g_order", "score"], ascending=[True, False])
-    print("groups:", picks.group.value_counts().to_dict())
-    watch = S[~S.symbol.isin(picks.symbol)].head(40)
+    # ---- 20 picks, strict priority: long-term (monthly / all-time-high) breakouts first, then weekly, then daily
+    LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
+    maxd = S.tf.map({"D": 0.03, "W": 0.05, "M": 0.05})
+    elig = S[S.status.isin(LIVE) & (S.value_cr >= a.min_value_cr) & (S.rr >= 2.0) & (S.dist <= maxd) & (S.price >= 20)
+             & (S.score >= 50)]
+    TIERS = [("M", "Long-term — all-time / multi-year highs & monthly breakouts"),
+             ("W", "Medium-term — weekly breakouts"), ("D", "Short-term — daily breakouts")]
+    HOLD = {"M": 250, "W": 90, "D": 30}
+    chosen = []
+    for tfk, _ in TIERS:
+        for i, r in elig[elig.tf == tfk].iterrows():
+            if len(chosen) >= a.top:
+                break
+            if r.symbol not in {S.at[j, "symbol"] for j in chosen}:
+                chosen.append(i)
+    picks = S.loc[chosen].copy()
+    picks["group"] = picks.tf.map(dict(TIERS))
+    print("picks by timeframe:", picks.tf.value_counts().to_dict())
+    rest = S[~S.symbol.isin(picks.symbol)].copy()
+    rest["t_order"] = rest.tf.map({"M": 0, "W": 1, "D": 2})
+    watch = rest.sort_values(["t_order", "score"], ascending=[True, False]).drop_duplicates("symbol").head(40)
     BT = load_backtest(a.out)
 
-    def chart_data(sym, n=180):
-        df = E.prepare(data[sym].iloc[-400:]).iloc[-n:]
+    def chart_data(sym, tfk="D"):
+        src, n = {"D": (data[sym], 180), "W": (LIFE[sym], 104), "M": (MON[sym], 120)}[tfk]
+        df = E.prepare(src.iloc[-400:]).iloc[-n:]
         return dict(t=[str(i.date()) for i in df.index], o=df.Open.round(2).tolist(), h=df.High.round(2).tolist(),
                     l=df.Low.round(2).tolist(), c=df.Close.round(2).tolist(), v=df.Volume.astype(int).tolist(),
                     sma50=[None if pd.isna(x) else round(x, 2) for x in df.sma50])
@@ -384,17 +411,23 @@ def main():
     def pack(r, chart=True):
         p = {k: r[k] for k in ["symbol", "name", "exch", "pattern", "status", "close", "R", "entry", "stop", "target", "rr",
                                "risk_pct", "dist", "score", "notes", "rs", "value_cr", "vol_ratio", "above200", "also",
-                               "lines", "start", "group"]}
+                               "lines", "start", "tf", "zone"]}
+        p["group"] = r.get("group", "")
+        p["hold"] = HOLD[r["tf"]]
         for k in ["close", "R", "entry", "stop", "target"]:
             p[k] = round(float(p[k]), 2)
         for k in ["rr", "risk_pct", "dist", "value_cr", "vol_ratio"]:
             p[k] = None if p[k] is None or pd.isna(p[k]) else round(float(p[k]), 3)
+        p["also"] = p["also"] if isinstance(p["also"], list) else []
+        for k, v in list(p.items()):                       # no NaN in the JSON
+            if isinstance(v, float) and not np.isfinite(v):
+                p[k] = None
         if r["symbol"] in LV:
             p.update(LV[r["symbol"]])
         if chart:
-            p["chart"] = chart_data(r["symbol"])
+            p["chart"] = chart_data(r["symbol"], r["tf"])
             p["life"] = life_data(r["symbol"])
-            p["bt"] = bt_for(BT, float(r["score"]), r["pattern"], r["group"])
+            p["bt"] = bt_for(BT, float(r["score"]), r["pattern"], r["zone"]) if r["tf"] == "D" else None
         else:
             p.pop("lines", None)
         return p
@@ -415,6 +448,7 @@ def main():
     for p in out["picks"]:
         if (out["asof"], p["symbol"]) not in have:
             hist.append(dict(date=out["asof"], symbol=p["symbol"], name=p["name"], pattern=p["pattern"], group=p["group"],
+                             tf=p["tf"], hold=p["hold"],
                              entry=p["entry"], stop=p["stop"], target=p["target"], score=p["score"], result="waiting"))
     out["track_record"] = stats(hist)
     json.dump(hist, open(hist_path, "w"), indent=0)
