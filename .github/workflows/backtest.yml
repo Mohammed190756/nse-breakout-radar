@@ -45,12 +45,12 @@ jobs:
           path: bt
           merge-multiple: true
       - name: Combine the slices
-        run: python backtest.py --merge bt
+        run: python backtest.py --merge bt && rm -rf bt backtest_signals.csv.gz
       - name: Save results
         run: |
           git config user.name "breakout-bot"
           git config user.email "$(git log -50 --author=breakout-bot --format=%ae | head -1)"
           git add backtest.json
           git diff --cached --quiet || git commit -m "Lifetime back-test"
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push
