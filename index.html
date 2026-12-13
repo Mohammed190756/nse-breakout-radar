@@ -39,6 +39,8 @@ h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
 .chart .mk,.chart .zt,.chart .zl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .tip{display:none;position:absolute;left:8px;bottom:6px;background:rgba(28,36,48,.88);color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.gnav{display:flex;flex-wrap:wrap;gap:6px}.gnav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--navy);text-decoration:none;font-size:13px;font-weight:600}.gnav a b{background:var(--navy);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:11.5px}
+.gh{margin:14px 0 0;padding-bottom:6px;border-bottom:2px solid var(--navy);font-size:18px;scroll-margin-top:10px}.gh small{font-size:12px;color:var(--mute);font-weight:500}
 .why{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.why summary{font-weight:700;color:var(--navy);cursor:pointer}
 .why dl{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;margin:8px 0 2px;font-size:12.8px}.why dt{font-weight:650;color:#3a4450}.why dd{margin:0}
 @media(max-width:600px){.why dl{grid-template-columns:1fr}.why dt{margin-top:4px}}
@@ -80,6 +82,7 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
   <section id="how" class="hide"><div class="how">
     <h3>How to read a pick</h3>
     <ul>
+      <li><b>Five groups, 20 picks a day</b> — 3 stocks 20–30% below their all-time high, 3 stocks 20–30% below their 52-week high, 3 stocks 20–30% above their all-time low, 3 stocks 20–30% above their 52-week low, and the rest from the middle range. Within each group the highest breakout scores are chosen. When a group has no qualifying setup that day, its places go to the next-best middle-range stocks.</li>
       <li><b>The chart</b> — the shaded beige area is the pattern; brown lines are the pattern lines; the thick black line is the breakout level. To the right of the dotted "Next sessions" line, the green box is the reward zone (entry to target), the red box is the risk zone (entry to stop), and the dashed arrow shows the expected path and time to the target. Touch or hover a candle to see its prices.</li>
       <li><b>Breakout level</b> — the ceiling of the pattern. <b>Entry</b> is 0.3% above it: place a <b>stop-limit buy</b> (or a GTT order) there for the next session. If the price never trades above it, there is no trade.</li>
       <li><b>Stop</b> — exit if the price trades below it. It sits under the pattern's support and is never closer than normal daily noise.</li>
@@ -290,7 +293,10 @@ async function load(){
     document.getElementById('kpis').innerHTML=
       `<div class="kpi regime"><div class="l">Market regime (Nifty 50)</div><div class="v ${rc}">${r.label||'Not available today'}</div>${r.nifty?`<div class="note">Nifty ${fmt(r.nifty,1)} (${r.chg1d>0?'+':''}${r.chg1d}% today) · ${r.above50?'above':'below'} 50-DMA · ${r.above200?'above':'below'} 200-DMA</div>`:''}</div>`+
       kpi('Data as of',d.asof)+kpi('Picks',d.picks.length)+kpi('Setups found',d.setups);
-    document.getElementById('cards').innerHTML=d.picks.length?d.picks.map(card).join(''):'<div class="how">No setup met all the filters today. See the watchlist.</div>';
+    const GS=[...new Set(d.picks.map(p=>p.group||''))], gid=g=>'g'+GS.indexOf(g);
+    let html=GS.length>1?'<nav class="gnav">'+GS.map(g=>`<a href="#${gid(g)}">${esc(g||'Picks')} <b>${d.picks.filter(p=>(p.group||'')===g).length}</b></a>`).join('')+'</nav>':'';
+    let last=null; d.picks.forEach((p,i)=>{const g=p.group||''; if(GS.length>1&&g!==last){html+=`<h2 class="gh" id="${gid(g)}">${esc(g)} <small>${(k=>k+(k===1?' stock':' stocks'))(d.picks.filter(x=>(x.group||'')===g).length)}</small></h2>`; last=g;} html+=card(p,i);});
+    document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
     d.picks.forEach((p,i)=>drawChart(document.getElementById('ch'+i),p));
     sortable(document.getElementById('wtable'),d.watchlist,[
       {k:'symbol',h:'Symbol'},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
