@@ -541,7 +541,7 @@ def main():
     def best_theme(r):
         ths = sorted(theme_of(r.symbol, r["name"], r.industry, T), key=lambda t: rank.get(t, 99))
         return ths[0] if ths else ""
-    S["theme"] = [best_theme(r) for _, r in S.iterrows()]
+    S["theme"] = [best_theme(r) for _, r in S.iterrows()]          # shown on the card for information only
     S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
     S.drop(columns=["lines"]).to_csv(os.path.join(a.out, "all_setups.csv"), index=False)
 
@@ -553,22 +553,16 @@ def main():
     TIERS = [("M", "long-term (monthly / all-time highs)"), ("W", "medium-term (weekly)"), ("D", "short-term (daily)")]
     HOLD = {"M": 250, "W": 90, "D": 30}
     TNAME = dict(TIERS)
-    MAX_PER_THEME = 4
-    chosen, per_theme, label = [], {}, {}
-    for themed in (True, False):                   # trending themes first, then everything else
-        for tfk, _ in TIERS:                       # within each: long-term, then weekly, then daily
-            pool = elig[(elig.tf == tfk) & ((elig.theme != "") == themed)]
-            pool = pool.sort_values(["theme_rank", "score"], ascending=[True, False]) if themed else pool
-            for i, r in pool.iterrows():
-                if len(chosen) >= a.top:
-                    break
-                if r.symbol in {S.at[j, "symbol"] for j in chosen}:
-                    continue
-                if themed and per_theme.get(r.theme, 0) >= MAX_PER_THEME:
-                    continue
-                chosen.append(i)
-                per_theme[r.theme] = per_theme.get(r.theme, 0) + 1
-                label[i] = ("Trending themes · " if themed else "Other sectors · ") + TNAME[tfk]
+    chosen, label = [], {}
+    for tfk, _ in TIERS:                           # long-term, then weekly, then daily; best score first
+        pool = elig[elig.tf == tfk].sort_values("score", ascending=False)
+        for i, r in pool.iterrows():
+            if len(chosen) >= a.top:
+                break
+            if r.symbol in {S.at[j, "symbol"] for j in chosen}:
+                continue
+            chosen.append(i)
+            label[i] = TNAME[tfk][0].upper() + TNAME[tfk][1:]
     picks = S.loc[chosen].copy()
     picks["group"] = [label[i] for i in chosen]
     print("picks by timeframe:", picks.tf.value_counts().to_dict())
