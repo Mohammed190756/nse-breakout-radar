@@ -37,7 +37,15 @@ h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
 .chart .zl{font-size:10.5px;fill:#7a6a3e}.chart .zt{font-size:12px;font-weight:700;text-anchor:middle}
 .chart .ax{font-size:10px;fill:#6b7685}.chart .lb{font-size:10px;fill:#fff;font-weight:600}.chart .mk{font-size:11px;font-weight:700}.chart .ib{font-size:11px;fill:#1c2430}@media(max-width:600px){.chart .ib{font-size:9.6px}}
 .chart .mk,.chart .zt,.chart .zl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
-.tip{display:none;position:absolute;left:8px;bottom:6px;background:rgba(28,36,48,.88);color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none}
+.scroll{overflow-x:auto}
+.tipline{font-size:11.5px;color:var(--mute);min-height:16px;font-variant-numeric:tabular-nums}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--navy);font-size:13.5px;margin-top:4px}.ptitle small{font-weight:500;color:var(--mute);font-size:12px}
+.lchart{height:250px;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:pan-y}@media(max-width:600px){.lchart{height:210px}}.lchart svg{display:block}.lchart .ax{font-size:10px;fill:#6b7685}.lchart .lb{font-size:10px;fill:#fff;font-weight:600}
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:600px){.life{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.life div{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.life b{display:block;font-size:14px;color:var(--ink)}.life i{font-style:normal;font-weight:600}
+.cap{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#3a4450}.cap span{white-space:nowrap}.cap i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bt{background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:7px 10px;font-size:12.8px}
+table.btt{border-collapse:collapse;width:100%;font-size:13px;background:#fff}table.btt th,table.btt td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}table.btt th:first-child,table.btt td:first-child{text-align:left}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .gnav{display:flex;flex-wrap:wrap;gap:6px}.gnav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--navy);text-decoration:none;font-size:13px;font-weight:600}.gnav a b{background:var(--navy);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:11.5px}
 .gh{margin:14px 0 0;padding-bottom:6px;border-bottom:2px solid var(--navy);font-size:18px;scroll-margin-top:10px}.gh small{font-size:12px;color:var(--mute);font-weight:500}
@@ -65,8 +73,8 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
 </head>
 <body>
 <header>
-  <h1>NSE Breakout Radar</h1>
-  <div class="sub" id="sub">Next-session breakout candidates from every NSE stock · updated each trading day after the close</div>
+  <h1>India Breakout Radar</h1>
+  <div class="sub" id="sub">Next-session breakout candidates from every NSE and BSE stock · updated each trading day after the close</div>
 </header>
 <main>
   <div class="bar" id="kpis"></div>
@@ -78,7 +86,7 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
   </div>
   <section id="picks"><div class="grid" id="cards"></div></section>
   <section id="watch" class="hide"><p class="note">Next 40 setups by score — not yet ready, too illiquid for the main list, or with lower reward-to-risk. Click a column to sort.</p><div id="wtable"></div></section>
-  <section id="record" class="hide"><div class="bar" id="trk"></div><div id="htable"></div></section>
+  <section id="record" class="hide"><h3 style="margin:4px 0">This app's own picks</h3><div class="bar" id="trk"></div><div id="htable"></div><div id="bttab"></div></section>
   <section id="how" class="hide"><div class="how">
     <h3>How to read a pick</h3>
     <ul>
@@ -164,15 +172,11 @@ function drawChart(el,p){
     let ps=idx[p.start]; if(ps==null) ps=ch.t.findIndex(d=>d>=p.start); if(ps<0||ps==null) ps=n-20;
     const zs=Math.max(ps,i0);
     s+=`<rect x="${X(zs)-bw/2}" y="${mT}" width="${X(n-1)-X(zs)+bw}" height="${pH}" fill="#f4e7c8" opacity=".45"/>`;
-    s+=`<text x="${X(zs)+2}" y="${mT+11}" class="zl">${esc(p.pattern)} — pattern zone</text>`;
     // future zones
     const fx0=X(n-1)+bw/2, fx1=X(n-1+fut);
     s+=`<rect x="${fx0}" y="${Y(p.target)}" width="${fx1-fx0}" height="${Y(p.entry)-Y(p.target)}" fill="#1e7b4a" opacity=".11"/>`;
     s+=`<rect x="${fx0}" y="${Y(p.entry)}" width="${fx1-fx0}" height="${Y(p.stop)-Y(p.entry)}" fill="#b03a2e" opacity=".11"/>`;
     s+=`<line x1="${fx0}" x2="${fx0}" y1="${mT}" y2="${vY0}" stroke="#555" stroke-dasharray="2 3"/>`;
-    s+=`<text x="${fx0+3}" y="${mT+pH-4}" class="zl">Next sessions →</text>`;
-    s+=`<text x="${(fx0+fx1)/2}" y="${(Y(p.target)+Y(p.entry))/2+4}" class="zt" fill="#1e7b4a">Reward +${((p.target/p.entry-1)*100).toFixed(0)}%</text>`;
-    if(Y(p.stop)-Y(p.entry)>13) s+=`<text x="${(fx0+fx1)/2}" y="${(Y(p.entry)+Y(p.stop))/2+4}" class="zt" fill="#b03a2e">Risk −${((1-p.stop/p.entry)*100).toFixed(1)}%</text>`;
     // grid
     for(let k=0;k<5;k++){const v=bot+(top-bot)*k/4; s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/>`}
     // months
@@ -192,11 +196,10 @@ function drawChart(el,p){
       s+=`<rect x="${x-w/2}" y="${Yv(ch.v[k])}" width="${w}" height="${vY0-Yv(ch.v[k])}" fill="${up?'#9fd3b5':'#eab0aa'}"/>`;}
     // volume average
     let vp=''; for(let k=i0;k<n;k++) if(va[k]!=null) vp+=(vp?'L':'M')+X(k)+' '+Math.max(vY0-volH,Yv(va[k]));
-    s+=`<path d="${vp}" fill="none" stroke="#6b7685" stroke-width="1" stroke-dasharray="3 2"/><text x="${mL+2}" y="${vY0-volH-2}" class="ax">Volume · dashed = 50-day average</text>`;
+    s+=`<path d="${vp}" fill="none" stroke="#6b7685" stroke-width="1" stroke-dasharray="3 2"/>`;
     // 50 DMA
     let mp=''; for(let k=i0;k<n;k++){const m=ch.sma50[k]; if(m!=null&&m>=bot&&m<=top) mp+=(mp?'L':'M')+X(k)+' '+Y(m)}
     s+=`<path d="${mp}" fill="none" stroke="#e67e22" stroke-width="1.3"/>`;
-    const lm=ch.sma50[n-1]; if(lm!=null&&lm>=bot&&lm<=top) s+=`<text x="${X(n-1)-4}" y="${Y(lm)+12}" class="ax" text-anchor="end" fill="#c0601a">50-DMA</text>`;
     // pattern lines
     (p.lines||[]).forEach(seg=>{ if(seg.length<2) return; let [a,b]=[seg[0],seg[seg.length-1]];
       let ia=idx[a[0]], ib=idx[b[0]]; if(ib==null) return; if(ia==null) ia=i0;
@@ -205,39 +208,68 @@ function drawChart(el,p){
       s+=`<line x1="${X(xa)}" y1="${Y(ya)}" x2="${X(ib)}" y2="${Y(b[1])}" stroke="#7a5a12" stroke-width="2"/>`;});
     // breakout marker
     const xl=X(n-1);
-    if(p.status!=='Near breakout'){ s+=`<path d="M${xl} ${Y(ch.l[n-1])+6} l-5 9 h10 z" fill="#1e7b4a"/><text x="${xl}" y="${Y(ch.l[n-1])+26}" class="mk" text-anchor="end" fill="#1e7b4a">Breakout</text>`; }
-    else { s+=`<text x="${Math.max(X(zs)-4,sm?150:180)}" y="${Y(p.R)-5}" class="mk" text-anchor="end" fill="#1c2430">${(p.dist*100).toFixed(1)}% below breakout →</text>`; }
+    if(p.status!=='Near breakout'){ s+=`<path d="M${xl} ${Y(ch.l[n-1])+6} l-5 9 h10 z" fill="#1e7b4a"/>`; }
     // projection arrow
     const tx=X(n-1+Math.min(fut-1,Math.round(tMid))), ty=Y(p.target);
     s+=`<defs><marker id="ah${el.id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e7b4a"/></marker></defs>`;
     s+=`<path d="M${xl} ${Y(ch.c[n-1])} L${tx} ${ty+3}" stroke="#1e7b4a" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#ah${el.id})"/>`;
-    s+=`<text x="${sm?(fx0+fx1)/2:fx1-2}" y="${sm?(Y(p.target)+Y(p.entry))/2+20:ty+15}" class="mk" text-anchor="${sm?'middle':'end'}" fill="#1e7b4a">~${tLo}–${tHi}${sm?'d':' trading days'}</text>`;
     // right labels with collision avoidance
     const labs=lv.map(o=>({...o,y:Y(o.v)})).sort((a,b)=>a.y-b.y); const gap=15;
     for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<gap) labs[k].y=labs[k-1].y+gap;
     for(let k=labs.length-2;k>=0;k--) if(labs[k+1].y>mT+pH+4&&labs[k+1].y-labs[k].y<gap) labs[k].y=labs[k+1].y-gap;
     labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${sm?({'6-mo high':'6M hi','6-mo low':'6M lo','52W high':'52W hi','52W low':'52W lo','Breakout':'Level','Target':'Tgt'}[o.t]||o.t):o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
-    if(p.ath!=null){
-      const cl=ch.c[n-1], f=v=>'₹'+(v>=1000?Math.round(v).toLocaleString('en-IN'):v.toFixed(v<100?2:1));
-      const d=(v,hi)=>{const q=(hi?(1-cl/v):(cl/v-1))*100; return q<0.5?(hi?'at the high':'at the low'):q.toFixed(1)+'% '+(hi?'below':'above')};
-      const rows=[['All-time high',p.ath,1],['All-time low',p.atl,0],['52-week high',p.hi52,1],['52-week low',p.lo52,0]];
-      const bw2=sm?168:214, bh=rows.length*16+12, xs=[mL+6, (fx0-bw2)/2, fx0-bw2-6], ys=[mT+16, mT+pH-bh-4];
-      let best=null;
-      for(const bx of xs) for(const by of ys){ let c=0;
-        for(let k=i0;k<n;k++){const x=X(k); if(x<bx-2||x>bx+bw2+2) continue; if(Y(ch.l[k])>=by-2&&Y(ch.h[k])<=by+bh+2) c++;}
-        const ly=Y(p.target)+2; if(bx+bw2>fx1-150&&by<ly+18&&by+bh>ly) c+=40;
-        if(!best||c<best.c) best={bx,by,c}; }
-      s+=`<g transform="translate(${best.bx},${best.by})"><rect width="${bw2}" height="${bh}" rx="6" fill="#fff" fill-opacity=".93" stroke="#c9d1db"/>`+
-        rows.map((r,j)=>`<text x="8" y="${17+j*16}" class="ib"><tspan font-weight="700">${r[0]}</tspan> ${f(r[1])}<tspan fill="${r[2]?'#b03a2e':'#1e7b4a'}" dx="4">${d(r[1],r[2])}</tspan></text>`).join('')+`</g>`;
-    }
     s+=`<line id="cx" x1="0" x2="0" y1="${mT}" y2="${vY0}" stroke="#333" stroke-width=".6" opacity="0"/>`;
-    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg><div class="tip"></div>`;
-    const svg=el.querySelector('svg'), tip=el.querySelector('.tip'), cx=svg.querySelector('#cx');
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg>`;
+    const svg=el.querySelector('svg'), tip=document.getElementById('tl'+el.id), cx=svg.querySelector('#cx');
     const mv=e=>{const r=svg.getBoundingClientRect(); const k=Math.round((e.clientX-r.left-mL)/bw-0.5)+i0;
-      if(k<i0||k>=n){tip.style.display='none';cx.setAttribute('opacity',0);return}
+      if(k<i0||k>=n){tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0);return}
       cx.setAttribute('x1',X(k));cx.setAttribute('x2',X(k));cx.setAttribute('opacity',1);
-      tip.style.display='block'; tip.textContent=`${ch.t[k]}  O ${fmt(ch.o[k])}  H ${fmt(ch.h[k])}  L ${fmt(ch.l[k])}  C ${fmt(ch.c[k])}`;};
-    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{tip.style.display='none';cx.setAttribute('opacity',0)});
+      tip.textContent=`${ch.t[k]}  O ${fmt(ch.o[k])}  H ${fmt(ch.h[k])}  L ${fmt(ch.l[k])}  C ${fmt(ch.c[k])}`;};
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0)});
+    tip.textContent=tip.dataset.d;
+  };
+  draw(); let lw=el.clientWidth; new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el);
+}
+function drawLife(el,p){
+  const L=p.life; if(!el) return; if(!L||!L.t||L.t.length<2){el.innerHTML='<div class="note" style="padding:10px">Lifetime chart unavailable</div>';return;}
+  const draw=()=>{
+    const W=el.clientWidth||600, H=el.clientHeight||250, sm=W<480, mL=4, mR=sm?80:96, mT=8, mB=18, pH=H-mT-mB;
+    const n=L.t.length, bw=(W-mL-mR)/n, X=i=>mL+(i+0.5)*bw;
+    const lv=[{v:p.ath,c:'#b03a2e',d:'1 3',t:'ATH'},{v:p.atl,c:'#1e7b4a',d:'1 3',t:'ATL'},{v:p.hi52,c:'#8a94a0',d:'4 3',t:sm?'52W hi':'52W high'},{v:p.lo52,c:'#8a94a0',d:'4 3',t:sm?'52W lo':'52W low'},
+      {v:p.target,c:'#1e7b4a',d:'6 3',t:sm?'Tgt':'Target'},{v:p.entry,c:'#1f5fa8',d:'',t:'Entry'},{v:p.stop,c:'#b03a2e',d:'6 3',t:'Stop'}].filter(o=>o.v>0);
+    let top=Math.max(...L.h,...lv.map(o=>o.v)), bot=Math.min(...L.l,...lv.map(o=>o.v));
+    const lg=top/bot>8, f=v=>lg?Math.log(v):v, T=f(top*1.03), B=f(lg?bot/1.08:bot-(top-bot)*0.03);
+    const Y=v=>mT+(T-f(v))/(T-B)*pH;
+    let s='', up='', dn='';
+    // years along the bottom
+    let lastX=-99; for(let k=1;k<n;k++){ if(L.t[k].slice(0,4)!==L.t[k-1].slice(0,4)){ const x=X(k); s+=`<line x1="${x}" x2="${x}" y1="${mT}" y2="${mT+pH}" stroke="#f1f3f5"/>`;
+      if(x>16&&x<W-mR-14&&x-lastX>(sm?34:40)){ s+=`<text x="${x}" y="${H-5}" class="ax" text-anchor="middle">${L.t[k].slice(0,4)}</text>`; lastX=x; } } }
+    // the 6 months shown in the zoom panel
+    const z0=p.chart&&p.chart.t?L.t.findIndex(d=>d>=p.chart.t[0]):-1;
+    if(z0>=0) s+=`<rect x="${X(z0)-bw/2}" y="${mT}" width="${X(n-1)-X(z0)+bw}" height="${pH}" fill="#dbe8f7" opacity=".55"/>`;
+    // weekly bars
+    const wd=Math.max(0.7,Math.min(bw*0.7,6));
+    for(let k=0;k<n;k++){ const x=X(k).toFixed(1), seg=`M${x} ${Y(L.h[k]).toFixed(1)}V${Y(L.l[k]).toFixed(1)}`; if(L.c[k]>=L.o[k]) up+=seg; else dn+=seg; }
+    s+=`<path d="${up}" stroke="#26a269" stroke-width="${wd}" fill="none"/><path d="${dn}" stroke="#c0392b" stroke-width="${wd}" fill="none"/>`;
+    // level lines
+    lv.forEach(o=>s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(o.v)}" y2="${Y(o.v)}" stroke="${o.c}" stroke-width="1.1" ${o.d?`stroke-dasharray="${o.d}"`:''}/>`);
+    // mark the all-time high and low
+    const wk=d=>{if(!d) return -1; let k=L.t.findIndex(t=>t>=d); return k<0?n-1:k};
+    [[p.ath_date,p.ath,'#b03a2e'],[p.atl_date,p.atl,'#1e7b4a']].forEach(([d,v,c])=>{const k=wk(d); if(k>=0&&v) s+=`<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="1.6"/>`});
+    // labels in the right margin, pushed apart so they never overlap
+    const labs=lv.map(o=>({...o,y:Y(o.v)})).sort((a,b)=>a.y-b.y), g=14;
+    for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<g) labs[k].y=labs[k-1].y+g;
+    for(let k=labs.length-1;k>=0;k--){ const lim=k===labs.length-1?mT+pH+4:labs[k+1].y-g; if(labs[k].y>lim) labs[k].y=lim; }
+    labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
+    s+=`<line id="cx" x1="0" x2="0" y1="${mT}" y2="${mT+pH}" stroke="#333" stroke-width=".6" opacity="0"/>`;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg>`;
+    const svg=el.querySelector('svg'), tip=document.getElementById('tl'+el.id), cx=svg.querySelector('#cx');
+    const mv=e=>{const r=svg.getBoundingClientRect(); const k=Math.round((e.clientX-r.left-mL)/bw-0.5);
+      if(k<0||k>=n){tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0);return}
+      cx.setAttribute('x1',X(k));cx.setAttribute('x2',X(k));cx.setAttribute('opacity',1);
+      tip.textContent=`Week of ${L.t[k]}  O ${fmt(L.o[k])}  H ${fmt(L.h[k])}  L ${fmt(L.l[k])}  C ${fmt(L.c[k])}`;};
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0)});
+    tip.textContent=tip.dataset.d;
   };
   draw(); let lw=el.clientWidth; new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el);
 }
@@ -254,8 +286,9 @@ function why(p){
     ['Trend', trend],
     ['Breakout level', lvl],
     ['Volume', vtxt],
-    ['Strength', p.rs!=null?`Relative strength ${p.rs}/100 — it has beaten ${p.rs}% of NSE stocks over 6 months.`:''],
+    ['Strength', p.rs!=null?`Relative strength ${p.rs}/100 — it has beaten ${p.rs}% of all NSE/BSE stocks over 6 months.`:''],
     ['Reward vs risk', `Risk ${((1-p.stop/p.entry)*100).toFixed(1)}% to the stop, reward ${((p.target/p.entry-1)*100).toFixed(0)}% to the target — ${fmt(p.rr,1)}× the risk.`],
+    ...(p.bt&&p.bt.band&&p.bt.band.triggered?[['Long-term test', `Across every NSE/BSE stock's full history, setups scoring ${p.bt.band.label} hit their target in ${p.bt.band.hit_rate}% of triggered trades and were stopped in ${p.bt.band.stop_rate}% (average ${p.bt.band.avg_r>0?'+':''}${p.bt.band.avg_r}R, ${p.bt.band.triggered.toLocaleString('en-IN')} trades)`+(p.bt.pattern&&p.bt.pattern.triggered?`; ${p.pattern} setups: ${p.bt.pattern.hit_rate}% hit, ${p.bt.pattern.avg_r>0?'+':''}${p.bt.pattern.avg_r}R`:'')+(p.bt.group&&p.bt.group.triggered?`; this group: ${p.bt.group.hit_rate}% hit, ${p.bt.group.avg_r>0?'+':''}${p.bt.group.avg_r}R.`:'.')]]:[]),
     ['Time to target', `In past breakouts of this type, targets were usually reached in ${a}–${c} trading days (typically ~${b}). If the target is not hit in 30 trading days, exit at market.`]
   ].filter(r=>r[1]);
 }
@@ -278,8 +311,13 @@ function card(p,i){
      <div class="lv"><div class="l">Reward : risk</div><div class="v">${fmt(p.rr,1)} : 1</div></div>
      <div class="lv"><div class="l">Expected time</div><div class="v">${a}–${c} days</div></div>
      <div class="lv"><div class="l">Turnover</div><div class="v">₹${fmt(p.value_cr,0)} Cr/day</div></div></div>
-   <div class="chart" id="ch${i}"></div>
-   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-day avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span></div>
+   <div class="ptitle">Lifetime chart <small>${esc(p.exch||'NSE')} · listed data since ${p.since||'—'} · weekly · ${p.life&&Math.max(...p.life.h)/Math.min(...p.life.l)>8?'log scale':'linear scale'}</small></div>
+   ${p.ath!=null?`<div class="life">${[['All-time high',p.ath,p.ath_date,1],['All-time low',p.atl,p.atl_date,0],['52-week high',p.hi52,'',1],['52-week low',p.lo52,'',0]].map(r=>{const q=(r[3]?(1-p.close/r[1]):(p.close/r[1]-1))*100;return `<div>${r[0]}<b>₹${fmt(r[1])}</b><i class="${r[3]?'down':'up'}">${q<0.5?(r[3]?'at the high':'at the low'):q.toFixed(1)+'% '+(r[3]?'below':'above')}</i>${r[2]?` <span class="note">· ${r[2]}</span>`:''}</div>`}).join('')}</div>`:''}
+   <div class="lchart" id="lc${i}"></div><div class="tipline" id="tllc${i}" data-d="Touch the chart to read a week's prices. Blue shading = the 6 months shown below."></div>
+   <div class="ptitle">The breakout — last 6 months <small>daily</small></div>
+   <div class="cap"><span><i style="background:#f4e7c8"></i>${esc(p.pattern)} — pattern zone</span><span>Breakout level ₹${fmt(p.R)} · ${p.status==='Near breakout'?(p.dist*100).toFixed(1)+'% below':'closed above'}</span><span><i style="background:#cfe7d8"></i>Reward +${((p.target/p.entry-1)*100).toFixed(0)}%</span><span><i style="background:#f1d3cf"></i>Risk −${((1-p.stop/p.entry)*100).toFixed(1)}%</span><span>Dashed arrow: target in ~${timeFor(p)[0]}–${timeFor(p)[2]} trading days</span></div>
+   <div class="chart" id="ch${i}"></div><div class="tipline" id="tlch${i}" data-d="Touch the chart to read a day's prices. Right of the dotted line = the next sessions."></div>
+   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-day avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span><span><i style="background:#9fd3b5"></i>Volume · dashed = 50-day avg</span></div>
    <details class="why" open><summary>Why this breakout</summary><dl>${why(p).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>
    <div class="plan">${plan}</div></div>`;
 }
@@ -288,7 +326,7 @@ async function load(){
   const bust='?v='+Date.now();
   try{
     const d=await (await fetch('latest.json'+bust)).json();
-    document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned, ${d.setups} setups found`;
+    document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned (${(d.universe_nse||0).toLocaleString('en-IN')} NSE + ${(d.universe_bse||0).toLocaleString('en-IN')} BSE-only listed), ${d.setups} setups found`;
     const r=d.regime||{}; const rc=r.above50&&r.above200?'up':(r.above200?'amb':'down');
     document.getElementById('kpis').innerHTML=
       `<div class="kpi regime"><div class="l">Market regime (Nifty 50)</div><div class="v ${rc}">${r.label||'Not available today'}</div>${r.nifty?`<div class="note">Nifty ${fmt(r.nifty,1)} (${r.chg1d>0?'+':''}${r.chg1d}% today) · ${r.above50?'above':'below'} 50-DMA · ${r.above200?'above':'below'} 200-DMA</div>`:''}</div>`+
@@ -297,7 +335,7 @@ async function load(){
     let html=GS.length>1?'<nav class="gnav">'+GS.map(g=>`<a href="#${gid(g)}">${esc(g||'Picks')} <b>${d.picks.filter(p=>(p.group||'')===g).length}</b></a>`).join('')+'</nav>':'';
     let last=null; d.picks.forEach((p,i)=>{const g=p.group||''; if(GS.length>1&&g!==last){html+=`<h2 class="gh" id="${gid(g)}">${esc(g)} <small>${(k=>k+(k===1?' stock':' stocks'))(d.picks.filter(x=>(x.group||'')===g).length)}</small></h2>`; last=g;} html+=card(p,i);});
     document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
-    d.picks.forEach((p,i)=>drawChart(document.getElementById('ch'+i),p));
+    d.picks.forEach((p,i)=>{drawLife(document.getElementById('lc'+i),p);drawChart(document.getElementById('ch'+i),p);});
     sortable(document.getElementById('wtable'),d.watchlist,[
       {k:'symbol',h:'Symbol'},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
       {k:'close',h:'Close ₹',n:1,f:x=>fmt(x)},{k:'entry',h:'Entry ₹',n:1,f:x=>fmt(x)},{k:'stop',h:'Stop ₹',n:1,f:x=>fmt(x)},
@@ -305,6 +343,10 @@ async function load(){
     const t=d.track_record||{};
     document.getElementById('trk').innerHTML=kpi('Signals',t.signals??0)+kpi('Triggered',t.triggered??0)+kpi('Hit target',t.target_hits??0,'up')+
       kpi('Stopped',t.stopped??0,'down')+kpi('Win rate (closed)',t.win_rate==null?'—':t.win_rate+'%')+kpi('Average R',t.avg_r==null?'—':t.avg_r+'R');
+    const B=d.backtest; if(B&&B.by_score){const row=(k,x)=>x&&x.triggered?`<tr><td>${esc(k)}</td><td>${x.n.toLocaleString('en-IN')}</td><td>${x.triggered.toLocaleString('en-IN')}</td><td class="up">${x.hit_rate}%</td><td class="down">${x.stop_rate}%</td><td class="${x.avg_r>=0?'up':'down'}">${x.avg_r>0?'+':''}${x.avg_r}R</td></tr>`:'';
+      const tb=(t,rows)=>`<h4 style="margin:12px 0 4px">${t}</h4><div class="scroll"><table class="btt"><tr><th></th><th>Setups</th><th>Triggered</th><th>Hit target</th><th>Stopped</th><th>Avg result</th></tr>${rows}</table></div>`;
+      document.getElementById('bttab').innerHTML=`<h3 style="margin:18px 0 4px">Long-term test — every stock's full history</h3><p class="note">${B.stocks.toLocaleString('en-IN')} stocks, ${B.years}, checked once a week with today's exact rules (buy-stop within 5 days, then target vs stop for up to 30 trading days). ${B.triggered.toLocaleString('en-IN')} trades triggered: ${B.hit_rate}% reached the target, average ${B.avg_r>0?'+':''}${B.avg_r}R per trade (R = amount risked). Updated ${B.generated}. Past results do not guarantee future ones; delisted companies are missing from the free data, which flatters results slightly.</p>`+
+        tb('By score',B.by_score.map(x=>row(x.label,x)).join(''))+tb('By group',Object.entries(B.by_group||{}).map(([k,x])=>row(k,x)).join(''))+tb('By pattern',Object.entries(B.by_pattern||{}).sort((a,b)=>b[1].avg_r-a[1].avg_r).map(([k,x])=>row(k,x)).join(''));}
   }catch(e){document.getElementById('cards').innerHTML='<div class="err">Could not load today\'s data ('+e+'). The first scan may not have run yet.</div>';}
   try{
     const h=await (await fetch('history.json'+bust)).json();
