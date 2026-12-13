@@ -81,7 +81,12 @@ def ath_breakout(m: pd.DataFrame, rs_pct: float):
 
 def scan_tf(candles: pd.DataFrame, rs_pct: float, tf: str):
     """Run the daily detectors on weekly ('W') or monthly ('M') candles."""
-    r = E.scan_stock(candles, rs_pct=rs_pct, min_value_cr=0.0, min_bars=60 if tf == "W" else 36)
+    dets = E.DETECTORS
+    E.DETECTORS = [f for f in dets if f is not E.squeeze]     # a quiet month/week is not a major breakout
+    try:
+        r = E.scan_stock(candles, rs_pct=rs_pct, min_value_cr=0.0, min_bars=60 if tf == "W" else 36)
+    finally:
+        E.DETECTORS = dets
     if not r:
         return None
     if tf == "W" and r["pattern"] == "52-week high":
