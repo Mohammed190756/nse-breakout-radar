@@ -73,24 +73,12 @@ def download(symbols, period="3y", chunk=80, pause=2.0):
 
 
 # ------------------------------------------------------------------ all-time / 52-week levels
-def extremes(sym, df3y):
+def extremes(sym, df3y, hist=None):
     """All-time and 52-week high/low for one stock (obvious bad ticks removed)."""
     def clean(x):
         med = x.Close.rolling(11, center=True, min_periods=1).median()
         return x[(x.High <= med * 1.5) & (x.Low >= med * 0.5)]
-    h = None
-    try:
-        import yfinance as yf
-        h = yf.download(sym + ".NS", period="max", interval="1d", auto_adjust=False, progress=False)
-        if isinstance(h.columns, pd.MultiIndex):
-            h.columns = h.columns.get_level_values(0)
-        h = h[["High", "Low", "Close"]].dropna()
-        h = h[(h.Close > 0) & (h.Low > 0)]
-        h.index = pd.to_datetime(h.index).tz_localize(None)
-    except Exception as e:
-        print("max history failed", sym, e)
-    if h is None or len(h) < 200:
-        h = df3y[["High", "Low", "Close"]]
+    h = hist if hist is not None and len(hist) >= 200 else df3y[["High", "Low", "Close"]]
     h = clean(h)
     y = clean(df3y[["High", "Low", "Close"]].iloc[-252:])
     hi52, lo52 = float(y.High.max()), float(y.Low.min())
@@ -98,6 +86,32 @@ def extremes(sym, df3y):
     return dict(ath=round(ath, 2), ath_date=str(h.High.idxmax().date()), atl=round(atl, 2),
                 atl_date=str(h.Low.idxmin().date()), hi52=round(hi52, 2), lo52=round(lo52, 2),
                 since=str(h.index[0].date()))
+
+
+def max_history(symbols, chunk=40):
+    """Full price history (for all-time high/low) of the given symbols."""
+    out = {}
+    try:
+        import yfinance as yf
+    except Exception:
+        return out
+    for i in range(0, len(symbols), chunk):
+        part = [x + ".NS" for x in symbols[i:i + chunk]]
+        try:
+            mx = yf.download(part, period="max", interval="1d", group_by="ticker", auto_adjust=False,
+                             threads=True, progress=False)
+        except Exception as e:
+            print("max history failed", e); continue
+        for t in part:
+            try:
+                h = mx[t] if isinstance(mx.columns, pd.MultiIndex) else mx
+                h = h[["High", "Low", "Close"]].dropna()
+                h = h[(h.Close > 0) & (h.Low > 0)]
+                h.index = pd.to_datetime(h.index).tz_localize(None)
+                out[t[:-3]] = h
+            except Exception:
+                pass
+    return out
 
 
 # ------------------------------------------------------------------ outcomes of past picks
@@ -212,7 +226,50 @@ def main():
 
     elig = S[(S.status.isin(["Near breakout", "Breakout today"])) & (S.value_cr >= a.min_value_cr) & (S.rr >= 2.0)
              & (S.dist <= 0.03)]
-    picks = elig.head(a.top)
+    # ---- 20 picks in 5 groups: 3 each 20-30% from the all-time high / 52-week high / all-time low /
+    #      52-week low, the rest from the middle range (empty slots are filled from the middle range)
+    hist = max_history(list(elig.symbol))
+    LV = {}
+    for s_ in elig.symbol:
+        try:
+            LV[s_] = extremes(s_, data[s_], hist.get(s_))
+        except Exception as e:
+            print("levels failed", s_, e)
+    G_ATH, G_H52, G_ATL, G_L52, G_MID = ("20–30% below all-time high", "20–30% below 52-week high",
+                                         "20–30% above all-time low", "20–30% above 52-week low", "Middle range")
+    BANDS = [("atl", G_ATL), ("lo52", G_L52), ("ath", G_ATH), ("hi52", G_H52)]   # scarcest groups first
+
+    def in_band(s_, key):
+        if s_ not in LV:
+            return False
+        c, v = float(data[s_].Close.iloc[-1]), LV[s_][key]
+        x = c / v - 1 if key in ("atl", "lo52") else 1 - c / v
+        return 0.20 <= x <= 0.30
+
+    grp = {}
+    for key, label in BANDS:
+        for s_ in elig.symbol:
+            if sum(v == label for v in grp.values()) >= 3:
+                break
+            if s_ not in grp and in_band(s_, key):
+                grp[s_] = label
+    banded = {s_ for s_ in elig.symbol if any(in_band(s_, k) for k, _ in BANDS)}
+    for s_ in elig.symbol:                                  # middle range
+        if len(grp) >= a.top:
+            break
+        if s_ not in grp and s_ not in banded:
+            grp[s_] = G_MID
+    for s_ in elig.symbol:                                  # still short: best of the rest
+        if len(grp) >= a.top:
+            break
+        if s_ not in grp:
+            grp[s_] = G_MID
+    ORDER = [G_ATH, G_H52, G_ATL, G_L52, G_MID]
+    picks = elig[elig.symbol.isin(list(grp))].copy()
+    picks["group"] = picks.symbol.map(grp)
+    picks["g_order"] = picks.group.map(ORDER.index)
+    picks = picks.sort_values(["g_order", "score"], ascending=[True, False])
+    print("groups:", picks.group.value_counts().to_dict())
     watch = S[~S.symbol.isin(picks.symbol)].head(40)
 
     def chart_data(sym, n=180):
@@ -231,9 +288,10 @@ def main():
         if chart:
             p["chart"] = chart_data(r["symbol"])
             try:
-                p.update(extremes(r["symbol"], data[r["symbol"]]))
+                p.update(LV.get(r["symbol"]) or extremes(r["symbol"], data[r["symbol"]]))
             except Exception as e:
                 print("extremes failed", r["symbol"], e)
+            p["group"] = r.get("group", "")
         return p
 
     out = dict(asof=str(asof.date()), generated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
