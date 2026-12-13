@@ -1,0 +1,37 @@
+{
+ "EV ecosystem": {
+  "symbols": ["TVSMOTOR","BAJAJ-AUTO","HEROMOTOCO","ATHERENERG","OLAELEC","GREAVESCOT","ATULAUTO","MERCURYEV","M&M","TMPV","TMCV","MARUTI","HYUNDAI","ASHOKLEY","EICHERMOT","OLECTRA","JBMA","SONACOMS","UNOMINDA","MINDACORP","VARROC","PRICOL","LUMAXTECH","MSUMI","BOSCHLTD","BHARATFORG","IGARASHI","ENDURANCE","SANSERA","CRAFTSMAN","BELRISE","ASKAUTOLTD","DIVGIITTS","RACLGEAR","SUNDRMFAST","SUBROS","GABRIEL","SHARDAMOTR","FIEMIND","EXIDEIND","ARE&M","HBLENGINE","HSCL","NEOGEN","FLUOROCHEM","EXICOM","SERVOTECH","KPITTECH","TATAELXSI","KINETIC_BSE","ZELIO_BSE","SUPERTECH_BSE"],
+  "name": "\\b(ev|e-?mobility|electric vehicles?|lithium|batter(y|ies))\\b",
+  "industry": ""
+ },
+ "Green energy": {
+  "symbols": ["PREMIERENE","WAAREEENER","WAAREERTL","WEBELSOLAR","INOXWIND","INOXGREEN","SUZLON","KPIGREEN","ACMESOLAR","BORORENEW","NTPCGREEN","ADANIGREEN","JSWENERGY","TATAPOWER","SWSOLAR","GENSOL","EMMVEE","SAATVIKGL","VIKRAMSOLR","ORIANA","ALPEXSOLAR","INSOLATION"],
+  "name": "\\b(solar|wind|renewables?|green energy|hydrogen|clean energy)\\b",
+  "industry": "solar|renewable"
+ },
+ "Power & grid equipment": {
+  "symbols": ["GVT&D","POWERINDIA","APARINDS","VOLTAMP","TARIL","BBL","ATLANTAELE","ENRIN","INDOTECH","SHILCTECH","MARSONS","QPOWER","SCHNEIDER","CGPOWER","BHEL","POLYCAB","KEI","RRKABEL","SIEMENS","ABB","TECHNOE","KEC","KPIL","HITACHI","TRITURBINE","GEPIL","SKIPPER","DIACABS","PARAMOUNT","UNIVCABLES"],
+  "name": "\\b(transformers?|cables?|switchgear|power equipment)\\b",
+  "industry": "electrical equipment"
+ },
+ "Semiconductors & electronics": {
+  "symbols": ["KAYNES","SYRMA","DIXON","AMBER","CYIENTDLM","AVALON","MOSCHIP","ASMTEC","SPEL_BSE","RIR","CENTUM","SAHASRA","ELIN","PGEL","SGIL","APOLLO","DLINKINDIA"],
+  "name": "\\b(semiconductors?|semicon|electronics|chips?)\\b",
+  "industry": "semiconductor|electronic components|consumer electronics|scientific & technical instruments"
+ },
+ "Defence & aerospace": {
+  "symbols": ["HAL","BEL","BDL","ZENTEC","DATAPATTNS","MAZDOCK","GRSE","COCHINSHIP","PARAS","ASTRAMICRO","MTARTECH","SOLARINDS","BEML","IDEAFORGE","APOLLO","DCXINDIA","HBLENGINE","PREMEXPLN","NIBE"],
+  "name": "\\b(defen[cs]e|aerospace|shipbuild\\w*|drones?)\\b",
+  "industry": "aerospace & defense"
+ },
+ "Data centres, AI & digital": {
+  "symbols": ["NETWEB","E2E","TECHNOE","ANANTRAJ","RAILTEL","TATACOMM","STLTECH","HFCL","TEJASNET","SIFY","BLACKBOX","NXST"],
+  "name": "\\b(data ?cent(er|re)s?|cloud|artificial intelligence)\\b",
+  "industry": "communication equipment"
+ },
+ "Railways & capital goods": {
+  "symbols": ["TITAGARH","JWL","KERNEX","RVNL","IRCON","TEXRAIL","RITES","IRCTC","HBLENGINE","LT","MTARTECH","WALCHANNAG","CUMMINSIND","THERMAX","KIRLOSENG","ELECON","GRINDWELL"],
+  "name": "\\b(rail\\w*|wagons?|locomotives?)\\b",
+  "industry": "railroads|specialty industrial machinery"
+ }
+}
