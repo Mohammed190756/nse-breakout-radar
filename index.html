@@ -90,7 +90,7 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
   <section id="how" class="hide"><div class="how">
     <h3>How to read a pick</h3>
     <ul>
-      <li><b>Five groups, 20 picks a day</b> — 3 stocks 20–30% below their all-time high, 3 stocks 20–30% below their 52-week high, 3 stocks 20–30% above their all-time low, 3 stocks 20–30% above their 52-week low, and the rest from the middle range. Within each group the highest breakout scores are chosen. When a group has no qualifying setup that day, its places go to the next-best middle-range stocks.</li>
+      <li><b>20 picks a day, biggest breakouts first</b> — every stock is checked on three charts. <b>Long-term</b>: the monthly chart, led by stocks pushing into an all-time or multi-year high after a base of a year or more. <b>Medium-term</b>: the weekly chart (bases of a few months). <b>Short-term</b>: the daily chart. All good long-term setups are listed first, then weekly, then daily, until there are 20. A stock must score at least 50 to be listed. Hold times differ: up to 12 months, 4 months and 30 trading days.</li>
       <li><b>The chart</b> — the shaded beige area is the pattern; brown lines are the pattern lines; the thick black line is the breakout level. To the right of the dotted "Next sessions" line, the green box is the reward zone (entry to target), the red box is the risk zone (entry to stop), and the dashed arrow shows the expected path and time to the target. Touch or hover a candle to see its prices.</li>
       <li><b>Breakout level</b> — the ceiling of the pattern. <b>Entry</b> is 0.3% above it: place a <b>stop-limit buy</b> (or a GTT order) there for the next session. If the price never trades above it, there is no trade.</li>
       <li><b>Stop</b> — exit if the price trades below it. It sits under the pattern's support and is never closer than normal daily noise.</li>
@@ -150,13 +150,16 @@ const PAT = {
 };
 const SVGNS='http://www.w3.org/2000/svg';
 function sma(a,n){const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null)}return o}
-function timeFor(p){const t=TIME[p.pattern]||TIME._all||[6,12,22];return t}
+function timeFor(p){if(p.tf==='W')return [20,45,90];if(p.tf==='M')return [60,125,250];return TIME[p.pattern]||TIME._all||[6,12,22]}
+function timeTxt(p){const t=timeFor(p);return p.tf==='M'?'3–12 months':p.tf==='W'?'1–4 months':`${t[0]}–${t[2]} days`}
+function holdTxt(p){return p.tf==='M'?'12 months':p.tf==='W'?'4 months':'30 trading days'}
+const TFN={M:['monthly','last 10 years'],W:['weekly','last 2 years'],D:['daily','last 6 months']};
 function drawChart(el,p){
   const ch=p.chart; if(!ch){el.innerHTML='<div class="note" style="padding:10px">Chart unavailable</div>';return;}
   const draw=()=>{
     const W=el.clientWidth||600, H=el.clientHeight||400;
     const n=ch.t.length, show=Math.min(n,W<480?75:110), i0=n-show;
-    const [tLo,tMid,tHi]=timeFor(p); const fut=Math.max(8,Math.round(tHi*0.9))+2;
+    const [tLo,tMid,tHi]=timeFor(p), per={W:5,M:21}[p.tf]||1; const fut=Math.max(6,Math.round(tHi/per*0.9))+2;
     const sm=W<480, mL=6,mR=sm?80:96,mT=22,mB=20, volH=(H-mT-mB)*0.17, pH=H-mT-mB-volH-8;
     const slots=show+fut, bw=(W-mL-mR)/slots;
     const X=i=>mL+(i-i0+0.5)*bw;
@@ -180,8 +183,9 @@ function drawChart(el,p){
     // grid
     for(let k=0;k<5;k++){const v=bot+(top-bot)*k/4; s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/>`}
     // months
-    for(let k=i0+3;k<n;k++){ if(ch.t[k].slice(5,7)!==ch.t[k-1].slice(5,7)){
-      s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${mT}" y2="${vY0}" stroke="#f1f3f5"/><text x="${X(k)}" y="${H-5}" class="ax" text-anchor="middle">${new Date(ch.t[k]+'T00:00').toLocaleString('en-IN',{month:'short'})}</text>`}}
+    for(let k=i0+3;k<n;k++){ const yr=ch.t[k].slice(0,4)!==ch.t[k-1].slice(0,4), mo=ch.t[k].slice(5,7)!==ch.t[k-1].slice(5,7);
+      if(p.tf==='M'?yr:p.tf==='W'?(mo&&['01','04','07','10'].includes(ch.t[k].slice(5,7))):mo){
+      s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${mT}" y2="${vY0}" stroke="#f1f3f5"/><text x="${X(k)}" y="${H-5}" class="ax" text-anchor="middle">${p.tf==='M'?ch.t[k].slice(0,4):new Date(ch.t[k]+'T00:00').toLocaleString('en-IN',p.tf==='W'?{month:'short',year:'2-digit'}:{month:'short'})}</text>`}}
     // horizontal levels (behind candles)
     const lv=[
       {v:hi6,c:'#8a94a0',d:'2 3',t:hl+' high',w:1},{v:lo6,c:'#8a94a0',d:'2 3',t:hl+' low',w:1},
@@ -210,7 +214,7 @@ function drawChart(el,p){
     const xl=X(n-1);
     if(p.status!=='Near breakout'){ s+=`<path d="M${xl} ${Y(ch.l[n-1])+6} l-5 9 h10 z" fill="#1e7b4a"/>`; }
     // projection arrow
-    const tx=X(n-1+Math.min(fut-1,Math.round(tMid))), ty=Y(p.target);
+    const tx=X(n-1+Math.min(fut-1,Math.round(tMid/per))), ty=Y(p.target);
     s+=`<defs><marker id="ah${el.id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e7b4a"/></marker></defs>`;
     s+=`<path d="M${xl} ${Y(ch.c[n-1])} L${tx} ${ty+3}" stroke="#1e7b4a" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#ah${el.id})"/>`;
     // right labels with collision avoidance
@@ -276,7 +280,8 @@ function drawLife(el,p){
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function why(p){
   const ch=p.chart||{}, n=(ch.c||[]).length, last=n?ch.c[n-1]:p.close, m=n?ch.sma50[n-1]:null;
-  const trend = m==null?'' : last>m ? (p.above200?'Uptrend: price is above its 50-day and 200-day averages — the big money is already buying.':'Price is above its 50-day average but below the 200-day — an early recovery, so be more careful.') : 'Price is below its 50-day average — a reversal setup, which needs extra confirmation.';
+  const u={W:'week',M:'month'}[p.tf]||'day';
+  const trend = m==null?'' : last>m ? (p.above200?`Uptrend: price is above its 50-${u} and 200-${u} averages — the big money is already buying.`:`Price is above its 50-${u} average${p.above200===false?` but below the 200-${u}`:''} — ${p.above200===false?'an early recovery, so be more careful':'the trend is up'}.`) : `Price is below its 50-${u} average — a reversal setup, which needs extra confirmation.`;
   const vr=p.vol_ratio, vtxt = vr==null?'' : (p.status!=='Near breakout' ? (vr>=1.5?`Breakout-day volume was ${vr.toFixed(1)}× normal — strong confirmation.`:`Breakout-day volume was only ${vr.toFixed(1)}× normal — wait for volume to confirm.`)
      : (vr<0.8?`Volume has dried up to ${(vr*100).toFixed(0)}% of normal while the pattern formed — sellers are exhausted.`:`Volume is ${(vr*100).toFixed(0)}% of normal; watch for a jump in volume on the breakout day.`));
   const lvl = p.status==='Near breakout' ? `The breakout level is ₹${fmt(p.R)}; the stock closed ${(p.dist*100).toFixed(1)}% below it.` : `The stock closed above the breakout level of ₹${fmt(p.R)}.`;
@@ -289,15 +294,15 @@ function why(p){
     ['Strength', p.rs!=null?`Relative strength ${p.rs}/100 — it has beaten ${p.rs}% of all NSE/BSE stocks over 6 months.`:''],
     ['Reward vs risk', `Risk ${((1-p.stop/p.entry)*100).toFixed(1)}% to the stop, reward ${((p.target/p.entry-1)*100).toFixed(0)}% to the target — ${fmt(p.rr,1)}× the risk.`],
     ...(p.bt&&p.bt.band&&p.bt.band.triggered?[['Long-term test', `Across every NSE/BSE stock's full history, setups scoring ${p.bt.band.label} hit their target in ${p.bt.band.hit_rate}% of triggered trades and were stopped in ${p.bt.band.stop_rate}% (average ${p.bt.band.avg_r>0?'+':''}${p.bt.band.avg_r}R, ${p.bt.band.triggered.toLocaleString('en-IN')} trades)`+(p.bt.pattern&&p.bt.pattern.triggered?`; ${p.pattern} setups: ${p.bt.pattern.hit_rate}% hit, ${p.bt.pattern.avg_r>0?'+':''}${p.bt.pattern.avg_r}R`:'')+(p.bt.group&&p.bt.group.triggered?`; this group: ${p.bt.group.hit_rate}% hit, ${p.bt.group.avg_r>0?'+':''}${p.bt.group.avg_r}R.`:'.')]]:[]),
-    ['Time to target', `In past breakouts of this type, targets were usually reached in ${a}–${c} trading days (typically ~${b}). If the target is not hit in 30 trading days, exit at market.`]
+    ['Time to target', p.tf==='M'?`A monthly-chart breakout plays out over months: expect roughly 3–12 months to the target. If it is not reached within 12 months, exit at market.`:p.tf==='W'?`A weekly-chart breakout usually takes 1–4 months to reach its target. If it is not reached within 4 months, exit at market.`:`In past breakouts of this type, targets were usually reached in ${a}–${c} trading days (typically ~${b}). If the target is not hit in 30 trading days, exit at market.`]
   ].filter(r=>r[1]);
 }
 function card(p,i){
-  const st=p.status==='Breakout today'?'b-today':'b-near';
+  const st=p.status!=='Near breakout'?'b-today':'b-near';
   const [a,,c]=timeFor(p);
-  const plan=p.status==='Breakout today'
-    ? `<b>Plan:</b> it closed above the level on the last day. Buy next session only if it holds above ₹${fmt(p.R)}; place the stop at ₹${fmt(p.stop)} straight away. Sell at ₹${fmt(p.target)}, or exit after 30 trading days.`
-    : `<b>Plan:</b> place a buy-stop (SL or GTT) at ₹${fmt(p.entry)} for the next session. No trigger, no trade. Once bought, place the stop-loss at ₹${fmt(p.stop)} and the target at ₹${fmt(p.target)}. Exit after 30 trading days if neither is hit.`;
+  const plan=p.status!=='Near breakout'
+    ? `<b>Plan:</b> it closed above the level ${p.tf==='M'?'this month':p.tf==='W'?'this week':'on the last day'}. Buy next session only if it holds above ₹${fmt(p.R)}; place the stop at ₹${fmt(p.stop)} straight away. Sell at ₹${fmt(p.target)}, or exit after ${holdTxt(p)}.`
+    : `<b>Plan:</b> place a buy-stop (SL or GTT) at ₹${fmt(p.entry)} for the next session. No trigger, no trade. Once bought, place the stop-loss at ₹${fmt(p.stop)} and the target at ₹${fmt(p.target)}. Exit after ${holdTxt(p)} if neither is hit.`;
   return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>
    <div class="nm">${esc(p.name)}</div>
    <div style="margin-top:6px"><span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span></div></div>
@@ -309,15 +314,15 @@ function card(p,i){
      <div class="lv"><div class="l">Stop-loss</div><div class="v down">₹${fmt(p.stop)} <small>−${((1-p.stop/p.entry)*100).toFixed(1)}%</small></div></div>
      <div class="lv"><div class="l">Target</div><div class="v up">₹${fmt(p.target)} <small>+${((p.target/p.entry-1)*100).toFixed(0)}%</small></div></div>
      <div class="lv"><div class="l">Reward : risk</div><div class="v">${fmt(p.rr,1)} : 1</div></div>
-     <div class="lv"><div class="l">Expected time</div><div class="v">${a}–${c} days</div></div>
+     <div class="lv"><div class="l">Expected time</div><div class="v">${timeTxt(p)}</div></div>
      <div class="lv"><div class="l">Turnover</div><div class="v">₹${fmt(p.value_cr,0)} Cr/day</div></div></div>
    <div class="ptitle">Lifetime chart <small>${esc(p.exch||'NSE')} · listed data since ${p.since||'—'} · weekly · ${p.life&&Math.max(...p.life.h)/Math.min(...p.life.l)>8?'log scale':'linear scale'}</small></div>
    ${p.ath!=null?`<div class="life">${[['All-time high',p.ath,p.ath_date,1],['All-time low',p.atl,p.atl_date,0],['52-week high',p.hi52,'',1],['52-week low',p.lo52,'',0]].map(r=>{const q=(r[3]?(1-p.close/r[1]):(p.close/r[1]-1))*100;return `<div>${r[0]}<b>₹${fmt(r[1])}</b><i class="${r[3]?'down':'up'}">${q<0.5?(r[3]?'at the high':'at the low'):q.toFixed(1)+'% '+(r[3]?'below':'above')}</i>${r[2]?` <span class="note">· ${r[2]}</span>`:''}</div>`}).join('')}</div>`:''}
-   <div class="lchart" id="lc${i}"></div><div class="tipline" id="tllc${i}" data-d="Touch the chart to read a week's prices. Blue shading = the 6 months shown below."></div>
-   <div class="ptitle">The breakout — last 6 months <small>daily</small></div>
-   <div class="cap"><span><i style="background:#f4e7c8"></i>${esc(p.pattern)} — pattern zone</span><span>Breakout level ₹${fmt(p.R)} · ${p.status==='Near breakout'?(p.dist*100).toFixed(1)+'% below':'closed above'}</span><span><i style="background:#cfe7d8"></i>Reward +${((p.target/p.entry-1)*100).toFixed(0)}%</span><span><i style="background:#f1d3cf"></i>Risk −${((1-p.stop/p.entry)*100).toFixed(1)}%</span><span>Dashed arrow: target in ~${timeFor(p)[0]}–${timeFor(p)[2]} trading days</span></div>
-   <div class="chart" id="ch${i}"></div><div class="tipline" id="tlch${i}" data-d="Touch the chart to read a day's prices. Right of the dotted line = the next sessions."></div>
-   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-day avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span><span><i style="background:#9fd3b5"></i>Volume · dashed = 50-day avg</span></div>
+   <div class="lchart" id="lc${i}"></div><div class="tipline" id="tllc${i}" data-d="Touch the chart to read a week's prices. Blue shading = the period shown below."></div>
+   <div class="ptitle">The breakout — ${TFN[p.tf||'D'][1]} <small>${TFN[p.tf||'D'][0]} candles</small></div>
+   <div class="cap"><span><i style="background:#f4e7c8"></i>${esc(p.pattern)} — pattern zone</span><span>Breakout level ₹${fmt(p.R)} · ${p.status==='Near breakout'?(p.dist*100).toFixed(1)+'% below':'closed above'}</span><span><i style="background:#cfe7d8"></i>Reward +${((p.target/p.entry-1)*100).toFixed(0)}%</span><span><i style="background:#f1d3cf"></i>Risk −${((1-p.stop/p.entry)*100).toFixed(1)}%</span><span>Dashed arrow: target in about ${timeTxt(p)}</span></div>
+   <div class="chart" id="ch${i}"></div><div class="tipline" id="tlch${i}" data-d="Touch the chart to read a candle's prices. Right of the dotted line = the time ahead."></div>
+   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-candle avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span><span><i style="background:#9fd3b5"></i>Volume · dashed = 50-day avg</span></div>
    <details class="why" open><summary>Why this breakout</summary><dl>${why(p).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>
    <div class="plan">${plan}</div></div>`;
 }
@@ -337,7 +342,7 @@ async function load(){
     document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
     d.picks.forEach((p,i)=>{drawLife(document.getElementById('lc'+i),p);drawChart(document.getElementById('ch'+i),p);});
     sortable(document.getElementById('wtable'),d.watchlist,[
-      {k:'symbol',h:'Symbol'},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
+      {k:'symbol',h:'Symbol'},{k:'tf',h:'Chart',f:x=>({M:'Monthly',W:'Weekly',D:'Daily'}[x]||'Daily')},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
       {k:'close',h:'Close ₹',n:1,f:x=>fmt(x)},{k:'entry',h:'Entry ₹',n:1,f:x=>fmt(x)},{k:'stop',h:'Stop ₹',n:1,f:x=>fmt(x)},
       {k:'target',h:'Target ₹',n:1,f:x=>fmt(x)},{k:'rr',h:'R:R',n:1,f:x=>fmt(x,1)},{k:'dist',h:'To level',n:1,f:pct},{k:'value_cr',h:'₹ Cr/day',n:1,f:x=>fmt(x,1)}]);
     const t=d.track_record||{};
