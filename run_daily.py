@@ -227,8 +227,48 @@ HARAM_IND = re.compile(r"bank|insurance|credit services|capital markets|asset ma
 DEBT_MAX, CASH_MAX = 0.33, 0.33                 # interest-bearing debt and cash, each under 33% of market value
 
 
-def fundamentals(symbols, yahoo, max_age_days=30):
-    """Sector, industry, market value, debt and cash from Yahoo Finance; cached in sectors.json, refreshed monthly."""
+YH = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0 Safari/537.36", "Accept": "application/json"}
+TS_TYPES = ["annualTotalDebt", "quarterlyTotalDebt", "annualCashCashEquivalentsAndShortTermInvestments",
+            "quarterlyCashCashEquivalentsAndShortTermInvestments", "annualOrdinarySharesNumber",
+            "quarterlyOrdinarySharesNumber", "annualShareIssued", "quarterlyShareIssued"]
+
+
+def _yahoo_profile(sess, ysym):
+    """Sector and industry from Yahoo's public search service (works where the .info service is blocked)."""
+    r = sess.get("https://query2.finance.yahoo.com/v1/finance/search",
+                 params=dict(q=ysym, quotesCount=5, newsCount=0, listsCount=0), headers=YH, timeout=20)
+    r.raise_for_status()
+    for q in r.json().get("quotes", []):
+        if (q.get("symbol") or "").upper() == ysym.upper():
+            return q.get("sectorDisp") or q.get("sector") or "", q.get("industryDisp") or q.get("industry") or ""
+    return "", ""
+
+
+def _yahoo_balance(sess, ysym):
+    """Latest total debt, cash & short-term investments and share count from Yahoo's statements service."""
+    now = int(time.time())
+    r = sess.get(f"https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ysym}",
+                 params=dict(type=",".join(TS_TYPES), period1=now - 4 * 365 * 86400, period2=now + 86400),
+                 headers=YH, timeout=20)
+    r.raise_for_status()
+    best = {}
+    for res in (r.json().get("timeseries") or {}).get("result") or []:
+        t = (res.get("meta") or {}).get("type", [""])[0]
+        key = "debt" if "TotalDebt" in t else "cash" if "Cash" in t else "shares"
+        for v in res.get(t) or []:
+            if not v or not v.get("reportedValue"):
+                continue
+            d = v.get("asOfDate", "")
+            if key not in best or d > best[key][0]:
+                best[key] = (d, float(v["reportedValue"]["raw"]))
+    return {k: v[1] for k, v in best.items()}, max((v[0] for v in best.values()), default="")
+
+
+def fundamentals(symbols, yahoo, prices=None, max_age_days=30):
+    """Sector, industry, debt, cash and share count from Yahoo Finance; cached in sectors.json, refreshed monthly.
+    Market value = latest close x shares, worked out fresh each day."""
+    import requests
     cache = {}
     if os.path.exists(SECTOR_FILE):
         try:
@@ -238,30 +278,39 @@ def fundamentals(symbols, yahoo, max_age_days=30):
     today = dt.date.today()
     def stale(s):
         c = cache.get(s)
-        return not c or "mcap" not in c or (today - dt.date.fromisoformat(c.get("asof", "2000-01-01"))).days > max_age_days
+        return not c or "shares" not in c or (today - dt.date.fromisoformat(c.get("asof", "2000-01-01"))).days > max_age_days
     todo = [s for s in symbols if stale(s)]
     if todo:
-        import yfinance as yf
+        sess = requests.Session()
         fails = done = 0
         for s in todo:
+            ysym = yahoo.get(s) or s + ".NS"
             try:
-                inf = yf.Ticker(yahoo.get(s) or s + ".NS").info or {}
-                if not inf.get("marketCap") and not inf.get("sector"):
-                    raise ValueError("empty")
-                cache[s] = dict(sector=inf.get("sector") or "", industry=inf.get("industry") or "",
-                                mcap=inf.get("marketCap"), debt=inf.get("totalDebt"), cash=inf.get("totalCash"),
-                                asof=str(today))
+                sec, ind = _yahoo_profile(sess, ysym)
+                bal, bdate = _yahoo_balance(sess, ysym)
+                if not bal.get("shares") or not (sec or ind):
+                    raise ValueError("incomplete data")
+                cache[s] = dict(sector=sec, industry=ind, shares=bal["shares"], debt=bal.get("debt", 0.0),
+                                cash=bal.get("cash", 0.0), balance_date=bdate, asof=str(today))
                 fails = 0; done += 1
             except Exception as e:
-                fails += 1
-                if "Rate" in str(e) or "Too Many" in str(e):
-                    time.sleep(20)
-                if fails >= 10:
-                    print("fundamental lookups paused (Yahoo refused):", e); break
-            time.sleep(0.3)
+                msg = str(e)
+                if "incomplete" not in msg:
+                    fails += 1
+                if "429" in msg or "Too Many" in msg:
+                    time.sleep(30)
+                if fails >= 25:
+                    print("fundamental lookups paused (Yahoo refused):", msg[:200]); break
+            time.sleep(0.25)
         json.dump(cache, open(SECTOR_FILE, "w"), indent=0)
         print(f"fundamental lookups: {done} of {len(todo)} done, cache {len(cache)}")
-    return cache
+    out = {}
+    for s in symbols:
+        c = dict(cache.get(s) or {})
+        if c.get("shares") and prices and prices.get(s):
+            c["mcap"] = c["shares"] * float(prices[s])
+        out[s] = c
+    return out
 
 
 def shariah(f):
@@ -472,13 +521,16 @@ def main():
     print("setups by timeframe:", S.tf.value_counts().to_dict())
     # ---- Shariah screen: only compliant stocks are ever recommended
     S = S[S.value_cr >= a.min_value_cr]
-    F = fundamentals(list(S.symbol.unique()), {k: v.get("yahoo") for k, v in info.items()})
+    F = fundamentals(list(S.symbol.unique()), {k: v.get("yahoo") for k, v in info.items()},
+                     prices=S.groupby("symbol").price.last().to_dict())
     S["sector"] = S.symbol.map(lambda x: (F.get(x) or {}).get("sector", ""))
     S["industry"] = S.symbol.map(lambda x: (F.get(x) or {}).get("industry", ""))
     sh = {x: shariah(F.get(x)) for x in S.symbol.unique()}
     S["shariah"] = S.symbol.map(lambda x: sh[x][1])
     bad = sorted(x for x, v in sh.items() if not v[0])
     print(f"Shariah screen: {len(sh) - len(bad)} of {len(sh)} stocks pass; excluded e.g.", bad[:30])
+    if not any(f.get("mcap") for f in F.values()):
+        sys.exit("No company data could be verified today (Yahoo unavailable) - keeping yesterday's page unchanged.")
     S = S[S.symbol.map(lambda x: sh[x][0])]
     # ---- themes, ranked by their current strength
     T = load_themes()
