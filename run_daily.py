@@ -72,6 +72,34 @@ def download(symbols, period="3y", chunk=80, pause=2.0):
     return out
 
 
+# ------------------------------------------------------------------ all-time / 52-week levels
+def extremes(sym, df3y):
+    """All-time and 52-week high/low for one stock (obvious bad ticks removed)."""
+    def clean(x):
+        med = x.Close.rolling(11, center=True, min_periods=1).median()
+        return x[(x.High <= med * 1.5) & (x.Low >= med * 0.5)]
+    h = None
+    try:
+        import yfinance as yf
+        h = yf.download(sym + ".NS", period="max", interval="1d", auto_adjust=False, progress=False)
+        if isinstance(h.columns, pd.MultiIndex):
+            h.columns = h.columns.get_level_values(0)
+        h = h[["High", "Low", "Close"]].dropna()
+        h = h[(h.Close > 0) & (h.Low > 0)]
+        h.index = pd.to_datetime(h.index).tz_localize(None)
+    except Exception as e:
+        print("max history failed", sym, e)
+    if h is None or len(h) < 200:
+        h = df3y[["High", "Low", "Close"]]
+    h = clean(h)
+    y = clean(df3y[["High", "Low", "Close"]].iloc[-252:])
+    hi52, lo52 = float(y.High.max()), float(y.Low.min())
+    ath, atl = max(float(h.High.max()), hi52), min(float(h.Low.min()), lo52)
+    return dict(ath=round(ath, 2), ath_date=str(h.High.idxmax().date()), atl=round(atl, 2),
+                atl_date=str(h.Low.idxmin().date()), hi52=round(hi52, 2), lo52=round(lo52, 2),
+                since=str(h.index[0].date()))
+
+
 # ------------------------------------------------------------------ outcomes of past picks
 def update_history(hist: list, data: dict) -> list:
     for p in hist:
@@ -202,6 +230,10 @@ def main():
             p[k] = None if p[k] is None or pd.isna(p[k]) else round(float(p[k]), 3)
         if chart:
             p["chart"] = chart_data(r["symbol"])
+            try:
+                p.update(extremes(r["symbol"], data[r["symbol"]]))
+            except Exception as e:
+                print("extremes failed", r["symbol"], e)
         return p
 
     out = dict(asof=str(asof.date()), generated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
