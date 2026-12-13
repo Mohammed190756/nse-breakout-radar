@@ -240,5 +240,17 @@
 "target": 1382.8,
 "score": 81.0,
 "result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "VOLTAMP",
+"name": "Voltamp Transformers Limited",
+"pattern": "Falling wedge",
+"group": "20\u201330% below 52-week high",
+"entry": 9680.03,
+"stop": 9394.91,
+"target": 10579.18,
+"score": 70.7,
+"result": "waiting"
 }
 ]
