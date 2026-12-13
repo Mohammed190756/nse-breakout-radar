@@ -504,5 +504,61 @@
 "target": 717.85,
 "score": 77.3,
 "result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "BAJFINANCE",
+"name": "Bajaj Finance Limited",
+"pattern": "Inverse head & shoulders",
+"group": "Medium-term \u2014 weekly breakouts",
+"tf": "W",
+"hold": 90,
+"entry": 1105.81,
+"stop": 995.23,
+"target": 1417.1,
+"score": 75.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "INDIANB",
+"name": "Indian Bank",
+"pattern": "Cup & handle",
+"group": "Medium-term \u2014 weekly breakouts",
+"tf": "W",
+"hold": 90,
+"entry": 961.73,
+"stop": 897.05,
+"target": 1189.6,
+"score": 72.9,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "UNIONBANK",
+"name": "Union Bank of India",
+"pattern": "Pennant",
+"group": "Medium-term \u2014 weekly breakouts",
+"tf": "W",
+"hold": 90,
+"entry": 219.76,
+"stop": 203.1,
+"target": 284.7,
+"score": 72.6,
+"result": "waiting"
+},
+{
+"date": "2026-12-11",
+"symbol": "TVSMOTOR",
+"name": "TVS Motor Company Limited",
+"pattern": "Bull flag",
+"group": "Medium-term \u2014 weekly breakouts",
+"tf": "W",
+"hold": 90,
+"entry": 4649.31,
+"stop": 4272.6,
+"target": 6043.5,
+"score": 72.2,
+"result": "waiting"
 }
 ]
