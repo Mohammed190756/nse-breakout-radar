@@ -35,7 +35,7 @@ h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
 @media(max-width:600px){.chart{height:360px}}
 .chart svg{display:block}
 .chart .zl{font-size:10.5px;fill:#7a6a3e}.chart .zt{font-size:12px;font-weight:700;text-anchor:middle}
-.chart .ax{font-size:10px;fill:#6b7685}.chart .lb{font-size:10px;fill:#fff;font-weight:600}.chart .mk{font-size:11px;font-weight:700}
+.chart .ax{font-size:10px;fill:#6b7685}.chart .lb{font-size:10px;fill:#fff;font-weight:600}.chart .mk{font-size:11px;font-weight:700}.chart .ib{font-size:11px;fill:#1c2430}@media(max-width:600px){.chart .ib{font-size:9.6px}}
 .chart .mk,.chart .zt,.chart .zl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .tip{display:none;position:absolute;left:8px;bottom:6px;background:rgba(28,36,48,.88);color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
@@ -150,7 +150,7 @@ function drawChart(el,p){
     const slots=show+fut, bw=(W-mL-mR)/slots;
     const X=i=>mL+(i-i0+0.5)*bw;
     const hs=ch.h.slice(i0), ls=ch.l.slice(i0);
-    const hi6=Math.max(...ch.h), lo6=Math.min(...ch.l);
+    const hi6=p.hi52??Math.max(...ch.h), lo6=p.lo52??Math.min(...ch.l), hl=p.hi52!=null?'52W':'6-mo';
     let top=Math.max(...hs,p.target), bot=Math.min(...ls,p.stop); const pad=(top-bot)*0.06; top+=pad; bot-=pad;
     const Y=v=>mT+(top-v)/(top-bot)*pH;
     const vols=ch.v.slice(i0), vmax=Math.max(...vols)||1, vY0=H-mB, Yv=v=>vY0-v/vmax*volH;
@@ -177,7 +177,7 @@ function drawChart(el,p){
       s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${mT}" y2="${vY0}" stroke="#f1f3f5"/><text x="${X(k)}" y="${H-5}" class="ax" text-anchor="middle">${new Date(ch.t[k]+'T00:00').toLocaleString('en-IN',{month:'short'})}</text>`}}
     // horizontal levels (behind candles)
     const lv=[
-      {v:hi6,c:'#8a94a0',d:'2 3',t:'6-mo high',w:1},{v:lo6,c:'#8a94a0',d:'2 3',t:'6-mo low',w:1},
+      {v:hi6,c:'#8a94a0',d:'2 3',t:hl+' high',w:1},{v:lo6,c:'#8a94a0',d:'2 3',t:hl+' low',w:1},
       {v:p.target,c:'#1e7b4a',d:'6 3',t:'Target',w:1.4},{v:p.R,c:'#1c2430',d:'',t:'Breakout',w:1.8},
       {v:p.entry,c:'#1f5fa8',d:'',t:'Entry',w:1.2},{v:p.stop,c:'#b03a2e',d:'6 3',t:'Stop',w:1.4}].filter(o=>o.v>=bot&&o.v<=top);
     lv.forEach(o=>s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(o.v)}" y2="${Y(o.v)}" stroke="${o.c}" stroke-width="${o.w}" ${o.d?`stroke-dasharray="${o.d}"`:''}/>`);
@@ -208,12 +208,25 @@ function drawChart(el,p){
     const tx=X(n-1+Math.min(fut-1,Math.round(tMid))), ty=Y(p.target);
     s+=`<defs><marker id="ah${el.id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e7b4a"/></marker></defs>`;
     s+=`<path d="M${xl} ${Y(ch.c[n-1])} L${tx} ${ty+3}" stroke="#1e7b4a" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#ah${el.id})"/>`;
-    s+=`<text x="${fx1-2}" y="${ty+15}" class="mk" text-anchor="end" fill="#1e7b4a">~${tLo}–${tHi} trading days</text>`;
+    s+=`<text x="${sm?(fx0+fx1)/2:fx1-2}" y="${sm?(Y(p.target)+Y(p.entry))/2+20:ty+15}" class="mk" text-anchor="${sm?'middle':'end'}" fill="#1e7b4a">~${tLo}–${tHi}${sm?'d':' trading days'}</text>`;
     // right labels with collision avoidance
     const labs=lv.map(o=>({...o,y:Y(o.v)})).sort((a,b)=>a.y-b.y); const gap=15;
     for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<gap) labs[k].y=labs[k-1].y+gap;
     for(let k=labs.length-2;k>=0;k--) if(labs[k+1].y>mT+pH+4&&labs[k+1].y-labs[k].y<gap) labs[k].y=labs[k+1].y-gap;
-    labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${sm?({'6-mo high':'6M hi','6-mo low':'6M lo','Breakout':'Level','Target':'Tgt'}[o.t]||o.t):o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
+    labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${sm?({'6-mo high':'6M hi','6-mo low':'6M lo','52W high':'52W hi','52W low':'52W lo','Breakout':'Level','Target':'Tgt'}[o.t]||o.t):o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
+    if(p.ath!=null){
+      const cl=ch.c[n-1], f=v=>'₹'+(v>=1000?Math.round(v).toLocaleString('en-IN'):v.toFixed(v<100?2:1));
+      const d=(v,hi)=>{const q=(hi?(1-cl/v):(cl/v-1))*100; return q<0.5?(hi?'at the high':'at the low'):q.toFixed(1)+'% '+(hi?'below':'above')};
+      const rows=[['All-time high',p.ath,1],['All-time low',p.atl,0],['52-week high',p.hi52,1],['52-week low',p.lo52,0]];
+      const bw2=sm?168:214, bh=rows.length*16+12, xs=[mL+6, (fx0-bw2)/2, fx0-bw2-6], ys=[mT+16, mT+pH-bh-4];
+      let best=null;
+      for(const bx of xs) for(const by of ys){ let c=0;
+        for(let k=i0;k<n;k++){const x=X(k); if(x<bx-2||x>bx+bw2+2) continue; if(Y(ch.l[k])>=by-2&&Y(ch.h[k])<=by+bh+2) c++;}
+        const ly=Y(p.target)+2; if(bx+bw2>fx1-150&&by<ly+18&&by+bh>ly) c+=40;
+        if(!best||c<best.c) best={bx,by,c}; }
+      s+=`<g transform="translate(${best.bx},${best.by})"><rect width="${bw2}" height="${bh}" rx="6" fill="#fff" fill-opacity=".93" stroke="#c9d1db"/>`+
+        rows.map((r,j)=>`<text x="8" y="${17+j*16}" class="ib"><tspan font-weight="700">${r[0]}</tspan> ${f(r[1])}<tspan fill="${r[2]?'#b03a2e':'#1e7b4a'}" dx="4">${d(r[1],r[2])}</tspan></text>`).join('')+`</g>`;
+    }
     s+=`<line id="cx" x1="0" x2="0" y1="${mT}" y2="${vY0}" stroke="#333" stroke-width=".6" opacity="0"/>`;
     el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg><div class="tip"></div>`;
     const svg=el.querySelector('svg'), tip=el.querySelector('.tip'), cx=svg.querySelector('#cx');
@@ -263,7 +276,7 @@ function card(p,i){
      <div class="lv"><div class="l">Expected time</div><div class="v">${a}–${c} days</div></div>
      <div class="lv"><div class="l">Turnover</div><div class="v">₹${fmt(p.value_cr,0)} Cr/day</div></div></div>
    <div class="chart" id="ch${i}"></div>
-   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-day avg</span><span><i style="background:#8a94a0"></i>6-month high/low</span></div>
+   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-day avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span></div>
    <details class="why" open><summary>Why this breakout</summary><dl>${why(p).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>
    <div class="plan">${plan}</div></div>`;
 }
