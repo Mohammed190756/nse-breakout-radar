@@ -215,47 +215,103 @@ def bt_for(bt, score, pattern, group):
     return dict(band=band, pattern=bt.get("by_pattern", {}).get(pattern), group=bt.get("by_group", {}).get(group))
 
 
-# ------------------------------------------------------------------ excluded sectors (banking & finance)
+# ------------------------------------------------------------------ Shariah screen and themes
 import re
 SECTOR_FILE = os.path.join(HERE, "sectors.json")
-FIN_NAME = re.compile(r"\b(bank|banking|finance|financial|finserv|fincorp|finvest|fintech|capital|credit|insurance|"
-                      r"assurance|securities|broking|brokers?|investments?|housing finance|asset management|amc|"
-                      r"microfin\w*|leasing|exchange|mutual fund|nbfc)\b", re.I)
+THEME_FILE = os.path.join(HERE, "themes.json")
+# businesses not permitted: conventional finance & insurance, alcohol, tobacco, gambling, hotels/casinos,
+# entertainment, broadcasting and advertising
+HARAM_IND = re.compile(r"bank|insurance|credit services|capital markets|asset management|mortgage|financial|"
+                       r"brewer|distiller|winer|tobacco|gambling|casino|resort|lodging|entertainment|broadcasting|"
+                       r"advertising", re.I)
+DEBT_MAX, CASH_MAX = 0.33, 0.33                 # interest-bearing debt and cash, each under 33% of market value
 
 
-def sector_info(symbols, yahoo):
-    """Sector and industry from Yahoo Finance, cached in sectors.json so each stock is looked up once."""
+def fundamentals(symbols, yahoo, max_age_days=30):
+    """Sector, industry, market value, debt and cash from Yahoo Finance; cached in sectors.json, refreshed monthly."""
     cache = {}
     if os.path.exists(SECTOR_FILE):
         try:
             cache = json.load(open(SECTOR_FILE))
         except Exception:
             cache = {}
-    todo = [s for s in symbols if s not in cache]
+    today = dt.date.today()
+    def stale(s):
+        c = cache.get(s)
+        return not c or "mcap" not in c or (today - dt.date.fromisoformat(c.get("asof", "2000-01-01"))).days > max_age_days
+    todo = [s for s in symbols if stale(s)]
     if todo:
         import yfinance as yf
-        fails = 0
+        fails = done = 0
         for s in todo:
             try:
-                inf = yf.Ticker(yahoo.get(s, s + ".NS")).info or {}
-                cache[s] = dict(sector=inf.get("sector") or "", industry=inf.get("industry") or "")
-                fails = 0
+                inf = yf.Ticker(yahoo.get(s) or s + ".NS").info or {}
+                if not inf.get("marketCap") and not inf.get("sector"):
+                    raise ValueError("empty")
+                cache[s] = dict(sector=inf.get("sector") or "", industry=inf.get("industry") or "",
+                                mcap=inf.get("marketCap"), debt=inf.get("totalDebt"), cash=inf.get("totalCash"),
+                                asof=str(today))
+                fails = 0; done += 1
             except Exception as e:
                 fails += 1
-                if fails >= 5:
-                    print("sector lookups stopped (Yahoo refused):", e); break
-            time.sleep(0.25)
+                if "Rate" in str(e) or "Too Many" in str(e):
+                    time.sleep(20)
+                if fails >= 10:
+                    print("fundamental lookups paused (Yahoo refused):", e); break
+            time.sleep(0.3)
         json.dump(cache, open(SECTOR_FILE, "w"), indent=0)
-        print(f"sector lookups: {len(todo)} new, cache {len(cache)}")
+        print(f"fundamental lookups: {done} of {len(todo)} done, cache {len(cache)}")
     return cache
 
 
-def is_financial(name, sector, industry):
-    """Yahoo's sector decides when it is known; the company name is only a fallback."""
-    if (sector or "").strip():
-        return (sector.strip().lower() == "financial services" or
-                bool(re.search(r"bank|insurance|credit services|capital markets|asset management|mortgage", industry or "", re.I)))
-    return bool(FIN_NAME.search(name or ""))
+def shariah(f):
+    """(passes, reason). A stock whose data cannot be verified does not pass."""
+    if not f or not f.get("mcap"):
+        return False, "data not available to verify"
+    if (f.get("sector") or "").lower() == "financial services" or HARAM_IND.search(f.get("industry") or ""):
+        return False, f"business not permitted ({f.get('industry') or f.get('sector')})"
+    m = float(f["mcap"]); d = float(f.get("debt") or 0); c = float(f.get("cash") or 0)
+    if d / m >= DEBT_MAX:
+        return False, f"debt is {d / m:.0%} of market value (limit 33%)"
+    if c / m >= CASH_MAX:
+        return False, f"cash is {c / m:.0%} of market value (limit 33%)"
+    return True, f"business permitted; debt {d / m:.0%} and cash {c / m:.0%} of market value (limits 33%)"
+
+
+def load_themes():
+    try:
+        return json.load(open(THEME_FILE))
+    except Exception:
+        return {}
+
+
+def theme_of(sym, name, industry, T):
+    """All themes a stock belongs to (curated list, company name or industry)."""
+    out = []
+    for th, r in T.items():
+        if (sym in r.get("symbols", []) or (r.get("name") and re.search(r["name"], name or "", re.I))
+                or (r.get("industry") and industry and re.search(r["industry"], industry, re.I))):
+            out.append(th)
+    return out
+
+
+def theme_strength(T, data, names, F):
+    """Each theme's median 3- and 6-month return across its members: today's ranking of the themes."""
+    rows = []
+    for th in T:
+        r3, r6, n = [], [], 0
+        for s, df in data.items():
+            if th in theme_of(s, names.get(s, ""), (F.get(s) or {}).get("industry", ""), {th: T[th]}):
+                c = df.Close
+                if len(c) > 130:
+                    r3.append(c.iloc[-1] / c.iloc[-64] - 1); r6.append(c.iloc[-1] / c.iloc[-127] - 1); n += 1
+        if n >= 3:
+            rows.append(dict(theme=th, members=n, r3=round(float(np.median(r3)) * 100, 1),
+                             r6=round(float(np.median(r6)) * 100, 1)))
+    rows.sort(key=lambda x: -(0.5 * x["r3"] + 0.5 * x["r6"]))
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return rows
 
 
 # ------------------------------------------------------------------ outcomes of past picks
@@ -414,14 +470,27 @@ def main():
         sys.exit("no setups")
     S = pd.DataFrame(setups).sort_values("score", ascending=False)
     print("setups by timeframe:", S.tf.value_counts().to_dict())
-    # ---- never recommend banking & finance stocks
-    look = list(S[S.value_cr >= a.min_value_cr].symbol.unique())
-    SEC = sector_info(look, {k: v.get("yahoo") for k, v in info.items()})
-    S["sector"] = S.symbol.map(lambda x: SEC.get(x, {}).get("sector", ""))
-    S["industry"] = S.symbol.map(lambda x: SEC.get(x, {}).get("industry", ""))
-    fin = [is_financial(n, sc, ind) for n, sc, ind in zip(S.name, S.sector, S.industry)]
-    print("excluded banking & finance setups:", int(sum(fin)), sorted(set(S.symbol[fin]))[:40])
-    S = S[[not f for f in fin]]
+    # ---- Shariah screen: only compliant stocks are ever recommended
+    S = S[S.value_cr >= a.min_value_cr]
+    F = fundamentals(list(S.symbol.unique()), {k: v.get("yahoo") for k, v in info.items()})
+    S["sector"] = S.symbol.map(lambda x: (F.get(x) or {}).get("sector", ""))
+    S["industry"] = S.symbol.map(lambda x: (F.get(x) or {}).get("industry", ""))
+    sh = {x: shariah(F.get(x)) for x in S.symbol.unique()}
+    S["shariah"] = S.symbol.map(lambda x: sh[x][1])
+    bad = sorted(x for x, v in sh.items() if not v[0])
+    print(f"Shariah screen: {len(sh) - len(bad)} of {len(sh)} stocks pass; excluded e.g.", bad[:30])
+    S = S[S.symbol.map(lambda x: sh[x][0])]
+    # ---- themes, ranked by their current strength
+    T = load_themes()
+    names = {k: v.get("name", "") for k, v in info.items()}
+    TS = theme_strength(T, data, names, F)
+    rank = {r["theme"]: r["rank"] for r in TS}
+    print("theme ranking:", [(r["theme"], r["r3"], r["r6"]) for r in TS])
+    def best_theme(r):
+        ths = sorted(theme_of(r.symbol, r["name"], r.industry, T), key=lambda t: rank.get(t, 99))
+        return ths[0] if ths else ""
+    S["theme"] = [best_theme(r) for _, r in S.iterrows()]
+    S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
     S.drop(columns=["lines"]).to_csv(os.path.join(a.out, "all_setups.csv"), index=False)
 
     # ---- 20 picks, strict priority: long-term (monthly / all-time-high) breakouts first, then weekly, then daily
@@ -429,18 +498,27 @@ def main():
     maxd = S.tf.map({"D": 0.03, "W": 0.05, "M": 0.05})
     elig = S[S.status.isin(LIVE) & (S.value_cr >= a.min_value_cr) & (S.rr >= 2.0) & (S.dist <= maxd) & (S.price >= 20)
              & (S.score >= 50)]
-    TIERS = [("M", "Long-term — all-time / multi-year highs & monthly breakouts"),
-             ("W", "Medium-term — weekly breakouts"), ("D", "Short-term — daily breakouts")]
+    TIERS = [("M", "long-term (monthly / all-time highs)"), ("W", "medium-term (weekly)"), ("D", "short-term (daily)")]
     HOLD = {"M": 250, "W": 90, "D": 30}
-    chosen = []
-    for tfk, _ in TIERS:
-        for i, r in elig[elig.tf == tfk].iterrows():
-            if len(chosen) >= a.top:
-                break
-            if r.symbol not in {S.at[j, "symbol"] for j in chosen}:
+    TNAME = dict(TIERS)
+    MAX_PER_THEME = 4
+    chosen, per_theme, label = [], {}, {}
+    for themed in (True, False):                   # trending themes first, then everything else
+        for tfk, _ in TIERS:                       # within each: long-term, then weekly, then daily
+            pool = elig[(elig.tf == tfk) & ((elig.theme != "") == themed)]
+            pool = pool.sort_values(["theme_rank", "score"], ascending=[True, False]) if themed else pool
+            for i, r in pool.iterrows():
+                if len(chosen) >= a.top:
+                    break
+                if r.symbol in {S.at[j, "symbol"] for j in chosen}:
+                    continue
+                if themed and per_theme.get(r.theme, 0) >= MAX_PER_THEME:
+                    continue
                 chosen.append(i)
+                per_theme[r.theme] = per_theme.get(r.theme, 0) + 1
+                label[i] = ("Trending themes · " if themed else "Other sectors · ") + TNAME[tfk]
     picks = S.loc[chosen].copy()
-    picks["group"] = picks.tf.map(dict(TIERS))
+    picks["group"] = [label[i] for i in chosen]
     print("picks by timeframe:", picks.tf.value_counts().to_dict())
     rest = S[~S.symbol.isin(picks.symbol)].copy()
     rest["t_order"] = rest.tf.map({"M": 0, "W": 1, "D": 2})
@@ -462,7 +540,7 @@ def main():
     def pack(r, chart=True):
         p = {k: r[k] for k in ["symbol", "name", "exch", "pattern", "status", "close", "R", "entry", "stop", "target", "rr",
                                "risk_pct", "dist", "score", "notes", "rs", "value_cr", "vol_ratio", "above200", "also",
-                               "lines", "start", "tf", "zone", "sector", "industry"]}
+                               "lines", "start", "tf", "zone", "sector", "industry", "shariah", "theme"]}
         p["group"] = r.get("group", "")
         p["hold"] = HOLD[r["tf"]]
         for k in ["close", "R", "entry", "stop", "target"]:
@@ -488,6 +566,8 @@ def main():
                scanned=len(data), setups=len(S), regime=regime,
                picks=[pack(r) for _, r in picks.iterrows()],
                watchlist=[pack(r, chart=False) for _, r in watch.iterrows()])
+    out["themes"] = TS
+    out["shariah"] = "All picks pass a Shariah screen: no conventional finance, insurance, alcohol, tobacco, gambling, hotels or entertainment; debt and cash each under 33% of market value."
     if BT:
         out["backtest"] = {k: v for k, v in BT.items() if k in ("generated", "stocks", "years", "signals", "triggered",
                                                                  "hit_rate", "avg_r", "by_score", "by_group", "by_pattern")}
