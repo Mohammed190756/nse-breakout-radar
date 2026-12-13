@@ -381,9 +381,10 @@ def score(setup, d, rs_pct=50.0):
     return float(round(min(s, 100), 1))
 
 
-def scan_stock(df: pd.DataFrame, rs_pct: float = 50.0, min_value_cr: float = 2.0, min_price: float = 20.0):
+def scan_stock(df: pd.DataFrame, rs_pct: float = 50.0, min_value_cr: float = 2.0, min_price: float = 20.0,
+               min_bars: int = 120):
     """Returns the best setup for one stock (dict) or None."""
-    if df is None or len(df) < 120:
+    if df is None or len(df) < min_bars:
         return None
     ath = df.High.max()
     d = prepare(df.iloc[-400:])
