@@ -215,6 +215,49 @@ def bt_for(bt, score, pattern, group):
     return dict(band=band, pattern=bt.get("by_pattern", {}).get(pattern), group=bt.get("by_group", {}).get(group))
 
 
+# ------------------------------------------------------------------ excluded sectors (banking & finance)
+import re
+SECTOR_FILE = os.path.join(HERE, "sectors.json")
+FIN_NAME = re.compile(r"\b(bank|banking|finance|financial|finserv|fincorp|finvest|fintech|capital|credit|insurance|"
+                      r"assurance|securities|broking|brokers?|investments?|housing finance|asset management|amc|"
+                      r"microfin\w*|leasing|exchange|mutual fund|nbfc)\b", re.I)
+
+
+def sector_info(symbols, yahoo):
+    """Sector and industry from Yahoo Finance, cached in sectors.json so each stock is looked up once."""
+    cache = {}
+    if os.path.exists(SECTOR_FILE):
+        try:
+            cache = json.load(open(SECTOR_FILE))
+        except Exception:
+            cache = {}
+    todo = [s for s in symbols if s not in cache]
+    if todo:
+        import yfinance as yf
+        fails = 0
+        for s in todo:
+            try:
+                inf = yf.Ticker(yahoo.get(s, s + ".NS")).info or {}
+                cache[s] = dict(sector=inf.get("sector") or "", industry=inf.get("industry") or "")
+                fails = 0
+            except Exception as e:
+                fails += 1
+                if fails >= 5:
+                    print("sector lookups stopped (Yahoo refused):", e); break
+            time.sleep(0.25)
+        json.dump(cache, open(SECTOR_FILE, "w"), indent=0)
+        print(f"sector lookups: {len(todo)} new, cache {len(cache)}")
+    return cache
+
+
+def is_financial(name, sector, industry):
+    """Yahoo's sector decides when it is known; the company name is only a fallback."""
+    if (sector or "").strip():
+        return (sector.strip().lower() == "financial services" or
+                bool(re.search(r"bank|insurance|credit services|capital markets|asset management|mortgage", industry or "", re.I)))
+    return bool(FIN_NAME.search(name or ""))
+
+
 # ------------------------------------------------------------------ outcomes of past picks
 def update_history(hist: list, data: dict) -> list:
     for p in hist:
@@ -294,7 +337,7 @@ def main():
     uni = load_universe()
     if a.limit:
         uni = uni.head(a.limit)
-    info = uni.set_index("symbol")[["name", "exch"]].to_dict("index")
+    info = uni.set_index("symbol")[["name", "exch", "yahoo"]].to_dict("index")
     data, LV, LIFE, MON = {}, {}, {}, {}
     for sym, full in download_full(uni):
         data[sym] = full.iloc[-KEEP_BARS:]
@@ -371,6 +414,14 @@ def main():
         sys.exit("no setups")
     S = pd.DataFrame(setups).sort_values("score", ascending=False)
     print("setups by timeframe:", S.tf.value_counts().to_dict())
+    # ---- never recommend banking & finance stocks
+    look = list(S[S.value_cr >= a.min_value_cr].symbol.unique())
+    SEC = sector_info(look, {k: v.get("yahoo") for k, v in info.items()})
+    S["sector"] = S.symbol.map(lambda x: SEC.get(x, {}).get("sector", ""))
+    S["industry"] = S.symbol.map(lambda x: SEC.get(x, {}).get("industry", ""))
+    fin = [is_financial(n, sc, ind) for n, sc, ind in zip(S.name, S.sector, S.industry)]
+    print("excluded banking & finance setups:", int(sum(fin)), sorted(set(S.symbol[fin]))[:40])
+    S = S[[not f for f in fin]]
     S.drop(columns=["lines"]).to_csv(os.path.join(a.out, "all_setups.csv"), index=False)
 
     # ---- 20 picks, strict priority: long-term (monthly / all-time-high) breakouts first, then weekly, then daily
@@ -411,7 +462,7 @@ def main():
     def pack(r, chart=True):
         p = {k: r[k] for k in ["symbol", "name", "exch", "pattern", "status", "close", "R", "entry", "stop", "target", "rr",
                                "risk_pct", "dist", "score", "notes", "rs", "value_cr", "vol_ratio", "above200", "also",
-                               "lines", "start", "tf", "zone"]}
+                               "lines", "start", "tf", "zone", "sector", "industry"]}
         p["group"] = r.get("group", "")
         p["hold"] = HOLD[r["tf"]]
         for k in ["close", "R", "entry", "stop", "target"]:
