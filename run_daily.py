@@ -52,6 +52,7 @@ def _bse_list():
             if "FinInstrmTp" in b:
                 b = b[b.FinInstrmTp.astype(str).str.strip().eq("STK")]
             b = b[~b.SctySrs.astype(str).str.strip().isin(SME_GROUPS)]
+            b = b[b.ISIN.astype(str).str.strip().str.match(r"^INE[0-9A-Z]{4}01")]    # equity shares only (no bonds/SGBs)
             print("BSE bhavcopy", d, len(b), "equities")
             return pd.DataFrame(dict(symbol=b.TckrSymb.astype(str).str.strip(), name=b.FinInstrmNm.astype(str).str.strip(),
                                      isin=b.ISIN.astype(str).str.strip(), exch="BSE",
@@ -81,6 +82,7 @@ def load_universe() -> pd.DataFrame:
     if bse is None or len(bse) < 1000:
         print("BSE list unavailable, using saved list")
         bse = saved[saved.exch == "BSE"]
+    bse = bse[bse["isin"].astype(str).str.match(r"^INE[0-9A-Z]{4}01")]
     nse_isin = set(nse["isin"].dropna().astype(str)) - {"", "nan"}
     bse = bse[~bse["isin"].astype(str).isin(nse_isin)].drop_duplicates("isin")
     taken = set(nse.symbol)
