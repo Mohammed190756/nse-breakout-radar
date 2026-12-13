@@ -55,7 +55,8 @@ def _bse_list():
             print("BSE bhavcopy", d, len(b), "equities")
             return pd.DataFrame(dict(symbol=b.TckrSymb.astype(str).str.strip(), name=b.FinInstrmNm.astype(str).str.strip(),
                                      isin=b.ISIN.astype(str).str.strip(), exch="BSE",
-                                     yahoo=b.FinInstrmId.astype(str).str.strip() + ".BO"))
+                                     yahoo=b.FinInstrmId.astype(str).str.strip() + ".BO",
+                                     alt=b.TckrSymb.astype(str).str.strip() + ".BO"))
         except Exception as e:
             print("BSE list", d, e)
     return None
@@ -122,40 +123,58 @@ def fix_history(x: pd.DataFrame) -> pd.DataFrame:
     return x
 
 
-def download_full(uni: pd.DataFrame, chunk=60, pause=1.5):
-    """Yields (symbol, full daily history since listing) for every stock in the universe."""
+def _fetch(pairs, chunk=60, pause=2.0, failed=None):
+    """Yields (symbol, cleaned full history) for (symbol, yahoo ticker) pairs; waits and retries when Yahoo throttles."""
     import yfinance as yf
-    rows = list(uni[["symbol", "yahoo"]].itertuples(index=False))
-    for i in range(0, len(rows), chunk):
-        part = rows[i:i + chunk]
+    for i in range(0, len(pairs), chunk):
+        part = pairs[i:i + chunk]
         tick = [y for _, y in part]
         data = None
-        for attempt in range(3):
+        for attempt in range(5):
             try:
                 data = yf.download(tick, period="max", interval="1d", group_by="ticker", auto_adjust=False,
                                    threads=True, progress=False)
-                break
             except Exception as e:
-                print("retry", i, e); time.sleep(10 * (attempt + 1))
+                print("download error", i, e); data = None
+            errs = " ".join(str(v) for v in getattr(getattr(yf, "shared", None), "_ERRORS", {}).values())
+            if "Rate" not in errs and data is not None:
+                break
+            wait = 60 * (attempt + 1)
+            print(f"Yahoo is throttling requests — waiting {wait}s and retrying chunk {i}", flush=True)
+            time.sleep(wait)
         n_ok = 0
-        if data is not None and not data.empty:
-            for sym, y in part:
-                try:
+        for sym, y in part:
+            df = None
+            try:
+                if data is not None and not data.empty:
                     df = data[y] if isinstance(data.columns, pd.MultiIndex) else data
                     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
                     df = df[(df.Close > 0) & (df.Low > 0)]
-                    if len(df) < 120:
-                        continue
                     df.index = pd.to_datetime(df.index).tz_localize(None)
-                    df = fix_history(clean(df))
-                    if len(df) < 120:
-                        continue
-                    n_ok += 1
-                    yield sym, df
-                except Exception:
-                    pass
-        print(f"downloaded {min(i + chunk, len(rows))}/{len(rows)}  ok in chunk={n_ok}", flush=True)
+                    df = fix_history(clean(df)) if len(df) >= 120 else None
+            except Exception:
+                df = None
+            if df is None or len(df) < 120:
+                if failed is not None:
+                    failed.append(sym)
+                continue
+            n_ok += 1
+            yield sym, df
+        print(f"downloaded {min(i + chunk, len(pairs))}/{len(pairs)}  ok in chunk={n_ok}", flush=True)
         time.sleep(pause)
+
+
+def download_full(uni: pd.DataFrame):
+    """Yields (symbol, full daily history since listing) for every stock in the universe.
+    BSE stocks Yahoo does not know by their BSE code are tried again by their BSE symbol."""
+    failed = []
+    yield from _fetch(list(uni[["symbol", "yahoo"]].itertuples(index=False, name=None)), failed=failed)
+    if "alt" in uni:
+        alt = uni[uni.symbol.isin(set(failed)) & uni["alt"].notna()]
+        alt = [(s, a) for s, a in alt[["symbol", "alt"]].itertuples(index=False, name=None) if isinstance(a, str) and a.endswith(".BO")]
+        if alt:
+            print(f"retrying {len(alt)} BSE stocks by symbol", flush=True)
+            yield from _fetch(alt)
 
 
 def levels(full: pd.DataFrame) -> dict:
