@@ -4579,5 +4579,32 @@
 "cash": 5004590000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-13"
+},
+"KFINTECH": {
+"sector": "Technology",
+"industry": "Software\u2014Application",
+"shares": 172872079.0,
+"debt": 752330000.0,
+"cash": 5944230000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-13"
+},
+"CRISIL": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"shares": 73130017.0,
+"debt": 3346600000.0,
+"cash": 13529400000.0,
+"balance_date": "2026-06-30",
+"asof": "2026-12-13"
+},
+"VRLLOG": {
+"sector": "Industrials",
+"industry": "Trucking",
+"shares": 174936990.0,
+"debt": 13125600000.0,
+"cash": 3119300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-13"
 }
 }
