@@ -22,7 +22,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: Scan all NSE stocks
-        run: python run_daily.py --out . --top 10 --min-value-cr 5 --force
+        run: python run_daily.py --out . --top 20 --min-value-cr 5 --force
       - name: Save results
         run: |
           git config user.name "breakout-bot"
