@@ -565,6 +565,9 @@ def main():
             label[i] = TNAME[tfk][0].upper() + TNAME[tfk][1:]
     picks = S.loc[chosen].copy()
     picks["group"] = [label[i] for i in chosen]
+    TO = {"M": 0, "W": 1, "D": 2}                   # rank in the whole market by score (same order as the PDF report)
+    full = elig.assign(_o=elig.tf.map(TO)).sort_values(["_o", "score"], ascending=[True, False]).drop_duplicates("symbol")
+    MKT = {s_: k + 1 for k, s_ in enumerate(full.sort_values(["score", "_o"], ascending=[False, True]).symbol)}
     print("picks by timeframe:", picks.tf.value_counts().to_dict())
     rest = S[~S.symbol.isin(picks.symbol)].copy()
     rest["t_order"] = rest.tf.map({"M": 0, "W": 1, "D": 2})
@@ -589,6 +592,7 @@ def main():
                                "lines", "start", "tf", "zone", "sector", "industry", "shariah", "theme"]}
         p["group"] = r.get("group", "")
         p["hold"] = HOLD[r["tf"]]
+        p["mkt_rank"] = MKT.get(r["symbol"])
         for k in ["close", "R", "entry", "stop", "target"]:
             p[k] = round(float(p[k]), 2)
         for k in ["rr", "risk_pct", "dist", "value_cr", "vol_ratio"]:
@@ -613,6 +617,7 @@ def main():
                picks=[pack(r) for _, r in picks.iterrows()],
                watchlist=[pack(r, chart=False) for _, r in watch.iterrows()])
     out["themes"] = TS
+    out["eligible_n"] = len(MKT)
     out["shariah"] = "All picks pass a Shariah screen: no conventional finance, insurance, alcohol, tobacco, gambling, hotels or entertainment; debt and cash each under 33% of market value."
     if BT:
         out["backtest"] = {k: v for k, v in BT.items() if k in ("generated", "stocks", "years", "signals", "triggered",
