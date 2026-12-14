@@ -27,7 +27,7 @@ h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
 .sym{font-size:18px;font-weight:700}.nm{color:var(--mute);font-size:12.5px}
 .rank{background:var(--navy);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-right:8px;font-weight:700}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
-.b-near{background:#eaf2fb;color:var(--blue)}.b-today{background:#e6f4ec;color:var(--green)}.b-pat{background:#f1ede4;color:#6b5a2e}.b-theme{background:#ece6fb;color:#4b2f9b}.b-sh{background:#e6f4ec;color:#1e7b4a}.b-tf{background:#e7eef8;color:#1f4f8a}
+.b-near{background:#eaf2fb;color:var(--blue)}.b-today{background:#e6f4ec;color:var(--green)}.b-pat{background:#f1ede4;color:#6b5a2e}.b-theme{background:#ece6fb;color:#4b2f9b}.b-sh{background:#e6f4ec;color:#1e7b4a}.b-tf{background:#e7eef8;color:#1f4f8a}.mrank{display:inline-block;margin-left:8px;font-size:11px;color:#59636e;background:#f1f3f5;border-radius:8px;padding:1px 7px;vertical-align:middle}
 .trend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.trend h4{margin:0 0 6px;font-size:13px;color:var(--navy)}.trend ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;font-size:13px}.trend .sh{font-size:12px;color:#1e7b4a;margin-top:6px}
 .score{font-size:22px;font-weight:700;color:var(--navy);text-align:right}.score small{display:block;font-size:10.5px;color:var(--mute);font-weight:500}
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -306,7 +306,7 @@ function card(p,i){
   const plan=p.status!=='Near breakout'
     ? `<b>Plan:</b> it closed above the level ${p.tf==='M'?'this month':p.tf==='W'?'this week':'on the last day'}. Buy next session only if it holds above ₹${fmt(p.R)}; place the stop at ₹${fmt(p.stop)} straight away. Sell at ₹${fmt(p.target)}, or exit after ${holdTxt(p)}.`
     : `<b>Plan:</b> place a buy-stop (SL or GTT) at ₹${fmt(p.entry)} for the next session. No trigger, no trade. Once bought, place the stop-loss at ₹${fmt(p.stop)} and the target at ₹${fmt(p.target)}. Exit after ${holdTxt(p)} if neither is hit.`;
-  return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>
+  return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>${p.mkt_rank&&window.ELN?`<span class="mrank" title="Rank among all qualifying stocks in the PDF report">#${p.mkt_rank} of ${window.ELN} in full market</span>`:''}
    <div class="nm">${esc(p.name)}${p.industry||p.sector?` · ${esc(p.industry||p.sector)}`:''}</div>
    <div style="margin-top:6px">${p.theme?`<span class="badge b-theme">${esc(p.theme)}</span> `:''}<span class="badge b-tf">${{M:'Long-term',W:'Medium-term',D:'Short-term'}[p.tf||'D']}</span> <span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span> <span class="badge b-sh">Shariah ✓</span></div></div>
    <div class="score">${p.score}<small>score</small></div></div>
@@ -334,7 +334,7 @@ async function load(){
   const bust='?v='+Date.now();
   try{
     const d=await (await fetch('latest.json'+bust)).json();
-    const TO={M:0,W:1,D:2}; d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
+    window.ELN=d.eligible_n; const TO={M:0,W:1,D:2}; d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
     document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned (${(d.universe_nse||0).toLocaleString('en-IN')} NSE + ${(d.universe_bse||0).toLocaleString('en-IN')} BSE-only listed), ${d.setups} setups found`;
     const r=d.regime||{}; const rc=r.above50&&r.above200?'up':(r.above200?'amb':'down');
     document.getElementById('kpis').innerHTML=
