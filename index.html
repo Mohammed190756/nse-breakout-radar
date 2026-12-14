@@ -27,7 +27,7 @@ h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
 .sym{font-size:18px;font-weight:700}.nm{color:var(--mute);font-size:12.5px}
 .rank{background:var(--navy);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-right:8px;font-weight:700}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
-.b-near{background:#eaf2fb;color:var(--blue)}.b-today{background:#e6f4ec;color:var(--green)}.b-pat{background:#f1ede4;color:#6b5a2e}.b-theme{background:#ece6fb;color:#4b2f9b}.b-sh{background:#e6f4ec;color:#1e7b4a}
+.b-near{background:#eaf2fb;color:var(--blue)}.b-today{background:#e6f4ec;color:var(--green)}.b-pat{background:#f1ede4;color:#6b5a2e}.b-theme{background:#ece6fb;color:#4b2f9b}.b-sh{background:#e6f4ec;color:#1e7b4a}.b-tf{background:#e7eef8;color:#1f4f8a}
 .trend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.trend h4{margin:0 0 6px;font-size:13px;color:var(--navy)}.trend ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;font-size:13px}.trend .sh{font-size:12px;color:#1e7b4a;margin-top:6px}
 .score{font-size:22px;font-weight:700;color:var(--navy);text-align:right}.score small{display:block;font-size:10.5px;color:var(--mute);font-weight:500}
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -91,7 +91,7 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
   <section id="how" class="hide"><div class="how">
     <h3>How to read a pick</h3>
     <ul>
-      <li><b>20 picks a day, biggest breakouts first</b> — every stock is checked on three charts. <b>Long-term</b>: the monthly chart, led by stocks pushing into an all-time or multi-year high after a base of a year or more. <b>Medium-term</b>: the weekly chart (bases of a few months). <b>Short-term</b>: the daily chart. All good long-term setups are listed first, then weekly, then daily, until there are 20. Within each group the highest score comes first; any sector can appear. A theme label (e.g. EV ecosystem) on a card is for information only and does not affect selection. A stock must score at least 50 to be listed. Every pick passes a Shariah screen: no conventional finance or insurance, alcohol, tobacco, gambling, hotels or entertainment, and debt and cash each under 33% of market value; stocks whose data cannot be verified are left out. Hold times differ: up to 12 months, 4 months and 30 trading days.</li>
+      <li><b>20 picks a day, biggest breakouts first</b> — every stock is checked on three charts. <b>Long-term</b>: the monthly chart, led by stocks pushing into an all-time or multi-year high after a base of a year or more. <b>Medium-term</b>: the weekly chart (bases of a few months). <b>Short-term</b>: the daily chart. All good long-term setups are listed first, then weekly, then daily, until there are 20. These 20 are then shown highest score first (the same order as the PDF report), each marked Long-term, Medium-term or Short-term; any sector can appear. A theme label (e.g. EV ecosystem) on a card is for information only and does not affect selection. A stock must score at least 50 to be listed. Every pick passes a Shariah screen: no conventional finance or insurance, alcohol, tobacco, gambling, hotels or entertainment, and debt and cash each under 33% of market value; stocks whose data cannot be verified are left out. Hold times differ: up to 12 months, 4 months and 30 trading days.</li>
       <li><b>The chart</b> — the shaded beige area is the pattern; brown lines are the pattern lines; the thick black line is the breakout level. To the right of the dotted "Next sessions" line, the green box is the reward zone (entry to target), the red box is the risk zone (entry to stop), and the dashed arrow shows the expected path and time to the target. Touch or hover a candle to see its prices.</li>
       <li><b>Breakout level</b> — the ceiling of the pattern. <b>Entry</b> is 0.3% above it: place a <b>stop-limit buy</b> (or a GTT order) there for the next session. If the price never trades above it, there is no trade.</li>
       <li><b>Stop</b> — exit if the price trades below it. It sits under the pattern's support and is never closer than normal daily noise.</li>
@@ -308,7 +308,7 @@ function card(p,i){
     : `<b>Plan:</b> place a buy-stop (SL or GTT) at ₹${fmt(p.entry)} for the next session. No trigger, no trade. Once bought, place the stop-loss at ₹${fmt(p.stop)} and the target at ₹${fmt(p.target)}. Exit after ${holdTxt(p)} if neither is hit.`;
   return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>
    <div class="nm">${esc(p.name)}${p.industry||p.sector?` · ${esc(p.industry||p.sector)}`:''}</div>
-   <div style="margin-top:6px">${p.theme?`<span class="badge b-theme">${esc(p.theme)}</span> `:''}<span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span> <span class="badge b-sh">Shariah ✓</span></div></div>
+   <div style="margin-top:6px">${p.theme?`<span class="badge b-theme">${esc(p.theme)}</span> `:''}<span class="badge b-tf">${{M:'Long-term',W:'Medium-term',D:'Short-term'}[p.tf||'D']}</span> <span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span> <span class="badge b-sh">Shariah ✓</span></div></div>
    <div class="score">${p.score}<small>score</small></div></div>
    <div class="levels">
      <div class="lv"><div class="l">Close</div><div class="v">₹${fmt(p.close)}</div></div>
@@ -334,15 +334,16 @@ async function load(){
   const bust='?v='+Date.now();
   try{
     const d=await (await fetch('latest.json'+bust)).json();
+    const TO={M:0,W:1,D:2}; d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
     document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned (${(d.universe_nse||0).toLocaleString('en-IN')} NSE + ${(d.universe_bse||0).toLocaleString('en-IN')} BSE-only listed), ${d.setups} setups found`;
     const r=d.regime||{}; const rc=r.above50&&r.above200?'up':(r.above200?'amb':'down');
     document.getElementById('kpis').innerHTML=
       `<div class="kpi regime"><div class="l">Market regime (Nifty 50)</div><div class="v ${rc}">${r.label||'Not available today'}</div>${r.nifty?`<div class="note">Nifty ${fmt(r.nifty,1)} (${r.chg1d>0?'+':''}${r.chg1d}% today) · ${r.above50?'above':'below'} 50-DMA · ${r.above200?'above':'below'} 200-DMA</div>`:''}</div>`+
       kpi('Data as of',d.asof)+kpi('Picks',d.picks.length)+kpi('Setups found',d.setups)+
       (d.themes&&d.themes.length?`<div class="trend" style="flex-basis:100%"><h4>Theme strength today (information only — median 3- and 6-month return)</h4><ol>${d.themes.map(t=>`<li><b>${esc(t.theme)}</b> <span class="${t.r3>=0?'up':'down'}">${t.r3>0?'+':''}${t.r3}%</span> 3m · <span class="${t.r6>=0?'up':'down'}">${t.r6>0?'+':''}${t.r6}%</span> 6m</li>`).join('')}</ol>${d.shariah?`<div class="sh">☪ ${esc(d.shariah)}</div>`:''}</div>`:'');
-    const GS=[...new Set(d.picks.map(p=>p.group||''))], gid=g=>'g'+GS.indexOf(g);
-    let html=GS.length>1?'<nav class="gnav">'+GS.map(g=>`<a href="#${gid(g)}">${esc(g||'Picks')} <b>${d.picks.filter(p=>(p.group||'')===g).length}</b></a>`).join('')+'</nav>':'';
-    let last=null; d.picks.forEach((p,i)=>{const g=p.group||''; if(GS.length>1&&g!==last){html+=`<h2 class="gh" id="${gid(g)}">${esc(g)} <small>${(k=>k+(k===1?' stock':' stocks'))(d.picks.filter(x=>(x.group||'')===g).length)}</small></h2>`; last=g;} html+=card(p,i);});
+    const cnt=k=>d.picks.filter(p=>(p.tf||'D')===k).length;
+    let html=`<h2 class="gh">${d.picks.length} picks, highest score first <small>${cnt('M')} long-term · ${cnt('W')} medium-term · ${cnt('D')} short-term</small></h2>`;
+    d.picks.forEach((p,i)=>{html+=card(p,i);});
     document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
     d.picks.forEach((p,i)=>{drawLife(document.getElementById('lc'+i),p);drawChart(document.getElementById('ch'+i),p);});
     sortable(document.getElementById('wtable'),d.watchlist,[
