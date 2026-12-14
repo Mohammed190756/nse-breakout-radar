@@ -1,0 +1,31 @@
+name: Breakout report data (separate from the app)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily-scan
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Scan every NSE and BSE stock, no limit on picks
+        run: |
+          mkdir -p rep
+          cp backtest.json rep/ 2>/dev/null || true
+          python run_daily.py --out rep --top 5000 --min-value-cr 5 --force
+      - name: Save the report data on its own branch (the app's files are not touched)
+        run: |
+          EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
+          cd rep
+          git init -q -b report
+          git add latest.json all_setups.csv
+          git -c user.name=breakout-bot -c user.email="$EM" commit -q -m "Report data"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" report
