@@ -8,7 +8,12 @@
 "stop": 488.35,
 "target": 645.9,
 "score": 90.4,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 510.28,
+"last": 517.6,
+"r_multiple": 0.33,
+"return_pct": 1.43
 },
 {
 "date": "2026-12-11",
@@ -19,7 +24,12 @@
 "stop": 581.9,
 "target": 718.9,
 "score": 88.0,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 611.8,
+"last": 652.65,
+"r_multiple": 1.37,
+"return_pct": 6.68
 },
 {
 "date": "2026-12-11",
@@ -30,7 +40,12 @@
 "stop": 9204.72,
 "target": 11018.0,
 "score": 87.9,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 9440.74,
+"last": 9440.0,
+"r_multiple": -0.0,
+"return_pct": -0.01
 },
 {
 "date": "2026-12-11",
@@ -52,7 +67,12 @@
 "stop": 5429.0,
 "target": 6808.6,
 "score": 86.8,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 5800.0,
+"last": 5742.0,
+"r_multiple": -0.16,
+"return_pct": -1.0
 },
 {
 "date": "2026-12-11",
@@ -63,7 +83,12 @@
 "stop": 1932.6,
 "target": 2417.0,
 "score": 86.7,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 2046.12,
+"last": 2030.0,
+"r_multiple": -0.14,
+"return_pct": -0.79
 },
 {
 "date": "2026-12-11",
@@ -74,7 +99,12 @@
 "stop": 147.78,
 "target": 210.09,
 "score": 86.5,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 160.5,
+"last": 157.32,
+"r_multiple": -0.25,
+"return_pct": -1.98
 },
 {
 "date": "2026-12-11",
@@ -107,7 +137,12 @@
 "stop": 862.05,
 "target": 1033.52,
 "score": 85.5,
-"result": "waiting"
+"result": "stopped",
+"triggered_on": "2026-12-14",
+"fill": 896.35,
+"last": 862.05,
+"r_multiple": -1.0,
+"return_pct": -3.83
 },
 {
 "date": "2026-12-11",
@@ -140,7 +175,12 @@
 "stop": 342.35,
 "target": 437.15,
 "score": 81.6,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 365.79,
+"last": 369.85,
+"r_multiple": 0.17,
+"return_pct": 1.11
 },
 {
 "date": "2026-12-11",
@@ -151,7 +191,12 @@
 "stop": 2096.67,
 "target": 2690.34,
 "score": 80.8,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 2227.4,
+"last": 2159.2,
+"r_multiple": -0.52,
+"return_pct": -3.06
 },
 {
 "date": "2026-12-11",
@@ -162,7 +207,12 @@
 "stop": 197.41,
 "target": 247.05,
 "score": 80.3,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 211.7,
+"last": 209.19,
+"r_multiple": -0.18,
+"return_pct": -1.19
 },
 {
 "date": "2026-12-11",
@@ -195,7 +245,12 @@
 "stop": 22.37,
 "target": 29.69,
 "score": 63.8,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 23.9,
+"last": 24.0,
+"r_multiple": 0.07,
+"return_pct": 0.42
 },
 {
 "date": "2026-12-11",
@@ -217,7 +272,12 @@
 "stop": 1400.0,
 "target": 1687.8,
 "score": 84.7,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1472.0,
+"last": 1462.9,
+"r_multiple": -0.13,
+"return_pct": -0.62
 },
 {
 "date": "2026-12-11",
@@ -228,7 +288,12 @@
 "stop": 1468.0,
 "target": 1707.4,
 "score": 81.3,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1512.72,
+"last": 1508.5,
+"r_multiple": -0.09,
+"return_pct": -0.28
 },
 {
 "date": "2026-12-11",
@@ -251,7 +316,12 @@
 "stop": 9394.91,
 "target": 10579.18,
 "score": 70.7,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 9680.03,
+"last": 9632.0,
+"r_multiple": -0.17,
+"return_pct": -0.5
 },
 {
 "date": "2026-12-11",
@@ -265,7 +335,12 @@
 "stop": 1007.83,
 "target": 1567.74,
 "score": 79.9,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1119.81,
+"last": 1134.25,
+"r_multiple": 0.13,
+"return_pct": 1.29
 },
 {
 "date": "2026-12-11",
@@ -279,7 +354,12 @@
 "stop": 658.79,
 "target": 1024.79,
 "score": 70.0,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 731.99,
+"last": 724.9,
+"r_multiple": -0.1,
+"return_pct": -0.97
 },
 {
 "date": "2026-12-11",
@@ -293,7 +373,12 @@
 "stop": 763.32,
 "target": 1060.17,
 "score": 67.9,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 848.14,
+"last": 854.5,
+"r_multiple": 0.07,
+"return_pct": 0.75
 },
 {
 "date": "2026-12-11",
@@ -321,7 +406,12 @@
 "stop": 1314.78,
 "target": 1826.09,
 "score": 64.5,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1460.87,
+"last": 1417.4,
+"r_multiple": -0.3,
+"return_pct": -2.98
 },
 {
 "date": "2026-12-11",
@@ -335,7 +425,12 @@
 "stop": 72.58,
 "target": 112.9,
 "score": 63.2,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 80.64,
+"last": 80.15,
+"r_multiple": -0.06,
+"return_pct": -0.61
 },
 {
 "date": "2026-12-11",
@@ -405,7 +500,12 @@
 "stop": 292.93,
 "target": 432.4,
 "score": 58.0,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 325.47,
+"last": 316.5,
+"r_multiple": -0.28,
+"return_pct": -2.76
 },
 {
 "date": "2026-12-11",
@@ -419,7 +519,12 @@
 "stop": 1369.31,
 "target": 2087.76,
 "score": 55.5,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1521.45,
+"last": 1540.4,
+"r_multiple": 0.12,
+"return_pct": 1.25
 },
 {
 "date": "2026-12-11",
@@ -475,7 +580,12 @@
 "stop": 340.27,
 "target": 529.31,
 "score": 79.6,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 378.08,
+"last": 365.35,
+"r_multiple": -0.34,
+"return_pct": -3.37
 },
 {
 "date": "2026-12-11",
@@ -489,7 +599,12 @@
 "stop": 1152.1,
 "target": 1778.56,
 "score": 78.6,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1270.4,
+"last": 1254.6,
+"r_multiple": -0.13,
+"return_pct": -1.24
 },
 {
 "date": "2026-12-11",
@@ -503,7 +618,12 @@
 "stop": 496.21,
 "target": 717.85,
 "score": 77.3,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 557.0,
+"last": 573.65,
+"r_multiple": 0.27,
+"return_pct": 2.99
 },
 {
 "date": "2026-12-11",
@@ -517,7 +637,12 @@
 "stop": 995.23,
 "target": 1417.1,
 "score": 75.0,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1105.81,
+"last": 1103.5,
+"r_multiple": -0.02,
+"return_pct": -0.21
 },
 {
 "date": "2026-12-11",
@@ -587,7 +712,12 @@
 "stop": 7429.22,
 "target": 10018.0,
 "score": 63.9,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 8340.0,
+"last": 8328.0,
+"r_multiple": -0.01,
+"return_pct": -0.14
 },
 {
 "date": "2026-12-11",
@@ -615,7 +745,12 @@
 "stop": 1716.03,
 "target": 2344.0,
 "score": 80.6,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 1928.3,
+"last": 1810.0,
+"r_multiple": -0.56,
+"return_pct": -6.13
 },
 {
 "date": "2026-12-11",
@@ -699,7 +834,12 @@
 "stop": 2251.7,
 "target": 2904.9,
 "score": 81.8,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 2378.51,
+"last": 2380.4,
+"r_multiple": 0.01,
+"return_pct": 0.08
 },
 {
 "date": "2026-12-11",
@@ -713,7 +853,12 @@
 "stop": 391.0,
 "target": 515.8,
 "score": 76.5,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 420.06,
+"last": 437.7,
+"r_multiple": 0.61,
+"return_pct": 4.2
 },
 {
 "date": "2026-12-11",
@@ -783,7 +928,12 @@
 "stop": 1889.62,
 "target": 2597.6,
 "score": 68.7,
-"result": "waiting"
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 2103.4,
+"last": 2086.5,
+"r_multiple": -0.08,
+"return_pct": -0.8
 },
 {
 "date": "2026-12-11",
@@ -825,6 +975,291 @@
 "stop": 895.84,
 "target": 1200.8,
 "score": 65.3,
+"result": "open",
+"triggered_on": "2026-12-14",
+"fill": 995.38,
+"last": 1016.0,
+"r_multiple": 0.21,
+"return_pct": 2.07
+},
+{
+"date": "2026-12-14",
+"symbol": "SYNCOMF",
+"name": "Syncom Formulations (India) Limited",
+"pattern": "All-time high breakout",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 27.98,
+"stop": 25.19,
+"target": 39.18,
+"score": 71.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "JUBLPHARMA",
+"name": "Jubilant Pharmova Limited",
+"pattern": "Symmetrical triangle",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 1119.81,
+"stop": 1007.83,
+"target": 1567.74,
+"score": 69.2,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "TORNTPHARM",
+"name": "Torrent Pharmaceuticals Limited",
+"pattern": "Bull flag",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 5265.75,
+"stop": 4739.17,
+"target": 7372.05,
+"score": 68.4,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "TIMETECHNO",
+"name": "Time Technoplast Limited",
+"pattern": "Symmetrical triangle",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 210.81,
+"stop": 189.73,
+"target": 295.14,
+"score": 65.2,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "TPLPLASTEH",
+"name": "TPL Plastech Limited",
+"pattern": "Falling wedge",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 80.64,
+"stop": 72.58,
+"target": 112.9,
+"score": 63.3,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "PIDILITIND",
+"name": "Pidilite Industries Limited",
+"pattern": "All-time high breakout",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 1712.62,
+"stop": 1541.36,
+"target": 2156.0,
+"score": 63.1,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "HAL",
+"name": "Hindustan Aeronautics Limited",
+"pattern": "All-time high breakout",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 5691.77,
+"stop": 5122.6,
+"target": 7968.48,
+"score": 61.6,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "VRLLOG",
+"name": "VRL Logistics Limited",
+"pattern": "Double bottom",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 325.47,
+"stop": 292.93,
+"target": 432.4,
+"score": 54.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "ENDURANCE",
+"name": "Endurance Technologies Limited",
+"pattern": "All-time high breakout",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 3089.14,
+"stop": 2780.23,
+"target": 4017.0,
+"score": 53.4,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "MEDANTA",
+"name": "Global Health Limited",
+"pattern": "Rising channel",
+"group": "Long-term (monthly / all-time highs)",
+"tf": "M",
+"hold": 250,
+"entry": 1521.45,
+"stop": 1369.31,
+"target": 2087.76,
+"score": 52.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "PHOENIXLTD",
+"name": "The Phoenix Mills Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 2334.88,
+"stop": 2170.2,
+"target": 2980.8,
+"score": 81.4,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "ZYDUSLIFE",
+"name": "Zydus Lifesciences Limited",
+"pattern": "Cup & handle",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 1270.4,
+"stop": 1152.1,
+"target": 1778.56,
+"score": 79.2,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "SHILPAMED",
+"name": "Shilpa Medicare Limited",
+"pattern": "Symmetrical triangle",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 969.57,
+"stop": 872.61,
+"target": 1357.39,
+"score": 78.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "LT",
+"name": "Larsen & Toubro Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 4244.7,
+"stop": 4062.81,
+"target": 4898.1,
+"score": 76.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "VIJAYA",
+"name": "Vijaya Diagnostic Centre Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 1664.18,
+"stop": 1532.2,
+"target": 2093.9,
+"score": 76.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "EICHERMOT",
+"name": "Eicher Motors Limited",
+"pattern": "Bull flag",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 8425.2,
+"stop": 7890.5,
+"target": 9992.5,
+"score": 75.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "NH",
+"name": "Narayana Hrudayalaya Ltd.",
+"pattern": "Inverse head & shoulders",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 2099.58,
+"stop": 1889.62,
+"target": 2597.6,
+"score": 75.3,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "LUMAXTECH",
+"name": "Lumax Auto Technologies Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 2510.51,
+"stop": 2259.46,
+"target": 3514.71,
+"score": 74.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "ALIVUS",
+"name": "Alivus Life Sciences Limited",
+"pattern": "Bull flag",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 1463.38,
+"stop": 1350.47,
+"target": 2016.6,
+"score": 74.6,
+"result": "waiting"
+},
+{
+"date": "2026-12-14",
+"symbol": "DLF",
+"name": "DLF Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 817.85,
+"stop": 770.3,
+"target": 1075.3,
+"score": 73.6,
 "result": "waiting"
 }
 ]
