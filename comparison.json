@@ -1,0 +1,1324 @@
+{
+ "period": "2019-2026 (unseen by Model C)",
+ "all_setups": {
+  "setups": 323304,
+  "trades": 175006,
+  "trigger_rate": 54.1,
+  "win_rate": 36.9,
+  "target_rate": 25.8,
+  "stop_rate": 57.0,
+  "avg_R": 0.088,
+  "median_R": -1.025,
+  "profit_factor": 1.14,
+  "avg_return_pct": 0.67,
+  "avg_days": 17.5
+ },
+ "modelA": {
+  "top20pct": {
+   "setups": 65330,
+   "trades": 30264,
+   "trigger_rate": 46.3,
+   "win_rate": 41.1,
+   "target_rate": 26.4,
+   "stop_rate": 52.3,
+   "avg_R": 0.32,
+   "median_R": -1.022,
+   "profit_factor": 1.54,
+   "avg_return_pct": 2.5,
+   "avg_days": 22.8
+  },
+  "bottom50pct": {
+   "setups": 161904,
+   "trades": 90077,
+   "trigger_rate": 55.6,
+   "win_rate": 35.7,
+   "target_rate": 26.4,
+   "stop_rate": 58.4,
+   "avg_R": -0.012,
+   "median_R": -1.025,
+   "profit_factor": 0.98,
+   "avg_return_pct": -0.14,
+   "avg_days": 14.9
+  },
+  "top20_per_week": {
+   "setups": 38700,
+   "trades": 16921,
+   "trigger_rate": 43.7,
+   "win_rate": 41.8,
+   "target_rate": 26.8,
+   "stop_rate": 51.7,
+   "avg_R": 0.348,
+   "median_R": -1.021,
+   "profit_factor": 1.59,
+   "avg_return_pct": 2.68,
+   "avg_days": 23.9
+  },
+  "by_year": {
+   "2019": {
+    "setups": 9333,
+    "trades": 2513,
+    "trigger_rate": 26.9,
+    "win_rate": 32.9,
+    "target_rate": 19.5,
+    "stop_rate": 56.3,
+    "avg_R": -0.092,
+    "median_R": -1.025,
+    "profit_factor": 0.86,
+    "avg_return_pct": -0.63,
+    "avg_days": 23.2
+   },
+   "2020": {
+    "setups": 9388,
+    "trades": 3106,
+    "trigger_rate": 33.1,
+    "win_rate": 45.7,
+    "target_rate": 33.2,
+    "stop_rate": 47.3,
+    "avg_R": 0.454,
+    "median_R": -0.332,
+    "profit_factor": 1.82,
+    "avg_return_pct": 3.36,
+    "avg_days": 20.6
+   },
+   "2021": {
+    "setups": 8676,
+    "trades": 3957,
+    "trigger_rate": 45.6,
+    "win_rate": 48.1,
+    "target_rate": 32.4,
+    "stop_rate": 45.9,
+    "avg_R": 0.584,
+    "median_R": -0.165,
+    "profit_factor": 2.12,
+    "avg_return_pct": 4.85,
+    "avg_days": 23.1
+   },
+   "2022": {
+    "setups": 7697,
+    "trades": 3542,
+    "trigger_rate": 46.0,
+    "win_rate": 38.7,
+    "target_rate": 24.6,
+    "stop_rate": 54.9,
+    "avg_R": 0.219,
+    "median_R": -1.024,
+    "profit_factor": 1.36,
+    "avg_return_pct": 1.49,
+    "avg_days": 22.4
+   },
+   "2023": {
+    "setups": 10493,
+    "trades": 5953,
+    "trigger_rate": 56.7,
+    "win_rate": 52.2,
+    "target_rate": 32.7,
+    "stop_rate": 41.7,
+    "avg_R": 0.768,
+    "median_R": 0.259,
+    "profit_factor": 2.64,
+    "avg_return_pct": 5.87,
+    "avg_days": 27.6
+   },
+   "2024": {
+    "setups": 7685,
+    "trades": 4330,
+    "trigger_rate": 56.3,
+    "win_rate": 35.6,
+    "target_rate": 24.2,
+    "stop_rate": 59.2,
+    "avg_R": 0.16,
+    "median_R": -1.025,
+    "profit_factor": 1.24,
+    "avg_return_pct": 1.27,
+    "avg_days": 20.5
+   },
+   "2025": {
+    "setups": 6913,
+    "trades": 3803,
+    "trigger_rate": 55.0,
+    "win_rate": 34.4,
+    "target_rate": 18.6,
+    "stop_rate": 58.1,
+    "avg_R": 0.048,
+    "median_R": -1.025,
+    "profit_factor": 1.07,
+    "avg_return_pct": 0.46,
+    "avg_days": 22.8
+   },
+   "2026": {
+    "setups": 5145,
+    "trades": 3060,
+    "trigger_rate": 59.5,
+    "win_rate": 32.1,
+    "target_rate": 19.7,
+    "stop_rate": 62.6,
+    "avg_R": -0.004,
+    "median_R": -1.025,
+    "profit_factor": 0.99,
+    "avg_return_pct": 0.05,
+    "avg_days": 18.8
+   }
+  },
+  "by_tf": {
+   "D": {
+    "setups": 46838,
+    "trades": 21544,
+    "trigger_rate": 46.0,
+    "win_rate": 40.3,
+    "target_rate": 25.0,
+    "stop_rate": 51.9,
+    "avg_R": 0.226,
+    "median_R": -1.022,
+    "profit_factor": 1.38,
+    "avg_return_pct": 1.57,
+    "avg_days": 15.1
+   },
+   "M": {
+    "setups": 1646,
+    "trades": 727,
+    "trigger_rate": 44.2,
+    "win_rate": 44.7,
+    "target_rate": 39.2,
+    "stop_rate": 53.5,
+    "avg_R": 0.747,
+    "median_R": -1.02,
+    "profit_factor": 2.28,
+    "avg_return_pct": 8.02,
+    "avg_days": 65.0
+   },
+   "W": {
+    "setups": 16846,
+    "trades": 7993,
+    "trigger_rate": 47.4,
+    "win_rate": 43.0,
+    "target_rate": 28.8,
+    "stop_rate": 53.2,
+    "avg_R": 0.535,
+    "median_R": -1.022,
+    "profit_factor": 1.91,
+    "avg_return_pct": 4.51,
+    "avg_days": 39.9
+   }
+  },
+  "by_decile": [
+   {
+    "setups": 32331,
+    "trades": 16337,
+    "trigger_rate": 50.5,
+    "win_rate": 36.6,
+    "target_rate": 29.0,
+    "stop_rate": 57.1,
+    "avg_R": -0.071,
+    "median_R": -1.024,
+    "profit_factor": 0.89,
+    "avg_return_pct": -0.72,
+    "avg_days": 13.1
+   },
+   {
+    "setups": 32330,
+    "trades": 17653,
+    "trigger_rate": 54.6,
+    "win_rate": 35.6,
+    "target_rate": 27.2,
+    "stop_rate": 58.3,
+    "avg_R": -0.048,
+    "median_R": -1.025,
+    "profit_factor": 0.93,
+    "avg_return_pct": -0.45,
+    "avg_days": 14.0
+   },
+   {
+    "setups": 32330,
+    "trades": 18374,
+    "trigger_rate": 56.8,
+    "win_rate": 35.7,
+    "target_rate": 26.5,
+    "stop_rate": 58.6,
+    "avg_R": -0.002,
+    "median_R": -1.025,
+    "profit_factor": 1.0,
+    "avg_return_pct": -0.04,
+    "avg_days": 14.7
+   },
+   {
+    "setups": 32331,
+    "trades": 18765,
+    "trigger_rate": 58.0,
+    "win_rate": 34.9,
+    "target_rate": 24.9,
+    "stop_rate": 59.3,
+    "avg_R": 0.009,
+    "median_R": -1.025,
+    "profit_factor": 1.01,
+    "avg_return_pct": 0.04,
+    "avg_days": 15.6
+   },
+   {
+    "setups": 32330,
+    "trades": 18806,
+    "trigger_rate": 58.2,
+    "win_rate": 35.6,
+    "target_rate": 24.8,
+    "stop_rate": 58.5,
+    "avg_R": 0.042,
+    "median_R": -1.025,
+    "profit_factor": 1.06,
+    "avg_return_pct": 0.34,
+    "avg_days": 16.7
+   },
+   {
+    "setups": 32330,
+    "trades": 18766,
+    "trigger_rate": 58.0,
+    "win_rate": 36.0,
+    "target_rate": 24.7,
+    "stop_rate": 58.1,
+    "avg_R": 0.081,
+    "median_R": -1.025,
+    "profit_factor": 1.13,
+    "avg_return_pct": 0.64,
+    "avg_days": 17.6
+   },
+   {
+    "setups": 32331,
+    "trades": 18720,
+    "trigger_rate": 57.9,
+    "win_rate": 36.6,
+    "target_rate": 24.3,
+    "stop_rate": 57.5,
+    "avg_R": 0.119,
+    "median_R": -1.025,
+    "profit_factor": 1.19,
+    "avg_return_pct": 0.99,
+    "avg_days": 19.0
+   },
+   {
+    "setups": 32330,
+    "trades": 17693,
+    "trigger_rate": 54.7,
+    "win_rate": 37.7,
+    "target_rate": 24.6,
+    "stop_rate": 56.1,
+    "avg_R": 0.185,
+    "median_R": -1.025,
+    "profit_factor": 1.3,
+    "avg_return_pct": 1.42,
+    "avg_days": 20.1
+   },
+   {
+    "setups": 32330,
+    "trades": 16706,
+    "trigger_rate": 51.7,
+    "win_rate": 39.1,
+    "target_rate": 25.0,
+    "stop_rate": 54.5,
+    "avg_R": 0.234,
+    "median_R": -1.024,
+    "profit_factor": 1.38,
+    "avg_return_pct": 1.91,
+    "avg_days": 21.3
+   },
+   {
+    "setups": 32331,
+    "trades": 13186,
+    "trigger_rate": 40.8,
+    "win_rate": 43.7,
+    "target_rate": 28.0,
+    "stop_rate": 49.5,
+    "avg_R": 0.427,
+    "median_R": -0.8,
+    "profit_factor": 1.76,
+    "avg_return_pct": 3.26,
+    "avg_days": 24.8
+   }
+  ]
+ },
+ "modelB": {
+  "top20pct": {
+   "setups": 114989,
+   "trades": 53153,
+   "trigger_rate": 46.2,
+   "win_rate": 40.9,
+   "target_rate": 26.1,
+   "stop_rate": 51.3,
+   "avg_R": 0.215,
+   "median_R": -1.021,
+   "profit_factor": 1.37,
+   "avg_return_pct": 1.71,
+   "avg_days": 19.5
+  },
+  "bottom50pct": {
+   "setups": 161654,
+   "trades": 96822,
+   "trigger_rate": 59.9,
+   "win_rate": 33.8,
+   "target_rate": 25.7,
+   "stop_rate": 61.4,
+   "avg_R": -0.012,
+   "median_R": -1.025,
+   "profit_factor": 0.98,
+   "avg_return_pct": -0.17,
+   "avg_days": 15.9
+  },
+  "top20_per_week": {
+   "setups": 38700,
+   "trades": 19414,
+   "trigger_rate": 50.2,
+   "win_rate": 39.8,
+   "target_rate": 23.7,
+   "stop_rate": 54.1,
+   "avg_R": 0.264,
+   "median_R": -1.024,
+   "profit_factor": 1.43,
+   "avg_return_pct": 2.1,
+   "avg_days": 20.4
+  },
+  "by_year": {
+   "2019": {
+    "setups": 14468,
+    "trades": 4263,
+    "trigger_rate": 29.5,
+    "win_rate": 34.4,
+    "target_rate": 20.2,
+    "stop_rate": 53.3,
+    "avg_R": -0.124,
+    "median_R": -1.024,
+    "profit_factor": 0.8,
+    "avg_return_pct": -0.91,
+    "avg_days": 19.8
+   },
+   "2020": {
+    "setups": 15018,
+    "trades": 5602,
+    "trigger_rate": 37.3,
+    "win_rate": 46.7,
+    "target_rate": 33.8,
+    "stop_rate": 46.3,
+    "avg_R": 0.383,
+    "median_R": -0.22,
+    "profit_factor": 1.72,
+    "avg_return_pct": 3.03,
+    "avg_days": 17.0
+   },
+   "2021": {
+    "setups": 14479,
+    "trades": 6946,
+    "trigger_rate": 48.0,
+    "win_rate": 47.8,
+    "target_rate": 33.7,
+    "stop_rate": 45.9,
+    "avg_R": 0.515,
+    "median_R": -0.192,
+    "profit_factor": 2.0,
+    "avg_return_pct": 4.42,
+    "avg_days": 19.9
+   },
+   "2022": {
+    "setups": 13154,
+    "trades": 6353,
+    "trigger_rate": 48.3,
+    "win_rate": 37.7,
+    "target_rate": 24.1,
+    "stop_rate": 54.8,
+    "avg_R": 0.095,
+    "median_R": -1.025,
+    "profit_factor": 1.15,
+    "avg_return_pct": 0.62,
+    "avg_days": 18.2
+   },
+   "2023": {
+    "setups": 18881,
+    "trades": 10167,
+    "trigger_rate": 53.8,
+    "win_rate": 51.9,
+    "target_rate": 31.2,
+    "stop_rate": 40.4,
+    "avg_R": 0.589,
+    "median_R": 0.17,
+    "profit_factor": 2.29,
+    "avg_return_pct": 4.54,
+    "avg_days": 23.4
+   },
+   "2024": {
+    "setups": 14159,
+    "trades": 7551,
+    "trigger_rate": 53.3,
+    "win_rate": 34.4,
+    "target_rate": 23.3,
+    "stop_rate": 59.7,
+    "avg_R": 0.049,
+    "median_R": -1.025,
+    "profit_factor": 1.08,
+    "avg_return_pct": 0.43,
+    "avg_days": 18.4
+   },
+   "2025": {
+    "setups": 13076,
+    "trades": 6240,
+    "trigger_rate": 47.7,
+    "win_rate": 34.1,
+    "target_rate": 18.2,
+    "stop_rate": 56.2,
+    "avg_R": -0.065,
+    "median_R": -1.025,
+    "profit_factor": 0.9,
+    "avg_return_pct": -0.53,
+    "avg_days": 19.4
+   },
+   "2026": {
+    "setups": 11754,
+    "trades": 6031,
+    "trigger_rate": 51.3,
+    "win_rate": 32.2,
+    "target_rate": 19.7,
+    "stop_rate": 60.2,
+    "avg_R": -0.056,
+    "median_R": -1.025,
+    "profit_factor": 0.92,
+    "avg_return_pct": -0.47,
+    "avg_days": 17.1
+   }
+  },
+  "by_tf": {
+   "D": {
+    "setups": 99194,
+    "trades": 45537,
+    "trigger_rate": 45.9,
+    "win_rate": 40.4,
+    "target_rate": 25.6,
+    "stop_rate": 51.1,
+    "avg_R": 0.145,
+    "median_R": -1.021,
+    "profit_factor": 1.25,
+    "avg_return_pct": 1.04,
+    "avg_days": 15.3
+   },
+   "M": {
+    "setups": 1597,
+    "trades": 846,
+    "trigger_rate": 53.0,
+    "win_rate": 47.6,
+    "target_rate": 42.1,
+    "stop_rate": 51.1,
+    "avg_R": 0.89,
+    "median_R": -1.017,
+    "profit_factor": 2.59,
+    "avg_return_pct": 9.53,
+    "avg_days": 64.8
+   },
+   "W": {
+    "setups": 14198,
+    "trades": 6770,
+    "trigger_rate": 47.7,
+    "win_rate": 43.6,
+    "target_rate": 27.7,
+    "stop_rate": 52.7,
+    "avg_R": 0.597,
+    "median_R": -1.023,
+    "profit_factor": 2.04,
+    "avg_return_pct": 5.24,
+    "avg_days": 42.0
+   }
+  },
+  "by_decile": [
+   {
+    "setups": 32331,
+    "trades": 18526,
+    "trigger_rate": 57.3,
+    "win_rate": 36.1,
+    "target_rate": 30.6,
+    "stop_rate": 58.4,
+    "avg_R": -0.058,
+    "median_R": -1.025,
+    "profit_factor": 0.91,
+    "avg_return_pct": -0.6,
+    "avg_days": 14.0
+   },
+   {
+    "setups": 32330,
+    "trades": 21340,
+    "trigger_rate": 66.0,
+    "win_rate": 30.0,
+    "target_rate": 21.7,
+    "stop_rate": 66.0,
+    "avg_R": -0.058,
+    "median_R": -1.027,
+    "profit_factor": 0.92,
+    "avg_return_pct": -0.59,
+    "avg_days": 15.5
+   },
+   {
+    "setups": 32330,
+    "trades": 21443,
+    "trigger_rate": 66.3,
+    "win_rate": 29.8,
+    "target_rate": 22.4,
+    "stop_rate": 65.9,
+    "avg_R": -0.101,
+    "median_R": -1.026,
+    "profit_factor": 0.86,
+    "avg_return_pct": -0.77,
+    "avg_days": 15.0
+   },
+   {
+    "setups": 32331,
+    "trades": 17572,
+    "trigger_rate": 54.4,
+    "win_rate": 36.0,
+    "target_rate": 27.7,
+    "stop_rate": 58.5,
+    "avg_R": 0.032,
+    "median_R": -1.025,
+    "profit_factor": 1.05,
+    "avg_return_pct": 0.31,
+    "avg_days": 17.1
+   },
+   {
+    "setups": 32330,
+    "trades": 17940,
+    "trigger_rate": 55.5,
+    "win_rate": 38.4,
+    "target_rate": 27.6,
+    "stop_rate": 56.4,
+    "avg_R": 0.156,
+    "median_R": -1.025,
+    "profit_factor": 1.25,
+    "avg_return_pct": 1.0,
+    "avg_days": 18.2
+   },
+   {
+    "setups": 32330,
+    "trades": 16549,
+    "trigger_rate": 51.2,
+    "win_rate": 42.9,
+    "target_rate": 27.1,
+    "stop_rate": 49.1,
+    "avg_R": 0.215,
+    "median_R": -0.713,
+    "profit_factor": 1.39,
+    "avg_return_pct": 1.78,
+    "avg_days": 18.6
+   },
+   {
+    "setups": 32331,
+    "trades": 15916,
+    "trigger_rate": 49.2,
+    "win_rate": 39.8,
+    "target_rate": 25.4,
+    "stop_rate": 52.5,
+    "avg_R": 0.178,
+    "median_R": -1.022,
+    "profit_factor": 1.3,
+    "avg_return_pct": 1.47,
+    "avg_days": 20.2
+   },
+   {
+    "setups": 32330,
+    "trades": 13140,
+    "trigger_rate": 40.6,
+    "win_rate": 42.7,
+    "target_rate": 29.5,
+    "stop_rate": 47.1,
+    "avg_R": 0.143,
+    "median_R": -0.536,
+    "profit_factor": 1.26,
+    "avg_return_pct": 1.2,
+    "avg_days": 18.7
+   },
+   {
+    "setups": 32330,
+    "trades": 14711,
+    "trigger_rate": 45.5,
+    "win_rate": 40.9,
+    "target_rate": 25.9,
+    "stop_rate": 51.7,
+    "avg_R": 0.224,
+    "median_R": -1.022,
+    "profit_factor": 1.38,
+    "avg_return_pct": 1.78,
+    "avg_days": 19.3
+   },
+   {
+    "setups": 32331,
+    "trades": 17869,
+    "trigger_rate": 55.3,
+    "win_rate": 38.5,
+    "target_rate": 22.5,
+    "stop_rate": 56.3,
+    "avg_R": 0.282,
+    "median_R": -1.025,
+    "profit_factor": 1.45,
+    "avg_return_pct": 2.19,
+    "avg_days": 20.2
+   }
+  ]
+ },
+ "modelC": {
+  "top20pct": {
+   "setups": 64889,
+   "trades": 34649,
+   "trigger_rate": 53.4,
+   "win_rate": 46.2,
+   "target_rate": 33.2,
+   "stop_rate": 47.6,
+   "avg_R": 0.492,
+   "median_R": -0.414,
+   "profit_factor": 1.92,
+   "avg_return_pct": 3.94,
+   "avg_days": 23.5
+  },
+  "bottom50pct": {
+   "setups": 162035,
+   "trades": 88290,
+   "trigger_rate": 54.5,
+   "win_rate": 31.7,
+   "target_rate": 22.2,
+   "stop_rate": 62.6,
+   "avg_R": -0.11,
+   "median_R": -1.025,
+   "profit_factor": 0.84,
+   "avg_return_pct": -0.95,
+   "avg_days": 14.3
+  },
+  "top20_per_week": {
+   "setups": 38700,
+   "trades": 18848,
+   "trigger_rate": 48.7,
+   "win_rate": 48.7,
+   "target_rate": 35.7,
+   "stop_rate": 45.8,
+   "avg_R": 0.641,
+   "median_R": -0.055,
+   "profit_factor": 2.23,
+   "avg_return_pct": 5.14,
+   "avg_days": 27.1
+  },
+  "by_year": {
+   "2019": {
+    "setups": 8930,
+    "trades": 3582,
+    "trigger_rate": 40.1,
+    "win_rate": 33.6,
+    "target_rate": 20.3,
+    "stop_rate": 57.5,
+    "avg_R": -0.029,
+    "median_R": -1.025,
+    "profit_factor": 0.96,
+    "avg_return_pct": -0.26,
+    "avg_days": 25.0
+   },
+   "2020": {
+    "setups": 9398,
+    "trades": 4629,
+    "trigger_rate": 49.3,
+    "win_rate": 49.7,
+    "target_rate": 35.9,
+    "stop_rate": 44.0,
+    "avg_R": 0.59,
+    "median_R": -0.022,
+    "profit_factor": 2.16,
+    "avg_return_pct": 4.52,
+    "avg_days": 20.2
+   },
+   "2021": {
+    "setups": 8279,
+    "trades": 4253,
+    "trigger_rate": 51.4,
+    "win_rate": 50.2,
+    "target_rate": 38.4,
+    "stop_rate": 44.5,
+    "avg_R": 0.682,
+    "median_R": 0.038,
+    "profit_factor": 2.35,
+    "avg_return_pct": 5.66,
+    "avg_days": 21.9
+   },
+   "2022": {
+    "setups": 9755,
+    "trades": 5272,
+    "trigger_rate": 54.0,
+    "win_rate": 42.1,
+    "target_rate": 29.2,
+    "stop_rate": 51.4,
+    "avg_R": 0.284,
+    "median_R": -1.022,
+    "profit_factor": 1.5,
+    "avg_return_pct": 2.45,
+    "avg_days": 21.7
+   },
+   "2023": {
+    "setups": 10100,
+    "trades": 6035,
+    "trigger_rate": 59.8,
+    "win_rate": 58.0,
+    "target_rate": 41.1,
+    "stop_rate": 36.5,
+    "avg_R": 0.984,
+    "median_R": 0.841,
+    "profit_factor": 3.43,
+    "avg_return_pct": 7.74,
+    "avg_days": 30.3
+   },
+   "2024": {
+    "setups": 8566,
+    "trades": 5282,
+    "trigger_rate": 61.7,
+    "win_rate": 45.9,
+    "target_rate": 35.3,
+    "stop_rate": 48.9,
+    "avg_R": 0.5,
+    "median_R": -0.609,
+    "profit_factor": 1.91,
+    "avg_return_pct": 4.02,
+    "avg_days": 21.3
+   },
+   "2025": {
+    "setups": 6635,
+    "trades": 3698,
+    "trigger_rate": 55.7,
+    "win_rate": 39.1,
+    "target_rate": 25.9,
+    "stop_rate": 54.2,
+    "avg_R": 0.196,
+    "median_R": -1.025,
+    "profit_factor": 1.32,
+    "avg_return_pct": 1.63,
+    "avg_days": 24.8
+   },
+   "2026": {
+    "setups": 3226,
+    "trades": 1898,
+    "trigger_rate": 58.8,
+    "win_rate": 41.8,
+    "target_rate": 33.4,
+    "stop_rate": 53.5,
+    "avg_R": 0.379,
+    "median_R": -1.023,
+    "profit_factor": 1.65,
+    "avg_return_pct": 2.97,
+    "avg_days": 19.8
+   }
+  },
+  "by_tf": {
+   "D": {
+    "setups": 44523,
+    "trades": 24130,
+    "trigger_rate": 54.2,
+    "win_rate": 46.1,
+    "target_rate": 33.5,
+    "stop_rate": 46.7,
+    "avg_R": 0.418,
+    "median_R": -0.344,
+    "profit_factor": 1.79,
+    "avg_return_pct": 3.06,
+    "avg_days": 14.8
+   },
+   "M": {
+    "setups": 1452,
+    "trades": 714,
+    "trigger_rate": 49.2,
+    "win_rate": 52.8,
+    "target_rate": 46.1,
+    "stop_rate": 45.5,
+    "avg_R": 1.082,
+    "median_R": 0.808,
+    "profit_factor": 3.14,
+    "avg_return_pct": 11.58,
+    "avg_days": 74.0
+   },
+   "W": {
+    "setups": 18914,
+    "trades": 9805,
+    "trigger_rate": 51.8,
+    "win_rate": 46.2,
+    "target_rate": 31.6,
+    "stop_rate": 50.2,
+    "avg_R": 0.631,
+    "median_R": -1.017,
+    "profit_factor": 2.14,
+    "avg_return_pct": 5.55,
+    "avg_days": 41.4
+   }
+  },
+  "by_decile": [
+   {
+    "setups": 32331,
+    "trades": 19267,
+    "trigger_rate": 59.6,
+    "win_rate": 24.0,
+    "target_rate": 17.4,
+    "stop_rate": 71.7,
+    "avg_R": -0.333,
+    "median_R": -1.025,
+    "profit_factor": 0.58,
+    "avg_return_pct": -3.23,
+    "avg_days": 11.8
+   },
+   {
+    "setups": 32330,
+    "trades": 17455,
+    "trigger_rate": 54.0,
+    "win_rate": 31.1,
+    "target_rate": 21.6,
+    "stop_rate": 63.0,
+    "avg_R": -0.127,
+    "median_R": -1.025,
+    "profit_factor": 0.82,
+    "avg_return_pct": -1.03,
+    "avg_days": 14.0
+   },
+   {
+    "setups": 32330,
+    "trades": 16956,
+    "trigger_rate": 52.4,
+    "win_rate": 33.0,
+    "target_rate": 23.3,
+    "stop_rate": 60.7,
+    "avg_R": -0.074,
+    "median_R": -1.025,
+    "profit_factor": 0.89,
+    "avg_return_pct": -0.5,
+    "avg_days": 14.4
+   },
+   {
+    "setups": 32331,
+    "trades": 17171,
+    "trigger_rate": 53.1,
+    "win_rate": 34.3,
+    "target_rate": 23.8,
+    "stop_rate": 59.4,
+    "avg_R": -0.028,
+    "median_R": -1.025,
+    "profit_factor": 0.96,
+    "avg_return_pct": -0.11,
+    "avg_days": 15.3
+   },
+   {
+    "setups": 32330,
+    "trades": 17249,
+    "trigger_rate": 53.4,
+    "win_rate": 36.7,
+    "target_rate": 25.4,
+    "stop_rate": 57.2,
+    "avg_R": 0.037,
+    "median_R": -1.025,
+    "profit_factor": 1.06,
+    "avg_return_pct": 0.41,
+    "avg_days": 16.2
+   },
+   {
+    "setups": 32330,
+    "trades": 17426,
+    "trigger_rate": 53.9,
+    "win_rate": 38.1,
+    "target_rate": 25.7,
+    "stop_rate": 55.4,
+    "avg_R": 0.091,
+    "median_R": -1.025,
+    "profit_factor": 1.15,
+    "avg_return_pct": 0.74,
+    "avg_days": 17.6
+   },
+   {
+    "setups": 32331,
+    "trades": 17493,
+    "trigger_rate": 54.1,
+    "win_rate": 40.5,
+    "target_rate": 27.6,
+    "stop_rate": 52.8,
+    "avg_R": 0.177,
+    "median_R": -1.023,
+    "profit_factor": 1.3,
+    "avg_return_pct": 1.37,
+    "avg_days": 18.7
+   },
+   {
+    "setups": 32330,
+    "trades": 17460,
+    "trigger_rate": 54.0,
+    "win_rate": 40.4,
+    "target_rate": 27.5,
+    "stop_rate": 53.0,
+    "avg_R": 0.2,
+    "median_R": -1.023,
+    "profit_factor": 1.34,
+    "avg_return_pct": 1.56,
+    "avg_days": 20.5
+   },
+   {
+    "setups": 32330,
+    "trades": 17906,
+    "trigger_rate": 55.4,
+    "win_rate": 42.1,
+    "target_rate": 29.1,
+    "stop_rate": 51.4,
+    "avg_R": 0.294,
+    "median_R": -1.022,
+    "profit_factor": 1.51,
+    "avg_return_pct": 2.4,
+    "avg_days": 22.0
+   },
+   {
+    "setups": 32331,
+    "trades": 16623,
+    "trigger_rate": 51.4,
+    "win_rate": 50.7,
+    "target_rate": 37.7,
+    "stop_rate": 43.5,
+    "avg_R": 0.708,
+    "median_R": 0.111,
+    "profit_factor": 2.43,
+    "avg_return_pct": 5.63,
+    "avg_days": 25.2
+   }
+  ]
+ },
+ "top_features": {
+  "mkt_vol21": 11.6,
+  "mkt_vs_sma200": 10.0,
+  "mkt_ret63": 9.7,
+  "mkt_vs_sma50": 6.5,
+  "atr_pct": 4.4,
+  "from_hi52": 4.3,
+  "age_years": 3.8,
+  "log_turnover_cr": 3.8,
+  "value_cr": 3.4,
+  "mkt_ret21": 2.9,
+  "slope_sma200": 2.1,
+  "di_spread": 2.0,
+  "from_ath": 2.0,
+  "tf": 2.0,
+  "rsi14": 1.7,
+  "zero_vol_days20": 1.7,
+  "target_pct": 1.7,
+  "pattern": 1.6,
+  "range10": 1.5,
+  "rr": 1.5
+ },
+ "feature_effects": {
+  "mkt_vol21": [
+   {
+    "lo": 0.0577,
+    "hi": 0.0883,
+    "avg_R": 0.031
+   },
+   {
+    "lo": 0.0883,
+    "hi": 0.1075,
+    "avg_R": 0.084
+   },
+   {
+    "lo": 0.1075,
+    "hi": 0.1299,
+    "avg_R": 0.014
+   },
+   {
+    "lo": 0.1299,
+    "hi": 0.1688,
+    "avg_R": 0.053
+   },
+   {
+    "lo": 0.1688,
+    "hi": 0.9177,
+    "avg_R": 0.259
+   }
+  ],
+  "mkt_vs_sma200": [
+   {
+    "lo": -0.3348,
+    "hi": -0.0059,
+    "avg_R": -0.0
+   },
+   {
+    "lo": -0.0059,
+    "hi": 0.0348,
+    "avg_R": 0.058
+   },
+   {
+    "lo": 0.0348,
+    "hi": 0.0584,
+    "avg_R": -0.028
+   },
+   {
+    "lo": 0.0584,
+    "hi": 0.0967,
+    "avg_R": 0.068
+   },
+   {
+    "lo": 0.0967,
+    "hi": 0.3001,
+    "avg_R": 0.344
+   }
+  ],
+  "mkt_ret63": [
+   {
+    "lo": -0.3766,
+    "hi": -0.0207,
+    "avg_R": 0.065
+   },
+   {
+    "lo": -0.0207,
+    "hi": 0.0186,
+    "avg_R": 0.035
+   },
+   {
+    "lo": 0.0186,
+    "hi": 0.0553,
+    "avg_R": -0.003
+   },
+   {
+    "lo": 0.0553,
+    "hi": 0.0921,
+    "avg_R": 0.107
+   },
+   {
+    "lo": 0.0921,
+    "hi": 0.3537,
+    "avg_R": 0.238
+   }
+  ],
+  "mkt_vs_sma50": [
+   {
+    "lo": -0.3308,
+    "hi": -0.0113,
+    "avg_R": 0.024
+   },
+   {
+    "lo": -0.0113,
+    "hi": 0.007,
+    "avg_R": -0.042
+   },
+   {
+    "lo": 0.007,
+    "hi": 0.0239,
+    "avg_R": -0.064
+   },
+   {
+    "lo": 0.0239,
+    "hi": 0.0454,
+    "avg_R": 0.175
+   },
+   {
+    "lo": 0.0454,
+    "hi": 0.1113,
+    "avg_R": 0.35
+   }
+  ],
+  "atr_pct": [
+   {
+    "lo": 0.0,
+    "hi": 0.026,
+    "avg_R": 0.298
+   },
+   {
+    "lo": 0.026,
+    "hi": 0.0338,
+    "avg_R": 0.104
+   },
+   {
+    "lo": 0.0338,
+    "hi": 0.0417,
+    "avg_R": 0.096
+   },
+   {
+    "lo": 0.0417,
+    "hi": 0.0528,
+    "avg_R": 0.074
+   },
+   {
+    "lo": 0.0528,
+    "hi": 0.2281,
+    "avg_R": -0.13
+   }
+  ],
+  "from_hi52": [
+   {
+    "lo": -0.987,
+    "hi": -0.3828,
+    "avg_R": -0.062
+   },
+   {
+    "lo": -0.3828,
+    "hi": -0.2624,
+    "avg_R": -0.083
+   },
+   {
+    "lo": -0.2624,
+    "hi": -0.1583,
+    "avg_R": 0.011
+   },
+   {
+    "lo": -0.1583,
+    "hi": -0.0633,
+    "avg_R": 0.202
+   },
+   {
+    "lo": -0.0633,
+    "hi": 0.0,
+    "avg_R": 0.375
+   }
+  ],
+  "age_years": [
+   {
+    "lo": 1.0317,
+    "hi": 5.9127,
+    "avg_R": 0.135
+   },
+   {
+    "lo": 5.9127,
+    "hi": 12.0436,
+    "avg_R": 0.067
+   },
+   {
+    "lo": 12.0436,
+    "hi": 17.1429,
+    "avg_R": 0.137
+   },
+   {
+    "lo": 17.1429,
+    "hi": 20.7936,
+    "avg_R": 0.116
+   },
+   {
+    "lo": 20.7936,
+    "hi": 34.1865,
+    "avg_R": -0.013
+   }
+  ],
+  "log_turnover_cr": [
+   {
+    "lo": -4.0,
+    "hi": -1.8338,
+    "avg_R": 0.022
+   },
+   {
+    "lo": -1.8338,
+    "hi": -0.6238,
+    "avg_R": 0.025
+   },
+   {
+    "lo": -0.6238,
+    "hi": 0.518,
+    "avg_R": 0.155
+   },
+   {
+    "lo": 0.518,
+    "hi": 1.4301,
+    "avg_R": 0.146
+   },
+   {
+    "lo": 1.4301,
+    "hi": 3.658,
+    "avg_R": 0.094
+   }
+  ],
+  "value_cr": [
+   {
+    "lo": 0.0,
+    "hi": 0.015,
+    "avg_R": 0.023
+   },
+   {
+    "lo": 0.015,
+    "hi": 0.238,
+    "avg_R": 0.024
+   },
+   {
+    "lo": 0.238,
+    "hi": 3.296,
+    "avg_R": 0.155
+   },
+   {
+    "lo": 3.296,
+    "hi": 26.92,
+    "avg_R": 0.146
+   },
+   {
+    "lo": 26.92,
+    "hi": 4549.815,
+    "avg_R": 0.094
+   }
+  ],
+  "mkt_ret21": [
+   {
+    "lo": -0.3713,
+    "hi": -0.0141,
+    "avg_R": 0.031
+   },
+   {
+    "lo": -0.0141,
+    "hi": 0.0068,
+    "avg_R": -0.069
+   },
+   {
+    "lo": 0.0068,
+    "hi": 0.024,
+    "avg_R": -0.02
+   },
+   {
+    "lo": 0.024,
+    "hi": 0.0477,
+    "avg_R": 0.148
+   },
+   {
+    "lo": 0.0477,
+    "hi": 0.2218,
+    "avg_R": 0.353
+   }
+  ],
+  "slope_sma200": [
+   {
+    "lo": -0.4542,
+    "hi": -0.023,
+    "avg_R": -0.08
+   },
+   {
+    "lo": -0.023,
+    "hi": -0.0039,
+    "avg_R": -0.055
+   },
+   {
+    "lo": -0.0039,
+    "hi": 0.0144,
+    "avg_R": 0.069
+   },
+   {
+    "lo": 0.0144,
+    "hi": 0.0395,
+    "avg_R": 0.172
+   },
+   {
+    "lo": 0.0395,
+    "hi": 1.0283,
+    "avg_R": 0.337
+   }
+  ],
+  "di_spread": [
+   {
+    "lo": -100.0,
+    "hi": -4.1254,
+    "avg_R": -0.08
+   },
+   {
+    "lo": -4.1251,
+    "hi": 2.8747,
+    "avg_R": 0.012
+   },
+   {
+    "lo": 2.8748,
+    "hi": 8.9744,
+    "avg_R": 0.084
+   },
+   {
+    "lo": 8.9746,
+    "hi": 16.2008,
+    "avg_R": 0.113
+   },
+   {
+    "lo": 16.2009,
+    "hi": 100.0,
+    "avg_R": 0.313
+   }
+  ]
+ }
+}
