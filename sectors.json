@@ -9331,5 +9331,851 @@
 "cash": 110660000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-15"
+},
+"VINATIORGA": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 103665632.0,
+"debt": 0.0,
+"cash": 2636600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GREENPANEL": {
+"sector": "Basic Materials",
+"industry": "Lumber & Wood Production",
+"shares": 122627395.0,
+"debt": 3292531000.0,
+"cash": 2610266000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BAFNAPH": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 23656335.0,
+"debt": 371871000.0,
+"cash": 30071000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BANSWRAS": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 34232084.0,
+"debt": 5159068000.0,
+"cash": 174511000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"ALMONDZ": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"shares": 191218294.0,
+"debt": 302800000.0,
+"cash": 195500000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"KNAGRI": {
+"sector": "Consumer Defensive",
+"industry": "Farm Products",
+"shares": 24998910.0,
+"debt": 341300000.0,
+"cash": 54900000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"DCMSHRIRAM": {
+"sector": "Industrials",
+"industry": "Conglomerates",
+"shares": 155942296.0,
+"debt": 20019200000.0,
+"cash": 10604200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MOTISONS": {
+"sector": "Consumer Cyclical",
+"industry": "Luxury Goods",
+"shares": 1137506600.0,
+"debt": 376907000.0,
+"cash": 96430000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SUPERHOUSE": {
+"sector": "Consumer Cyclical",
+"industry": "Footwear & Accessories",
+"shares": 11025000.0,
+"debt": 1805215000.0,
+"cash": 174427000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"RCOM": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"shares": 2765533050.0,
+"debt": 472120000000.0,
+"cash": 5520000000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"DATAMATICS": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 59106389.0,
+"debt": 3153700000.0,
+"cash": 7612400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"EASEMYTRIP": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"shares": 3984651865.0,
+"debt": 492530000.0,
+"cash": 2068120000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MAWANASUG": {
+"sector": "Consumer Defensive",
+"industry": "Confectioners",
+"shares": 39116864.0,
+"debt": 6900000.0,
+"cash": 1605300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"RAJOOENG": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 178675293.0,
+"debt": 213685000.0,
+"cash": 1258216000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"KRSNAA": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"shares": 32438672.0,
+"debt": 5964320000.0,
+"cash": 2140050000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SKFINDIA": {
+"sector": "Industrials",
+"industry": "Tools & Accessories",
+"shares": 49437963.0,
+"debt": 17900000.0,
+"cash": 1505700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"RAMAPHO": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"shares": 35386426.0,
+"debt": 1388543000.0,
+"cash": 34631000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"ARCHIES": {
+"sector": "Consumer Cyclical",
+"industry": "Specialty Retail",
+"shares": 33780000.0,
+"debt": 432646000.0,
+"cash": 2013000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"CAPILLARY": {
+"sector": "Technology",
+"industry": "Software\u2014Application",
+"shares": 79588731.0,
+"debt": 536220000.0,
+"cash": 5812480000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"DJML": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"shares": 34377851.0,
+"debt": 394781000.0,
+"cash": 15820000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"SRM": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 22944200.0,
+"debt": 1347471000.0,
+"cash": 1840728000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"RUCHINFRA": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"shares": 236024942.0,
+"debt": 816600000.0,
+"cash": 225300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"INGERRAND": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 31568000.0,
+"debt": 82300000.0,
+"cash": 1375400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GANESHCP": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 40412946.0,
+"debt": 199803000.0,
+"cash": 1156038000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GTLINFRA": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"shares": 12809111895.0,
+"debt": 56196800000.0,
+"cash": 1926000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MAITHANALL": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 30695550.0,
+"debt": 6261400000.0,
+"cash": 24498600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"ZUARI": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"shares": 42058006.0,
+"debt": 6914000000.0,
+"cash": 780600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SALZERELEC": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 17682737.0,
+"debt": 6050332000.0,
+"cash": 272062000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SGIL": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 15535000.0,
+"debt": 2582125000.0,
+"cash": 141807000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"KANANIIND": {
+"sector": "Consumer Cyclical",
+"industry": "Luxury Goods",
+"shares": 197868000.0,
+"debt": 7715000.0,
+"cash": 12249000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GPTINFRA": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 126364600.0,
+"debt": 3197123000.0,
+"cash": 898218000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"NRAIL": {
+"sector": "Basic Materials",
+"industry": "Paper & Paper Products",
+"shares": 17019100.0,
+"debt": 8272950000.0,
+"cash": 518019000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"VIMTALABS": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"shares": 44699859.0,
+"debt": 144340000.0,
+"cash": 886720000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"INDOAMIN": {
+"sector": "Basic Materials",
+"industry": "Chemicals",
+"shares": 72587560.0,
+"debt": 3612301000.0,
+"cash": 251634000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"RVTH": {
+"sector": "Industrials",
+"industry": "Farm & Heavy Construction Machinery",
+"shares": 3066943.0,
+"debt": 535800000.0,
+"cash": 642500000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SIL": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 64328941.0,
+"debt": 29819000.0,
+"cash": 282577000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MUTHOOTCAP": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 16447533.0,
+"debt": 31709224000.0,
+"cash": 5261402000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"HERITGFOOD": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 92796000.0,
+"debt": 3843980000.0,
+"cash": 2566330000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BIMETAL": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 3825000.0,
+"debt": 114021000.0,
+"cash": 258899000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"AURUM": {
+"sector": "Real Estate",
+"industry": "Real Estate Services",
+"shares": 96558318.0,
+"debt": 2177100000.0,
+"cash": 2235700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SHREYANIND": {
+"sector": "Basic Materials",
+"industry": "Paper & Paper Products",
+"shares": 13824550.0,
+"debt": 614032000.0,
+"cash": 2119393000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"AHLADA": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"shares": 12921000.0,
+"debt": 383575000.0,
+"cash": 7920000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"SARLAPOLY": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 79503000.0,
+"debt": 2451081000.0,
+"cash": 931194000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"DIFFNKG": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 37126259.0,
+"debt": 307170000.0,
+"cash": 825530000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"JAICORPLTD": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 175504995.0,
+"debt": 4200000.0,
+"cash": 5398200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"IFGLEXPOR": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"shares": 72078624.0,
+"debt": 2096500000.0,
+"cash": 1665600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"INVENTURE": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"shares": 1050000000.0,
+"debt": 70840000.0,
+"cash": 1319482000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"DCM": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 18677749.0,
+"debt": 10545000.0,
+"cash": 265995000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"BHARATGEAR": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 15355058.0,
+"debt": 755298000.0,
+"cash": 142452000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SAHYADRI": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"shares": 10946300.0,
+"debt": 154000000.0,
+"cash": 722300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"VIKASECO": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 1388356024.0,
+"debt": 297237000.0,
+"cash": 1519436000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"INDORAMA": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 261113151.0,
+"debt": 8670600000.0,
+"cash": 6758900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BURNPUR": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"shares": 17224873.0,
+"debt": 5629745000.0,
+"cash": 7795000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"AUTOAXLES": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 15111971.0,
+"debt": 132920000.0,
+"cash": 4513340000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"WORTHPERI": {
+"sector": "Consumer Cyclical",
+"industry": "Packaging & Containers",
+"shares": 15751000.0,
+"debt": 535692000.0,
+"cash": 157691000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GVKPIL": {
+"sector": "Utilities",
+"industry": "Utilities\u2014Independent Power Producers",
+"shares": 1579210400.0,
+"debt": 7005400000.0,
+"cash": 775700000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"RUPA": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"shares": 79524560.0,
+"debt": 3383293000.0,
+"cash": 2560393000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MARALOVER": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 41508000.0,
+"debt": 3601384000.0,
+"cash": 288256000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"INCREDIBLE": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 46763750.0,
+"debt": 342885000.0,
+"cash": 136916000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"SPLPETRO": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 188041342.0,
+"debt": 1161224000.0,
+"cash": 9092729000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"DOLLEX": {
+"sector": "Consumer Defensive",
+"industry": "Confectioners",
+"shares": 39948800.0,
+"debt": 1970238000.0,
+"cash": 25692000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MGEL": {
+"sector": "Consumer Defensive",
+"industry": "Farm Products",
+"shares": 329555600.0,
+"debt": 2944312000.0,
+"cash": 541379000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"LINC": {
+"sector": "Industrials",
+"industry": "Business Equipment & Supplies",
+"shares": 59489164.0,
+"debt": 478571000.0,
+"cash": 30252000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"MALLCOM": {
+"sector": "Industrials",
+"industry": "Security & Protection Services",
+"shares": 6240000.0,
+"debt": 1154339000.0,
+"cash": 99774000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"IRISDOREME": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"shares": 190331470.0,
+"debt": 553024000.0,
+"cash": 12009000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BHAGCHEM": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"shares": 129669080.0,
+"debt": 3707993000.0,
+"cash": 62004000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"VITAL": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 23951100.0,
+"debt": 794205000.0,
+"cash": 9278000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"REPRO": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"shares": 14345338.0,
+"debt": 260700000.0,
+"cash": 1269900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"BANARBEADS": {
+"sector": "Consumer Cyclical",
+"industry": "Footwear & Accessories",
+"shares": 6597522.0,
+"debt": 213331000.0,
+"cash": 23154000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"KCPSUGIND": {
+"sector": "Consumer Defensive",
+"industry": "Confectioners",
+"shares": 113385050.0,
+"debt": 1277094000.0,
+"cash": 1177490000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"VHLTD": {
+"sector": "Consumer Cyclical",
+"industry": "Lodging",
+"shares": 76781956.0,
+"debt": 2620371000.0,
+"cash": 1326333000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SHIVAMILLS": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 8641808.0,
+"debt": 0.0,
+"cash": 49708000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"GFLLIMITED": {
+"sector": "Financial Services",
+"industry": "Asset Management",
+"shares": 109850000.0,
+"debt": 0.0,
+"cash": 230187000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"AAREYDRUGS": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 28454303.0,
+"debt": 499616000.0,
+"cash": 33980000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"IITL": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 20924728.0,
+"debt": 17446000.0,
+"cash": 239212000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"XCHANGING": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 111403716.0,
+"debt": 479100000.0,
+"cash": 3181300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"CENTRUM": {
+"sector": "Financial Services",
+"industry": "Financial Conglomerates",
+"shares": 486829194.0,
+"debt": 160577027000.0,
+"cash": 19262316000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"WEIZMANIND": {
+"sector": "Consumer Cyclical",
+"industry": "Textile Manufacturing",
+"shares": 15493852.0,
+"debt": 62346000.0,
+"cash": 18591000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"ASAHISONG": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 11787262.0,
+"debt": 922242000.0,
+"cash": 184575000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SMARTLINK": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"shares": 9975000.0,
+"debt": 46951000.0,
+"cash": 942454000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"PONNIERODE": {
+"sector": "Consumer Defensive",
+"industry": "Confectioners",
+"shares": 8598418.0,
+"debt": 0.0,
+"cash": 768100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GULFPETRO": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"shares": 50984383.0,
+"debt": 432286000.0,
+"cash": 224586000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"GEEKAYWIRE": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 104520000.0,
+"debt": 1949798000.0,
+"cash": 30198000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"ODIGMA": {
+"sector": "Communication Services",
+"industry": "Advertising Agencies",
+"shares": 31258450.0,
+"debt": 512000.0,
+"cash": 193424000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"SHREERAMA": {
+"sector": "Consumer Cyclical",
+"industry": "Packaging & Containers",
+"shares": 133468005.0,
+"debt": 172774000.0,
+"cash": 31450000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"VENTIVE": {
+"sector": "Consumer Cyclical",
+"industry": "Lodging",
+"shares": 233541608.0,
+"debt": 30265440000.0,
+"cash": 4315160000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"EQUIPPP": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 103095225.0,
+"debt": 111632000.0,
+"cash": 86761000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"ENIL": {
+"sector": "Communication Services",
+"industry": "Broadcasting",
+"shares": 47670415.0,
+"debt": 1563875000.0,
+"cash": 2562903000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"VSTIND": {
+"sector": "Consumer Defensive",
+"industry": "Tobacco",
+"shares": 169861120.0,
+"debt": 0.0,
+"cash": 6148100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"PYRAMID": {
+"sector": "Consumer Cyclical",
+"industry": "Packaging & Containers",
+"shares": 36784800.0,
+"debt": 1993422000.0,
+"cash": 25702000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
+},
+"COASTCORP": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 66977230.0,
+"debt": 4809100000.0,
+"cash": 685448100.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"SONAMLTD": {
+"sector": "Consumer Cyclical",
+"industry": "Furnishings, Fixtures & Appliances",
+"shares": 40032000.0,
+"debt": 212265000.0,
+"cash": 2288000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"APCL": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"shares": 29374764.0,
+"debt": 2773300000.0,
+"cash": 5300000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-15"
+},
+"MONARCH": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"shares": 79308338.0,
+"debt": 951271000.0,
+"cash": 5616433000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-15"
 }
 }

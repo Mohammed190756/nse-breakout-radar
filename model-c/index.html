@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model C · Breakout picks</title>
+<meta name="claude:search" content="A daily stock screener for Indian NSE equities that lists the top breakout candidates for the next trading session. Each pick shows its chart pattern, entry, stop-loss, target and reward-to-risk with an interactive candlestick chart, plus a sortable watchlist and a track record.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#66707c;--line:#e3e7ec;--navy:#1f3a5f;--green:#1e7b4a;--red:#b03a2e;--amber:#b8860b;--blue:#1f5fa8}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header .sub{opacity:.85;font-size:13px;margin-top:4px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px}
+.kpi .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:18px;font-weight:650;margin-top:2px}
+.regime{flex:1;min-width:260px}
+.up{color:var(--green)}.down{color:var(--red)}.amb{color:var(--amber)}
+h2{font-size:17px;color:var(--navy);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:980px;margin:0 auto}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:10px}#wtable,#htable{overflow-x:auto}}
+.pick{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sym{font-size:18px;font-weight:700}.nm{color:var(--mute);font-size:12.5px}
+.rank{background:var(--navy);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-right:8px;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-near{background:#eaf2fb;color:var(--blue)}.b-today{background:#e6f4ec;color:var(--green)}.b-pat{background:#f1ede4;color:#6b5a2e}.b-theme{background:#ece6fb;color:#4b2f9b}.b-sh{background:#e6f4ec;color:#1e7b4a}.b-tf{background:#e7eef8;color:#1f4f8a}.b-low{background:#fdecea;color:#a3261b}.mrank{display:inline-block;margin-left:8px;font-size:11px;color:#59636e;background:#f1f3f5;border-radius:8px;padding:1px 7px;vertical-align:middle}
+.trend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.trend h4{margin:0 0 6px;font-size:13px;color:var(--navy)}.trend ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;font-size:13px}.trend .sh{font-size:12px;color:#1e7b4a;margin-top:6px}
+.score{font-size:22px;font-weight:700;color:var(--navy);text-align:right}.score small{display:block;font-size:10.5px;color:var(--mute);font-weight:500}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv{background:var(--bg);border-radius:8px;padding:6px 8px}.lv .l{font-size:10.5px;color:var(--mute)}.lv .v{font-weight:650}
+.chart{height:420px;border:1px solid var(--line);border-radius:8px;position:relative;background:#fff;touch-action:pan-y}
+@media(max-width:600px){.chart{height:360px}}
+.chart svg{display:block}
+.chart .zl{font-size:10.5px;fill:#7a6a3e}.chart .zt{font-size:12px;font-weight:700;text-anchor:middle}
+.chart .ax{font-size:10px;fill:#6b7685}.chart .lb{font-size:10px;fill:#fff;font-weight:600}.chart .mk{font-size:11px;font-weight:700}.chart .ib{font-size:11px;fill:#1c2430}@media(max-width:600px){.chart .ib{font-size:9.6px}}
+.chart .mk,.chart .zt,.chart .zl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+.tipline{font-size:11.5px;color:var(--mute);min-height:16px;font-variant-numeric:tabular-nums}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--navy);font-size:13.5px;margin-top:4px}.ptitle small{font-weight:500;color:var(--mute);font-size:12px}
+.lchart{height:250px;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:pan-y}@media(max-width:600px){.lchart{height:210px}}.lchart svg{display:block}.lchart .ax{font-size:10px;fill:#6b7685}.lchart .lb{font-size:10px;fill:#fff;font-weight:600}
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:600px){.life{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.life div{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.life b{display:block;font-size:14px;color:var(--ink)}.life i{font-style:normal;font-weight:600}
+.cap{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#3a4450}.cap span{white-space:nowrap}.cap i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bt{background:#eef5ee;border:1px solid #cfe3cf;border-radius:8px;padding:7px 10px;font-size:12.8px}
+table.btt{border-collapse:collapse;width:100%;font-size:13px;background:#fff}table.btt th,table.btt td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}table.btt th:first-child,table.btt td:first-child{text-align:left}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.gnav{display:flex;flex-wrap:wrap;gap:6px}.gnav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--navy);text-decoration:none;font-size:13px;font-weight:600}.gnav a b{background:var(--navy);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:11.5px}
+.gh{margin:14px 0 0;padding-bottom:6px;border-bottom:2px solid var(--navy);font-size:18px;scroll-margin-top:10px}.gh small{font-size:12px;color:var(--mute);font-weight:500}
+.why{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.why summary{font-weight:700;color:var(--navy);cursor:pointer}
+.why dl{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;margin:8px 0 2px;font-size:12.8px}.why dt{font-weight:650;color:#3a4450}.why dd{margin:0}
+@media(max-width:600px){.why dl{grid-template-columns:1fr}.why dt{margin-top:4px}}
+.lv small{font-size:10.5px;font-weight:500}
+@media(max-width:600px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{font-size:12.5px;color:#3a4450}
+.plan{font-size:12.5px;background:#fff8e1;border:1px solid #ecd9a0;border-radius:8px;padding:7px 9px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;cursor:pointer;white-space:nowrap}
+td{padding:6px 8px;border-top:1px solid var(--line)}
+tr:hover td{background:#fafbfc}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin:18px 0 8px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;color:var(--mute)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hide{display:none}
+.how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.how li{margin:3px 0}
+footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
+.err{background:#fdecea;border:1px solid #f5c2bd;padding:12px;border-radius:8px}
+</style>
+</head>
+<body><div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">Model C: machine-learned from the full-market back-test (~60 price, volume, indicator and market measurements) · <a style="color:#f3c969" href="../model-a/">A</a> · <a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · <a style="color:#f3c969" href="../">current app</a></div>
+<header>
+  <h1>India Breakout Radar</h1>
+  <div class="sub" id="sub">Next-session breakout candidates from every NSE and BSE stock · updated each trading day after the close</div>
+</header>
+<main>
+  <div class="bar" id="kpis"></div>
+  <div class="tabs">
+    <button class="tab on" data-t="picks">Today's picks</button>
+    <button class="tab" data-t="watch">Watchlist</button>
+    <button class="tab" data-t="record">Track record</button>
+    <button class="tab" data-t="how">How to use</button>
+  </div>
+  <section id="picks"><div class="grid" id="cards"></div></section>
+  <section id="watch" class="hide"><p class="note">Next 40 setups by score — not yet ready, too illiquid for the main list, or with lower reward-to-risk. Click a column to sort.</p><div id="wtable"></div></section>
+  <section id="record" class="hide"><h3 style="margin:4px 0">This app's own picks</h3><div class="bar" id="trk"></div><div id="htable"></div><div id="bttab"></div></section>
+  <section id="how" class="hide"><div class="how">
+    <h3>How to read a pick</h3>
+    <ul>
+      <li><b>20 picks a day, ranked by this model's score</b> — every stock is checked on three charts (monthly = long-term, weekly = medium-term, daily = short-term) and the 20 highest-scoring setups are shown, whatever their timeframe. Each card is marked Long-term, Medium-term or Short-term. A theme label (e.g. EV ecosystem) on a card is for information only and does not affect selection. Every pick passes the screen: no banks, NBFCs or other finance companies, no alcohol, tobacco, gambling or entertainment companies, and debt and cash each no more than 50% of market value; stocks whose data cannot be verified are left out. Hold times differ: up to 12 months, 4 months and 30 trading days.</li>
+      <li><b>The chart</b> — the shaded beige area is the pattern; brown lines are the pattern lines; the thick black line is the breakout level. To the right of the dotted "Next sessions" line, the green box is the reward zone (entry to target), the red box is the risk zone (entry to stop), and the dashed arrow shows the expected path and time to the target. Touch or hover a candle to see its prices.</li>
+      <li><b>Breakout level</b> — the ceiling of the pattern. <b>Entry</b> is 0.3% above it: place a <b>stop-limit buy</b> (or a GTT order) there for the next session. If the price never trades above it, there is no trade.</li>
+      <li><b>Stop</b> — exit if the price trades below it. It sits under the pattern's support and is never closer than normal daily noise.</li>
+      <li><b>Target</b> — the pattern's measured move (height of the pattern added to the breakout), capped at +40%. Many traders sell half at 2× risk and trail the rest.</li>
+      <li><b>Status</b> — <i>Near breakout</i>: still below the level. <i>Breakout today</i>: closed above it today; buy only if it holds above the level next session.</li>
+      <li><b>Score (0–100)</b> — this page's model score (named in the dark bar at the top). Each card also lists its 8 chart factors: pattern quality 30, resistance tests 10, base length 8, volume behaviour 15, tightness 10, room to run 10, closeness to the breakout 9, reward-to-risk 8.</li>
+    </ul>
+    <h3>Rules that keep you alive</h3>
+    <ul>
+      <li>Risk at most 1% of capital per trade: <b>shares = (capital × 1%) ÷ (entry − stop)</b>.</li>
+      <li>Skip new trades when the market panel says <i>Downtrend</i>, or halve position sizes.</li>
+      <li>Exit early if the stock closes back inside the base within 1–3 days (failed breakout).</li>
+      <li>Avoid entries right before quarterly results; check the stock is not under ASM/GSM surveillance.</li>
+      <li>Breakout systems win roughly 35–50% of the time; the edge comes from small losses and larger wins. Check the Track record tab.</li>
+    </ul>
+    <p class="note">Data: daily prices from Yahoo Finance (NSE). There is no minimum price or turnover: thinly traded stocks are included but marked <b>Low liquidity</b>.</p>
+  </div></section>
+</main>
+<footer>Educational research tool — not investment advice. The author is not a SEBI-registered investment adviser. Patterns fail; always use a stop-loss.</footer>
+<script>
+window.TIME_TABLE={"_all": [7, 14, 22], "52-week high": [16, 21, 25], "Bull flag": [9, 18, 26], "Cup & handle": [6, 17, 24], "Double bottom": [7, 15, 21], "Falling channel": [5, 9, 16], "Falling wedge": [7, 13, 20], "Flat base / rectangle": [8, 14, 22], "Horizontal channel": [5, 9, 19], "Inverse head & shoulders": [7, 14, 24], "Multi-year high": [13, 20, 26], "Pennant": [10, 17, 25], "Rising channel": [6, 12, 22], "Symmetrical triangle": [6, 11, 18], "Volatility squeeze (NR7/BB)": [9, 14, 21]};
+const fmt=(x,d=2)=>x==null?'—':Number(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  ['picks','watch','record','how'].forEach(id=>document.getElementById(id).classList.toggle('hide',id!==b.dataset.t));});
+function kpi(l,v,cls=''){return `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`}
+function sortable(el,rows,cols){
+  let key=null,asc=false;
+  function render(){
+    const r=[...rows]; if(key) r.sort((a,b)=>{const x=a[key],y=b[key];return (x>y?1:x<y?-1:0)*(asc?1:-1)});
+    el.innerHTML='<table><thead><tr>'+cols.map(c=>`<th data-k="${c.k}" class="${c.n?'num':''}">${c.h}</th>`).join('')+'</tr></thead><tbody>'+
+      r.map(o=>'<tr>'+cols.map(c=>`<td class="${c.n?'num':''}">${c.f?c.f(o[c.k],o):(o[c.k]??'—')}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+    el.querySelectorAll('th').forEach(th=>th.onclick=()=>{asc=key===th.dataset.k?!asc:false;key=th.dataset.k;render();});
+  }
+  render();
+}
+// ---- breakout chart (self-drawn SVG) ----
+const TIME = window.TIME_TABLE || {};
+const PAT = {
+ 'Bull flag':'A sharp rise (the pole) followed by a short, tight pullback (the flag). Buyers are resting, not leaving — a break above the flag top usually restarts the rise.',
+ 'Pennant':'A sharp rise followed by a small symmetrical triangle. Price is coiling; a break of the upper line usually continues the earlier move.',
+ 'High-tight flag':'Price nearly doubled, then paused with a shallow pullback. Rare and powerful continuation pattern.',
+ 'Cup & handle':'A rounded U-shaped base (the cup) and a small dip near the old high (the handle). Sellers near the old high have been absorbed; a break above the handle high often starts a new leg up.',
+ 'Flat base / rectangle':'Price moved sideways between a flat ceiling and floor. Supply at the ceiling is being absorbed; a close above it releases the stored energy.',
+ 'Ascending triangle':'A flat ceiling with rising lows — buyers keep stepping in at higher prices. A close above the ceiling usually brings a fast move.',
+ 'Symmetrical triangle':'Lower highs and higher lows squeeze the price into a point. A break of the upper line shows buyers have won the tug-of-war.',
+ 'Falling wedge':'Price drifted down between two converging lines while selling weakened. A break above the upper line often reverses the decline.',
+ 'Falling channel':'Price fell in a parallel channel. A break above the upper line ends the downtrend and often starts a recovery.',
+ 'Rising channel':'Price rose in a parallel channel. A break above the upper line signals the uptrend is accelerating.',
+ 'Horizontal channel':'Price swung between a flat ceiling and floor. A close above the ceiling starts a new trend.',
+ 'Double bottom':'Two lows near the same price with a peak between (a "W"). A break above that peak (the neckline) confirms a reversal.',
+ 'Inverse head & shoulders':'Three lows, the middle one deepest. A break above the neckline confirms the bottom.',
+ 'VCP (volatility contraction)':'Each pullback is smaller than the last and volume is drying up. A break above the pivot often moves quickly.',
+ '52-week high':'Price is pushing into its highest level of the past year. There are no recent buyers waiting to sell at a loss above it.',
+ 'Multi-year high':'Price is at its highest level in years. With no overhead supply, breakouts here can run far.',
+ 'Volatility squeeze (NR7/BB)':'Daily ranges have shrunk to their narrowest in months. Quiet periods are followed by big moves; trade the break of the recent high.'
+};
+const SVGNS='http://www.w3.org/2000/svg';
+function sma(a,n){const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null)}return o}
+function timeFor(p){if(p.tf==='W')return [20,45,90];if(p.tf==='M')return [60,125,250];return TIME[p.pattern]||TIME._all||[6,12,22]}
+function timeTxt(p){const t=timeFor(p);return p.tf==='M'?'3–12 months':p.tf==='W'?'1–4 months':`${t[0]}–${t[2]} days`}
+function holdTxt(p){return p.tf==='M'?'12 months':p.tf==='W'?'4 months':'30 trading days'}
+const TFN={M:['monthly','last 10 years'],W:['weekly','last 2 years'],D:['daily','last 6 months']};
+function drawChart(el,p){
+  const ch=p.chart; if(!ch){el.innerHTML='<div class="note" style="padding:10px">Chart unavailable</div>';return;}
+  const draw=()=>{
+    const W=el.clientWidth||600, H=el.clientHeight||400;
+    const n=ch.t.length, show=Math.min(n,W<480?75:110), i0=n-show;
+    const [tLo,tMid,tHi]=timeFor(p), per={W:5,M:21}[p.tf]||1; const fut=Math.max(6,Math.round(tHi/per*0.9))+2;
+    const sm=W<480, mL=6,mR=sm?80:96,mT=22,mB=20, volH=(H-mT-mB)*0.17, pH=H-mT-mB-volH-8;
+    const slots=show+fut, bw=(W-mL-mR)/slots;
+    const X=i=>mL+(i-i0+0.5)*bw;
+    const hs=ch.h.slice(i0), ls=ch.l.slice(i0);
+    const hi6=p.hi52??Math.max(...ch.h), lo6=p.lo52??Math.min(...ch.l), hl=p.hi52!=null?'52W':'6-mo';
+    let top=Math.max(...hs,p.target), bot=Math.min(...ls,p.stop); const pad=(top-bot)*0.06; top+=pad; bot-=pad;
+    const Y=v=>mT+(top-v)/(top-bot)*pH;
+    const vols=ch.v.slice(i0), vmax=Math.max(...vols)||1, vY0=H-mB, Yv=v=>vY0-v/vmax*volH;
+    const va=sma(ch.v,50);
+    const idx={}; ch.t.forEach((d,k)=>idx[d]=k);
+    let s='';
+    // pattern zone
+    let ps=idx[p.start]; if(ps==null) ps=ch.t.findIndex(d=>d>=p.start); if(ps<0||ps==null) ps=n-20;
+    const zs=Math.max(ps,i0);
+    s+=`<rect x="${X(zs)-bw/2}" y="${mT}" width="${X(n-1)-X(zs)+bw}" height="${pH}" fill="#f4e7c8" opacity=".45"/>`;
+    // future zones
+    const fx0=X(n-1)+bw/2, fx1=X(n-1+fut);
+    s+=`<rect x="${fx0}" y="${Y(p.target)}" width="${fx1-fx0}" height="${Y(p.entry)-Y(p.target)}" fill="#1e7b4a" opacity=".11"/>`;
+    s+=`<rect x="${fx0}" y="${Y(p.entry)}" width="${fx1-fx0}" height="${Y(p.stop)-Y(p.entry)}" fill="#b03a2e" opacity=".11"/>`;
+    s+=`<line x1="${fx0}" x2="${fx0}" y1="${mT}" y2="${vY0}" stroke="#555" stroke-dasharray="2 3"/>`;
+    // grid
+    for(let k=0;k<5;k++){const v=bot+(top-bot)*k/4; s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/>`}
+    // months
+    for(let k=i0+3;k<n;k++){ const yr=ch.t[k].slice(0,4)!==ch.t[k-1].slice(0,4), mo=ch.t[k].slice(5,7)!==ch.t[k-1].slice(5,7);
+      if(p.tf==='M'?yr:p.tf==='W'?(mo&&['01','04','07','10'].includes(ch.t[k].slice(5,7))):mo){
+      s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${mT}" y2="${vY0}" stroke="#f1f3f5"/><text x="${X(k)}" y="${H-5}" class="ax" text-anchor="middle">${p.tf==='M'?ch.t[k].slice(0,4):new Date(ch.t[k]+'T00:00').toLocaleString('en-IN',p.tf==='W'?{month:'short',year:'2-digit'}:{month:'short'})}</text>`}}
+    // horizontal levels (behind candles)
+    const lv=[
+      {v:hi6,c:'#8a94a0',d:'2 3',t:hl+' high',w:1},{v:lo6,c:'#8a94a0',d:'2 3',t:hl+' low',w:1},
+      {v:p.target,c:'#1e7b4a',d:'6 3',t:'Target',w:1.4},{v:p.R,c:'#1c2430',d:'',t:'Breakout',w:1.8},
+      {v:p.entry,c:'#1f5fa8',d:'',t:'Entry',w:1.2},{v:p.stop,c:'#b03a2e',d:'6 3',t:'Stop',w:1.4}].filter(o=>o.v>=bot&&o.v<=top);
+    lv.forEach(o=>s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(o.v)}" y2="${Y(o.v)}" stroke="${o.c}" stroke-width="${o.w}" ${o.d?`stroke-dasharray="${o.d}"`:''}/>`);
+    // candles
+    for(let k=i0;k<n;k++){const up=ch.c[k]>=ch.o[k], c=up?'#26a269':'#c0392b', x=X(k), w=Math.max(1,bw*0.66);
+      s+=`<line x1="${x}" x2="${x}" y1="${Y(ch.h[k])}" y2="${Y(ch.l[k])}" stroke="${c}"/>`;
+      const y1=Y(Math.max(ch.o[k],ch.c[k])), y2=Y(Math.min(ch.o[k],ch.c[k]));
+      s+=`<rect x="${x-w/2}" y="${y1}" width="${w}" height="${Math.max(0.8,y2-y1)}" fill="${c}"/>`;
+      s+=`<rect x="${x-w/2}" y="${Yv(ch.v[k])}" width="${w}" height="${vY0-Yv(ch.v[k])}" fill="${up?'#9fd3b5':'#eab0aa'}"/>`;}
+    // volume average
+    let vp=''; for(let k=i0;k<n;k++) if(va[k]!=null) vp+=(vp?'L':'M')+X(k)+' '+Math.max(vY0-volH,Yv(va[k]));
+    s+=`<path d="${vp}" fill="none" stroke="#6b7685" stroke-width="1" stroke-dasharray="3 2"/>`;
+    // 50 DMA
+    let mp=''; for(let k=i0;k<n;k++){const m=ch.sma50[k]; if(m!=null&&m>=bot&&m<=top) mp+=(mp?'L':'M')+X(k)+' '+Y(m)}
+    s+=`<path d="${mp}" fill="none" stroke="#e67e22" stroke-width="1.3"/>`;
+    // pattern lines
+    (p.lines||[]).forEach(seg=>{ if(seg.length<2) return; let [a,b]=[seg[0],seg[seg.length-1]];
+      let ia=idx[a[0]], ib=idx[b[0]]; if(ib==null) return; if(ia==null) ia=i0;
+      if(ib===ia) return; const sl=(b[1]-a[1])/((idx[b[0]])-(idx[a[0]]??ia));
+      let xa=Math.max(ia,i0), ya=b[1]-sl*(ib-xa);
+      s+=`<line x1="${X(xa)}" y1="${Y(ya)}" x2="${X(ib)}" y2="${Y(b[1])}" stroke="#7a5a12" stroke-width="2"/>`;});
+    // breakout marker
+    const xl=X(n-1);
+    if(p.status!=='Near breakout'){ s+=`<path d="M${xl} ${Y(ch.l[n-1])+6} l-5 9 h10 z" fill="#1e7b4a"/>`; }
+    // projection arrow
+    const tx=X(n-1+Math.min(fut-1,Math.round(tMid/per))), ty=Y(p.target);
+    s+=`<defs><marker id="ah${el.id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e7b4a"/></marker></defs>`;
+    s+=`<path d="M${xl} ${Y(ch.c[n-1])} L${tx} ${ty+3}" stroke="#1e7b4a" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#ah${el.id})"/>`;
+    // right labels with collision avoidance
+    const labs=lv.map(o=>({...o,y:Y(o.v)})).sort((a,b)=>a.y-b.y); const gap=15;
+    for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<gap) labs[k].y=labs[k-1].y+gap;
+    for(let k=labs.length-2;k>=0;k--) if(labs[k+1].y>mT+pH+4&&labs[k+1].y-labs[k].y<gap) labs[k].y=labs[k+1].y-gap;
+    labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${sm?({'6-mo high':'6M hi','6-mo low':'6M lo','52W high':'52W hi','52W low':'52W lo','Breakout':'Level','Target':'Tgt'}[o.t]||o.t):o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
+    s+=`<line id="cx" x1="0" x2="0" y1="${mT}" y2="${vY0}" stroke="#333" stroke-width=".6" opacity="0"/>`;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg>`;
+    const svg=el.querySelector('svg'), tip=document.getElementById('tl'+el.id), cx=svg.querySelector('#cx');
+    const mv=e=>{const r=svg.getBoundingClientRect(); const k=Math.round((e.clientX-r.left-mL)/bw-0.5)+i0;
+      if(k<i0||k>=n){tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0);return}
+      cx.setAttribute('x1',X(k));cx.setAttribute('x2',X(k));cx.setAttribute('opacity',1);
+      tip.textContent=`${ch.t[k]}  O ${fmt(ch.o[k])}  H ${fmt(ch.h[k])}  L ${fmt(ch.l[k])}  C ${fmt(ch.c[k])}`;};
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0)});
+    tip.textContent=tip.dataset.d;
+  };
+  draw(); let lw=el.clientWidth; new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el);
+}
+function drawLife(el,p){
+  const L=p.life; if(!el) return; if(!L||!L.t||L.t.length<2){el.innerHTML='<div class="note" style="padding:10px">Lifetime chart unavailable</div>';return;}
+  const draw=()=>{
+    const W=el.clientWidth||600, H=el.clientHeight||250, sm=W<480, mL=4, mR=sm?80:96, mT=8, mB=18, pH=H-mT-mB;
+    const n=L.t.length, bw=(W-mL-mR)/n, X=i=>mL+(i+0.5)*bw;
+    const lv=[{v:p.ath,c:'#b03a2e',d:'1 3',t:'ATH'},{v:p.atl,c:'#1e7b4a',d:'1 3',t:'ATL'},{v:p.hi52,c:'#8a94a0',d:'4 3',t:sm?'52W hi':'52W high'},{v:p.lo52,c:'#8a94a0',d:'4 3',t:sm?'52W lo':'52W low'},
+      {v:p.target,c:'#1e7b4a',d:'6 3',t:sm?'Tgt':'Target'},{v:p.entry,c:'#1f5fa8',d:'',t:'Entry'},{v:p.stop,c:'#b03a2e',d:'6 3',t:'Stop'}].filter(o=>o.v>0);
+    let top=Math.max(...L.h,...lv.map(o=>o.v)), bot=Math.min(...L.l,...lv.map(o=>o.v));
+    const lg=top/bot>8, f=v=>lg?Math.log(v):v, T=f(top*1.03), B=f(lg?bot/1.08:bot-(top-bot)*0.03);
+    const Y=v=>mT+(T-f(v))/(T-B)*pH;
+    let s='', up='', dn='';
+    // years along the bottom
+    let lastX=-99; for(let k=1;k<n;k++){ if(L.t[k].slice(0,4)!==L.t[k-1].slice(0,4)){ const x=X(k); s+=`<line x1="${x}" x2="${x}" y1="${mT}" y2="${mT+pH}" stroke="#f1f3f5"/>`;
+      if(x>16&&x<W-mR-14&&x-lastX>(sm?34:40)){ s+=`<text x="${x}" y="${H-5}" class="ax" text-anchor="middle">${L.t[k].slice(0,4)}</text>`; lastX=x; } } }
+    // the 6 months shown in the zoom panel
+    const z0=p.chart&&p.chart.t?L.t.findIndex(d=>d>=p.chart.t[0]):-1;
+    if(z0>=0) s+=`<rect x="${X(z0)-bw/2}" y="${mT}" width="${X(n-1)-X(z0)+bw}" height="${pH}" fill="#dbe8f7" opacity=".55"/>`;
+    // weekly bars
+    const wd=Math.max(0.7,Math.min(bw*0.7,6));
+    for(let k=0;k<n;k++){ const x=X(k).toFixed(1), seg=`M${x} ${Y(L.h[k]).toFixed(1)}V${Y(L.l[k]).toFixed(1)}`; if(L.c[k]>=L.o[k]) up+=seg; else dn+=seg; }
+    s+=`<path d="${up}" stroke="#26a269" stroke-width="${wd}" fill="none"/><path d="${dn}" stroke="#c0392b" stroke-width="${wd}" fill="none"/>`;
+    // level lines
+    lv.forEach(o=>s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(o.v)}" y2="${Y(o.v)}" stroke="${o.c}" stroke-width="1.1" ${o.d?`stroke-dasharray="${o.d}"`:''}/>`);
+    // mark the all-time high and low
+    const wk=d=>{if(!d) return -1; let k=L.t.findIndex(t=>t>=d); return k<0?n-1:k};
+    [[p.ath_date,p.ath,'#b03a2e'],[p.atl_date,p.atl,'#1e7b4a']].forEach(([d,v,c])=>{const k=wk(d); if(k>=0&&v) s+=`<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="1.6"/>`});
+    // labels in the right margin, pushed apart so they never overlap
+    const labs=lv.map(o=>({...o,y:Y(o.v)})).sort((a,b)=>a.y-b.y), g=14;
+    for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<g) labs[k].y=labs[k-1].y+g;
+    for(let k=labs.length-1;k>=0;k--){ const lim=k===labs.length-1?mT+pH+4:labs[k+1].y-g; if(labs[k].y>lim) labs[k].y=lim; }
+    labs.forEach(o=>{const x=W-mR+3; s+=`<rect x="${x}" y="${o.y-7}" width="${mR-5}" height="14" rx="3" fill="${o.c}"/><text x="${x+3}" y="${o.y+3.5}" class="lb">${o.t} ${o.v>=1000||(sm&&o.v>=100)?Math.round(o.v).toLocaleString('en-IN'):o.v.toFixed(o.v<100?2:1)}</text>`});
+    s+=`<line id="cx" x1="0" x2="0" y1="${mT}" y2="${mT+pH}" stroke="#333" stroke-width=".6" opacity="0"/>`;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="${SVGNS}">${s}</svg>`;
+    const svg=el.querySelector('svg'), tip=document.getElementById('tl'+el.id), cx=svg.querySelector('#cx');
+    const mv=e=>{const r=svg.getBoundingClientRect(); const k=Math.round((e.clientX-r.left-mL)/bw-0.5);
+      if(k<0||k>=n){tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0);return}
+      cx.setAttribute('x1',X(k));cx.setAttribute('x2',X(k));cx.setAttribute('opacity',1);
+      tip.textContent=`Week of ${L.t[k]}  O ${fmt(L.o[k])}  H ${fmt(L.h[k])}  L ${fmt(L.l[k])}  C ${fmt(L.c[k])}`;};
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{tip.textContent=tip.dataset.d;cx.setAttribute('opacity',0)});
+    tip.textContent=tip.dataset.d;
+  };
+  draw(); let lw=el.clientWidth; new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el);
+}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function why(p){
+  const ch=p.chart||{}, n=(ch.c||[]).length, last=n?ch.c[n-1]:p.close, m=n?ch.sma50[n-1]:null;
+  const u={W:'week',M:'month'}[p.tf]||'day';
+  const trend = m==null?'' : last>m ? (p.above200?`Uptrend: price is above its 50-${u} and 200-${u} averages — the big money is already buying.`:`Price is above its 50-${u} average${p.above200===false?` but below the 200-${u}`:''} — ${p.above200===false?'an early recovery, so be more careful':'the trend is up'}.`) : `Price is below its 50-${u} average — a reversal setup, which needs extra confirmation.`;
+  const vr=p.vol_ratio, vtxt = vr==null?'' : (p.status!=='Near breakout' ? (vr>=1.5?`Breakout-day volume was ${vr.toFixed(1)}× normal — strong confirmation.`:`Breakout-day volume was only ${vr.toFixed(1)}× normal — wait for volume to confirm.`)
+     : (vr<0.8?`Volume has dried up to ${(vr*100).toFixed(0)}% of normal while the pattern formed — sellers are exhausted.`:`Volume is ${(vr*100).toFixed(0)}% of normal; watch for a jump in volume on the breakout day.`));
+  const lvl = p.status==='Near breakout' ? `The breakout level is ₹${fmt(p.R)}; the stock closed ${(p.dist*100).toFixed(1)}% below it.` : `The stock closed above the breakout level of ₹${fmt(p.R)}.`;
+  const [a,b,c]=timeFor(p);
+  return [
+    ['Pattern', `${PAT[p.pattern]||''} ${p.notes}`],
+    ['Chart factors', p.parts?Object.entries({pattern:['Pattern',30],tests:['Resistance tests',10],base:['Base length',8],volume:['Volume',15],tightness:['Tightness',10],room:['Room to run',10],closeness:['Closeness',9],rr:['Reward:risk',8]}).map(([k,[n,w]])=>`${n} ${(p.parts[k]??0).toFixed(1)}/${w}`).join(' · ')+(p.f_tests!=null?` — the ceiling was tested ${p.f_tests} time${p.f_tests===1?'':'s'}, the base lasted ${p.f_base} ${p.tf==='M'?'months':p.tf==='W'?'weeks':'days'}`:'')+(p.f_resist?`, old resistance at ₹${fmt(p.f_resist)}`:', no old resistance up to the target')+'.':''],
+    ['Breakout level', lvl],
+    ['Volume', vtxt],
+    ['Liquidity', p.low_liq?`Low liquidity: average trading is about ₹${fmt(p.value_cr,1)} crore a day${p.close<20?' and the price is below ₹20':''}. Such stocks can be hard to sell and are easier to manipulate — use small positions and limit orders.`:''],
+    ['Theme', p.theme?`${p.theme} — for information only; it does not affect selection.`:''],
+    ['Shariah', p.shariah?`Passes: ${p.shariah}.`:''],
+    ['Reward vs risk', `Risk ${((1-p.stop/p.entry)*100).toFixed(1)}% to the stop, reward ${((p.target/p.entry-1)*100).toFixed(0)}% to the target — ${fmt(p.rr,1)}× the risk.`],
+    ['Time to target', p.tf==='M'?`A monthly-chart breakout plays out over months: expect roughly 3–12 months to the target. If it is not reached within 12 months, exit at market.`:p.tf==='W'?`A weekly-chart breakout usually takes 1–4 months to reach its target. If it is not reached within 4 months, exit at market.`:`In past breakouts of this type, targets were usually reached in ${a}–${c} trading days (typically ~${b}). If the target is not hit in 30 trading days, exit at market.`]
+  ].filter(r=>r[1]);
+}
+function card(p,i){
+  const st=p.status!=='Near breakout'?'b-today':'b-near';
+  const [a,,c]=timeFor(p);
+  const plan=p.status!=='Near breakout'
+    ? `<b>Plan:</b> it closed above the level ${p.tf==='M'?'this month':p.tf==='W'?'this week':'on the last day'}. Buy next session only if it holds above ₹${fmt(p.R)}; place the stop at ₹${fmt(p.stop)} straight away. Sell at ₹${fmt(p.target)}, or exit after ${holdTxt(p)}.`
+    : `<b>Plan:</b> place a buy-stop (SL or GTT) at ₹${fmt(p.entry)} for the next session. No trigger, no trade. Once bought, place the stop-loss at ₹${fmt(p.stop)} and the target at ₹${fmt(p.target)}. Exit after ${holdTxt(p)} if neither is hit.`;
+  return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>${p.mkt_rank&&window.ELN?`<span class="mrank" title="Rank among all qualifying stocks in the PDF report">#${p.mkt_rank} of ${window.ELN} in full market</span>`:''}
+   <div class="nm">${esc(p.name)}${p.industry||p.sector?` · ${esc(p.industry||p.sector)}`:''}</div>
+   <div style="margin-top:6px">${p.theme?`<span class="badge b-theme">${esc(p.theme)}</span> `:''}<span class="badge b-tf">${{M:'Long-term',W:'Medium-term',D:'Short-term'}[p.tf||'D']}</span> <span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span> <span class="badge b-sh">Shariah ✓</span>${p.low_liq?' <span class="badge b-low">Low liquidity</span>':''}</div></div>
+   <div class="score">${p.score}<small>score</small></div></div>
+   <div class="levels">
+     <div class="lv"><div class="l">Close</div><div class="v">₹${fmt(p.close)}</div></div>
+     <div class="lv"><div class="l">Breakout level</div><div class="v">₹${fmt(p.R)}</div></div>
+     <div class="lv"><div class="l">Entry (buy above)</div><div class="v" style="color:var(--blue)">₹${fmt(p.entry)}</div></div>
+     <div class="lv"><div class="l">Stop-loss</div><div class="v down">₹${fmt(p.stop)} <small>−${((1-p.stop/p.entry)*100).toFixed(1)}%</small></div></div>
+     <div class="lv"><div class="l">Target</div><div class="v up">₹${fmt(p.target)} <small>+${((p.target/p.entry-1)*100).toFixed(0)}%</small></div></div>
+     <div class="lv"><div class="l">Reward : risk</div><div class="v">${fmt(p.rr,1)} : 1</div></div>
+     <div class="lv"><div class="l">Expected time</div><div class="v">${timeTxt(p)}</div></div>
+     <div class="lv"><div class="l">Turnover</div><div class="v">₹${fmt(p.value_cr,0)} Cr/day</div></div></div>
+   <div class="ptitle">Lifetime chart <small>${esc(p.exch||'NSE')} · listed data since ${p.since||'—'} · weekly · ${p.life&&Math.max(...p.life.h)/Math.min(...p.life.l)>8?'log scale':'linear scale'}</small></div>
+   ${p.ath!=null?`<div class="life">${[['All-time high',p.ath,p.ath_date,1],['All-time low',p.atl,p.atl_date,0],['52-week high',p.hi52,'',1],['52-week low',p.lo52,'',0]].map(r=>{const q=(r[3]?(1-p.close/r[1]):(p.close/r[1]-1))*100;return `<div>${r[0]}<b>₹${fmt(r[1])}</b><i class="${r[3]?'down':'up'}">${q<0.5?(r[3]?'at the high':'at the low'):q.toFixed(1)+'% '+(r[3]?'below':'above')}</i>${r[2]?` <span class="note">· ${r[2]}</span>`:''}</div>`}).join('')}</div>`:''}
+   <div class="lchart" id="lc${i}"></div><div class="tipline" id="tllc${i}" data-d="Touch the chart to read a week's prices. Blue shading = the period shown below."></div>
+   <div class="ptitle">The breakout — ${TFN[p.tf||'D'][1]} <small>${TFN[p.tf||'D'][0]} candles</small></div>
+   <div class="cap"><span><i style="background:#f4e7c8"></i>${esc(p.pattern)} — pattern zone</span><span>Breakout level ₹${fmt(p.R)} · ${p.status==='Near breakout'?(p.dist*100).toFixed(1)+'% below':'closed above'}</span><span><i style="background:#cfe7d8"></i>Reward +${((p.target/p.entry-1)*100).toFixed(0)}%</span><span><i style="background:#f1d3cf"></i>Risk −${((1-p.stop/p.entry)*100).toFixed(1)}%</span><span>Dashed arrow: target in about ${timeTxt(p)}</span></div>
+   <div class="chart" id="ch${i}"></div><div class="tipline" id="tlch${i}" data-d="Touch the chart to read a candle's prices. Right of the dotted line = the time ahead."></div>
+   <div class="legend"><span><i style="background:#f4e7c8"></i>Pattern zone</span><span><i style="background:#7a5a12"></i>Pattern lines</span><span><i style="background:#1c2430"></i>Breakout level</span><span><i style="background:#1f5fa8"></i>Entry</span><span><i style="background:#b03a2e"></i>Stop-loss</span><span><i style="background:#1e7b4a"></i>Target</span><span><i style="background:#e67e22"></i>50-candle avg</span><span><i style="background:#8a94a0"></i>52-week high/low</span><span><i style="background:#9fd3b5"></i>Volume · dashed = 50-day avg</span></div>
+   <details class="why" open><summary>Why this breakout</summary><dl>${why(p).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>
+   <div class="plan">${plan}</div></div>`;
+}
+
+async function load(){
+  const bust='?v='+Date.now();
+  try{
+    const d=await (await fetch('latest.json'+bust)).json();
+    window.ELN=d.eligible_n; const TO={M:0,W:1,D:2}; d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
+    document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned (${(d.universe_nse||0).toLocaleString('en-IN')} NSE + ${(d.universe_bse||0).toLocaleString('en-IN')} BSE-only listed), ${d.setups} setups found`;
+    const r=d.regime||{}; const rc=r.above50&&r.above200?'up':(r.above200?'amb':'down');
+    document.getElementById('kpis').innerHTML=
+      `<div class="kpi regime"><div class="l">Market regime (Nifty 50)</div><div class="v ${rc}">${r.label||'Not available today'}</div>${r.nifty?`<div class="note">Nifty ${fmt(r.nifty,1)} (${r.chg1d>0?'+':''}${r.chg1d}% today) · ${r.above50?'above':'below'} 50-DMA · ${r.above200?'above':'below'} 200-DMA</div>`:''}</div>`+
+      kpi('Data as of',d.asof)+kpi('Picks',d.picks.length)+kpi('Setups found',d.setups)+
+      (d.themes&&d.themes.length?`<div class="trend" style="flex-basis:100%"><h4>Theme strength today (information only — median 3- and 6-month return)</h4><ol>${d.themes.map(t=>`<li><b>${esc(t.theme)}</b> <span class="${t.r3>=0?'up':'down'}">${t.r3>0?'+':''}${t.r3}%</span> 3m · <span class="${t.r6>=0?'up':'down'}">${t.r6>0?'+':''}${t.r6}%</span> 6m</li>`).join('')}</ol>${d.shariah?`<div class="sh">☪ ${esc(d.shariah)}</div>`:''}</div>`:'');
+    const cnt=k=>d.picks.filter(p=>(p.tf||'D')===k).length;
+    let html=`<h2 class="gh">${d.picks.length} picks, highest score first <small>${cnt('M')} long-term · ${cnt('W')} medium-term · ${cnt('D')} short-term</small></h2>`;
+    d.picks.forEach((p,i)=>{html+=card(p,i);});
+    document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
+    d.picks.forEach((p,i)=>{drawLife(document.getElementById('lc'+i),p);drawChart(document.getElementById('ch'+i),p);});
+    sortable(document.getElementById('wtable'),d.watchlist,[
+      {k:'symbol',h:'Symbol'},{k:'tf',h:'Chart',f:x=>({M:'Monthly',W:'Weekly',D:'Daily'}[x]||'Daily')},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
+      {k:'close',h:'Close ₹',n:1,f:x=>fmt(x)},{k:'entry',h:'Entry ₹',n:1,f:x=>fmt(x)},{k:'stop',h:'Stop ₹',n:1,f:x=>fmt(x)},
+      {k:'target',h:'Target ₹',n:1,f:x=>fmt(x)},{k:'rr',h:'R:R',n:1,f:x=>fmt(x,1)},{k:'dist',h:'To level',n:1,f:pct},{k:'value_cr',h:'₹ Cr/day',n:1,f:x=>fmt(x,1)}]);
+    const t=d.track_record||{};
+    document.getElementById('trk').innerHTML=kpi('Signals',t.signals??0)+kpi('Triggered',t.triggered??0)+kpi('Hit target',t.target_hits??0,'up')+
+      kpi('Stopped',t.stopped??0,'down')+kpi('Win rate (closed)',t.win_rate==null?'—':t.win_rate+'%')+kpi('Average R',t.avg_r==null?'—':t.avg_r+'R');
+    const B=d.backtest; if(B&&B.by_score){const row=(k,x)=>x&&x.triggered?`<tr><td>${esc(k)}</td><td>${x.n.toLocaleString('en-IN')}</td><td>${x.triggered.toLocaleString('en-IN')}</td><td class="up">${x.hit_rate}%</td><td class="down">${x.stop_rate}%</td><td class="${x.avg_r>=0?'up':'down'}">${x.avg_r>0?'+':''}${x.avg_r}R</td></tr>`:'';
+      const tb=(t,rows)=>`<h4 style="margin:12px 0 4px">${t}</h4><div class="scroll"><table class="btt"><tr><th></th><th>Setups</th><th>Triggered</th><th>Hit target</th><th>Stopped</th><th>Avg result</th></tr>${rows}</table></div>`;
+      document.getElementById('bttab').innerHTML=`<h3 style="margin:18px 0 4px">Long-term test — every stock's full history</h3><p class="note">${B.stocks.toLocaleString('en-IN')} stocks, ${B.years}, checked once a week with today's exact rules (buy-stop within 5 days, then target vs stop for up to 30 trading days). ${B.triggered.toLocaleString('en-IN')} trades triggered: ${B.hit_rate}% reached the target, average ${B.avg_r>0?'+':''}${B.avg_r}R per trade (R = amount risked). Updated ${B.generated}. Past results do not guarantee future ones; delisted companies are missing from the free data, which flatters results slightly.</p>`+
+        tb('By score',B.by_score.map(x=>row(x.label,x)).join(''))+tb('By group',Object.entries(B.by_group||{}).map(([k,x])=>row(k,x)).join(''))+tb('By pattern',Object.entries(B.by_pattern||{}).sort((a,b)=>b[1].avg_r-a[1].avg_r).map(([k,x])=>row(k,x)).join(''));}
+  }catch(e){document.getElementById('cards').innerHTML='<div class="err">Could not load today\'s data ('+e+'). The first scan may not have run yet.</div>';}
+  try{
+    const h=await (await fetch('history.json'+bust)).json();
+    h.sort((a,b)=>a.date<b.date?1:-1);
+    sortable(document.getElementById('htable'),h,[{k:'date',h:'Signal date'},{k:'symbol',h:'Symbol'},{k:'pattern',h:'Pattern'},
+      {k:'entry',h:'Entry ₹',n:1,f:x=>fmt(x)},{k:'stop',h:'Stop ₹',n:1,f:x=>fmt(x)},{k:'target',h:'Target ₹',n:1,f:x=>fmt(x)},
+      {k:'result',h:'Result',f:x=>`<span class="${x==='target'?'up':x==='stopped'?'down':''}">${x}</span>`},
+      {k:'return_pct',h:'Return %',n:1,f:x=>x==null?'—':(x>0?'+':'')+x+'%'},{k:'r_multiple',h:'R',n:1,f:x=>x==null?'—':x+'R'}]);
+  }catch(e){document.getElementById('htable').innerHTML='<p class="note">No history yet.</p>';}
+}
+load();
+</script>
+</body>
+</html>
