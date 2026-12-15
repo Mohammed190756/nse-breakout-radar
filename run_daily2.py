@@ -1,0 +1,732 @@
+"""
+Daily breakout scan for the Indian equity market (every NSE stock + every stock listed only on BSE).
+
+Run after the market closes (GitHub Actions does this on weekdays at ~18:15 IST):
+    python run_daily.py --out . --top 20
+
+Uses each stock's full price history since listing (for all-time high/low and the lifetime chart).
+Writes latest.json (picks + watchlist), history.json (every past pick and its outcome),
+picks/YYYY-MM-DD.json (archive) and all_setups.csv (every setup found today).
+"""
+from __future__ import annotations
+import argparse, io, json, os, sys, time, datetime as dt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import engine2 as E
+import tf2 as TF
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+HERE = os.path.dirname(os.path.abspath(__file__))
+UNIVERSE_FILE = os.path.join(HERE, "universe.csv")
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
+SME_GROUPS = {"M", "MT", "MS", "ST", "SM", "Z", "ZP"}      # BSE SME platform and suspended/non-compliant groups
+KEEP_BARS = 800                                             # recent daily bars kept for scanning
+
+
+# ------------------------------------------------------------------ universe
+def _nse_list():
+    import requests
+    r = requests.get("https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv", headers=UA, timeout=30)
+    r.raise_for_status()
+    u = pd.read_csv(io.StringIO(r.text))
+    u.columns = [c.strip() for c in u.columns]
+    u = u[u["SERIES"].astype(str).str.strip().isin(["EQ", "BE"])]
+    return pd.DataFrame(dict(symbol=u["SYMBOL"].str.strip(), name=u["NAME OF COMPANY"].str.strip(),
+                             isin=u["ISIN NUMBER"].str.strip(), exch="NSE", yahoo=u["SYMBOL"].str.strip() + ".NS"))
+
+
+def _bse_list():
+    """All BSE main-board equities from BSE's official daily bhavcopy file."""
+    import requests
+    today = dt.datetime.now(IST).date()
+    for back in range(0, 10):
+        d = today - dt.timedelta(days=back)
+        url = f"https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_{d:%Y%m%d}_F_0000.CSV"
+        try:
+            r = requests.get(url, headers={**UA, "Referer": "https://www.bseindia.com/"}, timeout=30)
+            if r.status_code != 200 or len(r.content) < 20000:
+                continue
+            b = pd.read_csv(io.StringIO(r.text))
+            b.columns = [c.strip() for c in b.columns]
+            if "FinInstrmTp" in b:
+                b = b[b.FinInstrmTp.astype(str).str.strip().eq("STK")]
+            b = b[~b.SctySrs.astype(str).str.strip().isin(SME_GROUPS)]
+            b = b[b.ISIN.astype(str).str.strip().str.match(r"^INE[0-9A-Z]{4}01")]    # equity shares only (no bonds/SGBs)
+            print("BSE bhavcopy", d, len(b), "equities")
+            return pd.DataFrame(dict(symbol=b.TckrSymb.astype(str).str.strip(), name=b.FinInstrmNm.astype(str).str.strip(),
+                                     isin=b.ISIN.astype(str).str.strip(), exch="BSE",
+                                     yahoo=b.FinInstrmId.astype(str).str.strip() + ".BO",
+                                     alt=b.TckrSymb.astype(str).str.strip() + ".BO"))
+        except Exception as e:
+            print("BSE list", d, e)
+    return None
+
+
+def load_universe() -> pd.DataFrame:
+    """Every NSE equity plus every BSE equity that is not also on NSE (matched by ISIN)."""
+    saved = pd.read_csv(UNIVERSE_FILE) if os.path.exists(UNIVERSE_FILE) else pd.DataFrame(columns=["symbol", "name"])
+    if "exch" not in saved:
+        saved["exch"], saved["yahoo"], saved["isin"] = "NSE", saved["symbol"] + ".NS", ""
+    try:
+        nse = _nse_list()
+        if len(nse) < 1500:
+            raise ValueError("short NSE list")
+    except Exception as e:
+        print("NSE list download failed, using saved list:", e)
+        nse = saved[saved.exch == "NSE"]
+    try:
+        bse = _bse_list()
+    except Exception as e:
+        print("BSE list failed:", e); bse = None
+    if bse is None or len(bse) < 1000:
+        print("BSE list unavailable, using saved list")
+        bse = saved[saved.exch == "BSE"]
+    bse = bse[bse["isin"].astype(str).str.match(r"^INE[0-9A-Z]{4}01")]
+    nse_isin = set(nse["isin"].dropna().astype(str)) - {"", "nan"}
+    bse = bse[~bse["isin"].astype(str).isin(nse_isin)].drop_duplicates("isin")
+    taken = set(nse.symbol)
+    bse = bse.assign(symbol=[s if s not in taken else s + "-BSE" for s in bse.symbol])
+    u = pd.concat([nse, bse], ignore_index=True).drop_duplicates("symbol")
+    if len(u) > 1500:
+        u.to_csv(UNIVERSE_FILE, index=False)
+    print(f"universe: {(u.exch == 'NSE').sum()} NSE + {(u.exch == 'BSE').sum()} BSE-only = {len(u)}")
+    return u
+
+
+# ------------------------------------------------------------------ prices (full lifetime)
+def clean(x: pd.DataFrame) -> pd.DataFrame:
+    """Drop obvious bad ticks (highs/lows far away from nearby closes)."""
+    med = x.Close.rolling(11, center=True, min_periods=1).median()
+    return x[(x.High <= med * 1.5) & (x.Low >= med * 0.5)]
+
+
+def fix_history(x: pd.DataFrame) -> pd.DataFrame:
+    """Indian stocks move at most ~20% a day (circuit limits), so a bigger one-day jump is a data problem:
+    an unadjusted split/bonus (adjust the older prices) or broken early data (drop everything before it)."""
+    for _ in range(20):
+        c = x.Close.values
+        if len(c) < 2:
+            return x
+        r = c[1:] / c[:-1]
+        bad = np.where((r > 1.6) | (r < 0.55))[0]
+        if not len(bad):
+            return x
+        i = bad[-1]                                   # newest jump first
+        ratio = r[i]
+        f = next((f for f in (1.5, 2, 2.5, 3, 4, 5, 10, 20) if abs(1 / ratio / f - 1) < 0.08), None)
+        if f:                                         # e.g. 1:1 bonus -> old prices are 2x too high
+            old = x.index[:i + 1]
+            x = x.copy()
+            x.loc[old, ["Open", "High", "Low", "Close"]] /= f
+            x.loc[old, "Volume"] *= f
+        else:
+            x = x.iloc[i + 1:]
+    return x
+
+
+def _fetch(pairs, chunk=60, pause=2.0, failed=None):
+    """Yields (symbol, cleaned full history) for (symbol, yahoo ticker) pairs; waits and retries when Yahoo throttles."""
+    import yfinance as yf
+    for i in range(0, len(pairs), chunk):
+        part = pairs[i:i + chunk]
+        tick = [y for _, y in part]
+        data = None
+        for attempt in range(5):
+            try:
+                data = yf.download(tick, period="max", interval="1d", group_by="ticker", auto_adjust=False,
+                                   threads=True, progress=False)
+            except Exception as e:
+                print("download error", i, e); data = None
+            errs = " ".join(str(v) for v in getattr(getattr(yf, "shared", None), "_ERRORS", {}).values())
+            if "Rate" not in errs and data is not None:
+                break
+            wait = 60 * (attempt + 1)
+            print(f"Yahoo is throttling requests — waiting {wait}s and retrying chunk {i}", flush=True)
+            time.sleep(wait)
+        n_ok = 0
+        for sym, y in part:
+            df = None
+            try:
+                if data is not None and not data.empty:
+                    df = data[y] if isinstance(data.columns, pd.MultiIndex) else data
+                    df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+                    df = df[(df.Close > 0) & (df.Low > 0)]
+                    df.index = pd.to_datetime(df.index).tz_localize(None)
+                    df = fix_history(clean(df)) if len(df) >= 120 else None
+            except Exception:
+                df = None
+            if df is None or len(df) < 120:
+                if failed is not None:
+                    failed.append(sym)
+                continue
+            n_ok += 1
+            yield sym, df
+        print(f"downloaded {min(i + chunk, len(pairs))}/{len(pairs)}  ok in chunk={n_ok}", flush=True)
+        time.sleep(pause)
+
+
+def download_full(uni: pd.DataFrame):
+    """Yields (symbol, full daily history since listing) for every stock in the universe.
+    BSE stocks Yahoo does not know by their BSE code are tried again by their BSE symbol."""
+    failed = []
+    yield from _fetch(list(uni[["symbol", "yahoo"]].itertuples(index=False, name=None)), failed=failed)
+    if "alt" in uni:
+        alt = uni[uni.symbol.isin(set(failed)) & uni["alt"].notna()]
+        alt = [(s, a) for s, a in alt[["symbol", "alt"]].itertuples(index=False, name=None) if isinstance(a, str) and a.endswith(".BO")]
+        if alt:
+            print(f"retrying {len(alt)} BSE stocks by symbol", flush=True)
+            yield from _fetch(alt)
+
+
+def levels(full: pd.DataFrame) -> dict:
+    y = full.iloc[-252:]
+    return dict(ath=round(float(full.High.max()), 2), ath_date=str(full.High.idxmax().date()),
+                atl=round(float(full.Low.min()), 2), atl_date=str(full.Low.idxmin().date()),
+                hi52=round(float(y.High.max()), 2), lo52=round(float(y.Low.min()), 2), since=str(full.index[0].date()))
+
+
+def weekly(full: pd.DataFrame) -> pd.DataFrame:
+    w = full.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"})
+    return w.dropna()
+
+
+def sig(x, n=4):
+    """Round to n significant figures (keeps the JSON small)."""
+    return float(f"{x:.{n}g}")
+
+
+def load_backtest(out_dir):
+    for p in (os.path.join(out_dir, "backtest.json"), os.path.join(HERE, "backtest.json")):
+        if os.path.exists(p):
+            try:
+                return json.load(open(p))
+            except Exception:
+                pass
+    return None
+
+
+def bt_for(bt, score, pattern, group):
+    """Historical results for setups like this one (same score band / pattern / group)."""
+    if not bt:
+        return None
+    band = next((b for b in bt.get("by_score", []) if b["lo"] <= score < b["hi"]), None)
+    return dict(band=band, pattern=bt.get("by_pattern", {}).get(pattern), group=bt.get("by_group", {}).get(group))
+
+
+# ------------------------------------------------------------------ Shariah screen and themes
+import re
+SECTOR_FILE = os.path.join(HERE, "sectors.json")
+THEME_FILE = os.path.join(HERE, "themes.json")
+# businesses not permitted: conventional finance & insurance, alcohol, tobacco, gambling, hotels/casinos,
+# entertainment, broadcasting and advertising
+HARAM_IND = re.compile(r"bank|insurance|credit services|capital markets|asset management|mortgage|financial|"
+                       r"brewer|distiller|winer|tobacco|gambling|casino|entertainment|broadcasting", re.I)
+# excluded: banks, NBFCs and other finance; alcohol; tobacco; gambling; entertainment (films, TV, music)
+DEBT_MAX, CASH_MAX = 0.50, 0.50                 # excluded only if debt (or cash) is more than 50% of market value
+
+
+YH = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0 Safari/537.36", "Accept": "application/json"}
+TS_TYPES = ["annualTotalDebt", "quarterlyTotalDebt", "annualCashCashEquivalentsAndShortTermInvestments",
+            "quarterlyCashCashEquivalentsAndShortTermInvestments", "annualOrdinarySharesNumber",
+            "quarterlyOrdinarySharesNumber", "annualShareIssued", "quarterlyShareIssued"]
+
+
+def _yahoo_profile(sess, ysym):
+    """Sector and industry from Yahoo's public search service (works where the .info service is blocked)."""
+    r = sess.get("https://query2.finance.yahoo.com/v1/finance/search",
+                 params=dict(q=ysym, quotesCount=5, newsCount=0, listsCount=0), headers=YH, timeout=20)
+    r.raise_for_status()
+    for q in r.json().get("quotes", []):
+        if (q.get("symbol") or "").upper() == ysym.upper():
+            return q.get("sectorDisp") or q.get("sector") or "", q.get("industryDisp") or q.get("industry") or ""
+    return "", ""
+
+
+def _yahoo_balance(sess, ysym):
+    """Latest total debt, cash & short-term investments and share count from Yahoo's statements service."""
+    now = int(time.time())
+    r = sess.get(f"https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ysym}",
+                 params=dict(type=",".join(TS_TYPES), period1=now - 4 * 365 * 86400, period2=now + 86400),
+                 headers=YH, timeout=20)
+    r.raise_for_status()
+    best = {}
+    for res in (r.json().get("timeseries") or {}).get("result") or []:
+        t = (res.get("meta") or {}).get("type", [""])[0]
+        key = "debt" if "TotalDebt" in t else "cash" if "Cash" in t else "shares"
+        for v in res.get(t) or []:
+            if not v or not v.get("reportedValue"):
+                continue
+            d = v.get("asOfDate", "")
+            if key not in best or d > best[key][0]:
+                best[key] = (d, float(v["reportedValue"]["raw"]))
+    return {k: v[1] for k, v in best.items()}, max((v[0] for v in best.values()), default="")
+
+
+def fundamentals(symbols, yahoo, prices=None, max_age_days=30):
+    """Sector, industry, debt, cash and share count from Yahoo Finance; cached in sectors.json, refreshed monthly.
+    Market value = latest close x shares, worked out fresh each day."""
+    import requests
+    cache = {}
+    if os.path.exists(SECTOR_FILE):
+        try:
+            cache = json.load(open(SECTOR_FILE))
+        except Exception:
+            cache = {}
+    today = dt.date.today()
+    def stale(s):
+        c = cache.get(s)
+        return not c or "shares" not in c or (today - dt.date.fromisoformat(c.get("asof", "2000-01-01"))).days > max_age_days
+    todo = [s for s in symbols if stale(s)]
+    if todo:
+        sess = requests.Session()
+        fails = done = 0
+        for s in todo:
+            ysym = yahoo.get(s) or s + ".NS"
+            try:
+                sec, ind = _yahoo_profile(sess, ysym)
+                bal, bdate = _yahoo_balance(sess, ysym)
+                if not bal.get("shares") or not (sec or ind):
+                    raise ValueError("incomplete data")
+                cache[s] = dict(sector=sec, industry=ind, shares=bal["shares"], debt=bal.get("debt", 0.0),
+                                cash=bal.get("cash", 0.0), balance_date=bdate, asof=str(today))
+                fails = 0; done += 1
+            except Exception as e:
+                msg = str(e)
+                if "incomplete" not in msg:
+                    fails += 1
+                if "429" in msg or "Too Many" in msg:
+                    time.sleep(30)
+                if fails >= 25:
+                    print("fundamental lookups paused (Yahoo refused):", msg[:200]); break
+            time.sleep(0.25)
+        json.dump(cache, open(SECTOR_FILE, "w"), indent=0)
+        print(f"fundamental lookups: {done} of {len(todo)} done, cache {len(cache)}")
+    out = {}
+    for s in symbols:
+        c = dict(cache.get(s) or {})
+        if c.get("shares") and prices and prices.get(s):
+            c["mcap"] = c["shares"] * float(prices[s])
+        out[s] = c
+    return out
+
+
+def shariah(f):
+    """(passes, reason). A stock whose data cannot be verified does not pass."""
+    if not f or not f.get("mcap"):
+        return False, "data not available to verify"
+    if (f.get("sector") or "").lower() == "financial services" or HARAM_IND.search(f.get("industry") or ""):
+        return False, f"business not permitted ({f.get('industry') or f.get('sector')})"
+    m = float(f["mcap"]); d = float(f.get("debt") or 0); c = float(f.get("cash") or 0)
+    if d / m > DEBT_MAX:
+        return False, f"debt is {d / m:.0%} of market value (limit 50%)"
+    if c / m > CASH_MAX:
+        return False, f"cash is {c / m:.0%} of market value (limit 50%)"
+    return True, f"business permitted; debt {d / m:.0%} and cash {c / m:.0%} of market value (limits 50%)"
+
+
+def load_themes():
+    try:
+        return json.load(open(THEME_FILE))
+    except Exception:
+        return {}
+
+
+def theme_of(sym, name, industry, T):
+    """All themes a stock belongs to (curated list, company name or industry)."""
+    out = []
+    for th, r in T.items():
+        if (sym in r.get("symbols", []) or (r.get("name") and re.search(r["name"], name or "", re.I))
+                or (r.get("industry") and industry and re.search(r["industry"], industry, re.I))):
+            out.append(th)
+    return out
+
+
+def theme_strength(T, data, names, F):
+    """Each theme's median 3- and 6-month return across its members: today's ranking of the themes."""
+    rows = []
+    for th in T:
+        r3, r6, n = [], [], 0
+        for s, df in data.items():
+            if th in theme_of(s, names.get(s, ""), (F.get(s) or {}).get("industry", ""), {th: T[th]}):
+                c = df.Close
+                if len(c) > 130:
+                    r3.append(c.iloc[-1] / c.iloc[-64] - 1); r6.append(c.iloc[-1] / c.iloc[-127] - 1); n += 1
+        if n >= 3:
+            rows.append(dict(theme=th, members=n, r3=round(float(np.median(r3)) * 100, 1),
+                             r6=round(float(np.median(r6)) * 100, 1)))
+    rows.sort(key=lambda x: -(0.5 * x["r3"] + 0.5 * x["r6"]))
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return rows
+
+
+# ------------------------------------------------------------------ outcomes of past picks
+def update_history(hist: list, data: dict) -> list:
+    for p in hist:
+        if p.get("result") in ("target", "stopped", "expired", "not triggered"):
+            continue
+        df = data.get(p["symbol"])
+        if df is None:
+            continue
+        fut = df[df.index > pd.Timestamp(p["date"])]
+        if fut.empty:
+            continue
+        e, s, tg = p["entry"], p["stop"], p["target"]
+        trig = None
+        for j in range(min(5, len(fut))):
+            if fut.High.iloc[j] >= e:
+                trig = j; break
+        if trig is None:
+            p["result"] = "not triggered" if len(fut) >= 5 else "waiting"
+            continue
+        fill = max(e, float(fut.Open.iloc[trig]))
+        p["triggered_on"] = str(fut.index[trig].date()); p["fill"] = round(fill, 2)
+        res, exitp = "open", float(fut.Close.iloc[-1])
+        for j in range(trig, len(fut)):
+            if fut.Low.iloc[j] <= s:
+                res, exitp = "stopped", s; break
+            if fut.High.iloc[j] >= tg:
+                res, exitp = "target", tg; break
+        if res == "open" and len(fut) - trig > p.get("hold", 30):
+            res = "expired"
+        p["result"] = res
+        p["last"] = round(exitp, 2)
+        p["r_multiple"] = round((exitp - fill) / (fill - s), 2) if fill > s else 0
+        p["return_pct"] = round((exitp / fill - 1) * 100, 2)
+    return hist
+
+
+def stats(hist):
+    t = [p for p in hist if p.get("result") in ("target", "stopped", "open", "expired")]
+    closed = [p for p in t if p["result"] in ("target", "stopped", "expired")]
+    if not t:
+        return {}
+    return dict(signals=len(hist), triggered=len(t), closed=len(closed),
+                target_hits=sum(p["result"] == "target" for p in t),
+                stopped=sum(p["result"] == "stopped" for p in t),
+                win_rate=round(100 * sum(p["result"] == "target" for p in closed) / len(closed), 1) if closed else None,
+                avg_r=round(float(np.mean([p.get("r_multiple", 0) for p in t])), 2))
+
+
+# ------------------------------------------------------------------ main
+G_ATH, G_H52, G_ATL, G_L52, G_MID = ("20–30% below all-time high", "20–30% below 52-week high",
+                                     "20–30% above all-time low", "20–30% above 52-week low", "Middle range")
+BANDS = [("atl", G_ATL), ("lo52", G_L52), ("ath", G_ATH), ("hi52", G_H52)]   # scarcest groups first
+
+
+def band_of(close, lv):
+    """The 20–30% group a stock falls in (first match in BANDS order), or the middle range."""
+    for key, label in BANDS:
+        v = lv.get(key)
+        if not v:
+            continue
+        x = close / v - 1 if key in ("atl", "lo52") else 1 - close / v
+        if 0.20 <= x <= 0.30:
+            return label
+    return G_MID
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=".")
+    ap.add_argument("--top", type=int, default=20)
+    ap.add_argument("--min-value-cr", type=float, default=5.0, help="min 20-day avg traded value for picks (Rs crore)")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--limit", type=int, default=0, help="scan only first N symbols (testing)")
+    ap.add_argument("--models", default="A,B,C", help="which models to publish, each to its own folder")
+    a = ap.parse_args()
+    MODELS = [m_ for m_ in a.models.split(",") if m_]
+
+    uni = load_universe()
+    if a.limit:
+        uni = uni.head(a.limit)
+    info = uni.set_index("symbol")[["name", "exch", "yahoo"]].to_dict("index")
+    data, LV, LIFE, MON = {}, {}, {}, {}
+    for sym, full in download_full(uni):
+        data[sym] = full.iloc[-KEEP_BARS:]
+        LV[sym] = levels(full)
+        LIFE[sym] = weekly(full)
+        MON[sym] = TF.resample(full, "ME")
+    if not data:
+        sys.exit("no data downloaded")
+    asof = max(df.index[-1] for df in data.values())
+    data = {k: v for k, v in data.items() if v.index[-1] >= asof - pd.Timedelta(days=5)}
+    print("stocks with current prices:", len(data))
+
+    latest_path = os.path.join(a.out, "model-a", "latest.json")
+    if os.path.exists(latest_path) and not a.force:
+        prev = json.load(open(latest_path))
+        if prev.get("asof") == str(asof.date()):
+            print("No new trading session since last run (holiday?) — nothing to do.")
+            return
+
+    # market regime
+    regime = {}
+    try:
+        import yfinance as yf
+        n = yf.download("^NSEI", period="2y", progress=False, auto_adjust=False)
+        nc = n["Close"].squeeze().dropna()
+        regime = dict(nifty=round(float(nc.iloc[-1]), 1), above50=bool(nc.iloc[-1] > nc.rolling(50).mean().iloc[-1]),
+                      above200=bool(nc.iloc[-1] > nc.rolling(200).mean().iloc[-1]),
+                      chg1d=round(float(nc.iloc[-1] / nc.iloc[-2] - 1) * 100, 2))
+        regime["label"] = ("Uptrend — breakouts work best" if regime["above50"] and regime["above200"]
+                           else "Mixed — take only the strongest setups" if regime["above200"]
+                           else "Downtrend — reduce size, many breakouts fail")
+    except Exception as e:
+        print("Nifty download failed:", e)
+
+    # relative strength (6-month return percentile across the whole market)
+    r6 = {s: df.Close.iloc[-1] / df.Close.iloc[-min(126, len(df) - 1)] - 1 for s, df in data.items()}
+    rs = pd.Series(r6).rank(pct=True) * 100
+
+    # every stock is scanned on three timeframes: monthly (long-term), weekly (medium-term), daily (short-term)
+    setups = []
+    for s, df in data.items():
+        liq = float((df.Close * df.Volume).iloc[-20:].mean() / 1e7)
+        if not liq > 0:                               # no trades at all (suspended) - nothing to buy
+            continue
+        rsv = float(rs.get(s, 50))
+        found = []
+        try:
+            r = E.scan_stock(df, rs_pct=rsv, min_value_cr=0.0, min_price=0.0)
+            if r:
+                r["tf"] = "D"; found.append(r)
+        except Exception:
+            pass
+        try:
+            m = MON[s]
+            cands = [x for x in (TF.ath_breakout(m, rsv), TF.scan_tf(m, rsv, "M") if len(m) >= 36 else None) if x]
+            if cands:
+                found.append(max(cands, key=lambda x: x["score"]))
+        except Exception as e:
+            print("monthly scan failed", s, e)
+        try:
+            if len(LIFE[s]) >= 60:
+                r = TF.scan_tf(LIFE[s], rsv, "W")
+                if r:
+                    found.append(r)
+        except Exception as e:
+            print("weekly scan failed", s, e)
+        for r in found:
+            r["symbol"] = s; r["name"] = info.get(s, {}).get("name", s); r["exch"] = info.get(s, {}).get("exch", "NSE")
+            r["rs"] = round(rsv, 0); r["value_cr"] = liq; r["price"] = float(df.Close.iloc[-1])
+            r["zone"] = band_of(float(df.Close.iloc[-1]), LV[s])
+            setups.append(r)
+    print("setups found:", len(setups))
+    if not setups:
+        sys.exit("no setups")
+    S = pd.DataFrame(setups).sort_values("score", ascending=False)
+    print("setups by timeframe:", S.tf.value_counts().to_dict())
+    # ---- Shariah screen: only compliant stocks are ever recommended
+    LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
+    S = S[S.status.isin(LIVE)]                        # only possible picks need company data
+    F = fundamentals(list(S.symbol.unique()), {k: v.get("yahoo") for k, v in info.items()},
+                     prices=S.groupby("symbol").price.last().to_dict())
+    S["sector"] = S.symbol.map(lambda x: (F.get(x) or {}).get("sector", ""))
+    S["industry"] = S.symbol.map(lambda x: (F.get(x) or {}).get("industry", ""))
+    sh = {x: shariah(F.get(x)) for x in S.symbol.unique()}
+    S["shariah"] = S.symbol.map(lambda x: sh[x][1])
+    bad = sorted(x for x, v in sh.items() if not v[0])
+    print(f"Shariah screen: {len(sh) - len(bad)} of {len(sh)} stocks pass; excluded e.g.", bad[:30])
+    if not any(f.get("mcap") for f in F.values()):
+        sys.exit("No company data could be verified today (Yahoo unavailable) - keeping yesterday's page unchanged.")
+    S = S[S.symbol.map(lambda x: sh[x][0])]
+    # ---- themes, ranked by their current strength
+    T = load_themes()
+    names = {k: v.get("name", "") for k, v in info.items()}
+    TS = theme_strength(T, data, names, F)
+    rank = {r["theme"]: r["rank"] for r in TS}
+    print("theme ranking:", [(r["theme"], r["r3"], r["r6"]) for r in TS])
+    def best_theme(r):
+        ths = sorted(theme_of(r.symbol, r["name"], r.industry, T), key=lambda t: rank.get(t, 99))
+        return ths[0] if ths else ""
+    S["theme"] = [best_theme(r) for _, r in S.iterrows()]          # shown on the card for information only
+    S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
+    # ---- the three models score every live setup
+    S["scoreA"] = S.score                                   # Model A: 8 chart factors
+    S["scoreB"] = S.parts.map(lambda p: round(100 * p.get("pattern", 0) / E.W_PATTERN, 1) if isinstance(p, dict) else np.nan)
+    S["scoreC"] = model_c_scores(S, data, LV, LIFE)          # Model C: machine-learned from the full-market back-test
+    print("model scores ready:", {k: int(S[k].notna().sum()) for k in ("scoreA", "scoreB", "scoreC")})
+    for MODEL in MODELS:
+        publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
+
+
+
+
+
+MODEL_NAMES = {"A": "Model A: 8 chart factors (pattern 30, resistance tests 10, base 8, volume 15, tightness 10, room to run 10, closeness 9, reward:risk 8)",
+               "B": "Model B: chart pattern only (100% pattern quality)",
+               "C": "Model C: machine-learned from the full-market back-test (~60 price, volume, indicator and market measurements)"}
+MC_URL = "https://raw.githubusercontent.com/Mohammed190756/nse-breakout-radar/modelc/"
+
+
+def model_c_scores(S, data, LV, LIFE):
+    """Score every setup with the trained Model C (downloaded from the 'modelc' branch)."""
+    try:
+        import requests, lightgbm as lgb
+        import backtest2 as B2
+        meta = requests.get(MC_URL + "meta.json", timeout=60).json()
+        txt = requests.get(MC_URL + "modelC.txt", timeout=120).text
+        model = lgb.Booster(model_str=txt)
+    except Exception as e:
+        print("Model C not available yet:", e)
+        return pd.Series(np.nan, index=S.index)
+    MK = B2.market()
+    rows = []
+    cache = {}
+    for i, r in S.iterrows():
+        sym = r.symbol
+        if sym not in cache:
+            df = data[sym]
+            F = B2.features(df).iloc[-1].copy()
+            lv = LV.get(sym) or {}
+            c = float(df.Close.iloc[-1])
+            if lv.get("ath"):
+                F["from_ath"] = c / lv["ath"] - 1
+            if lv.get("atl"):
+                F["from_atl"] = c / lv["atl"] - 1
+            F["age_years"] = len(LIFE[sym]) / 52.0
+            if MK is not None and len(MK):
+                F = pd.concat([F, MK.iloc[-1]])
+            cache[sym] = F
+        p = r.parts if isinstance(r.parts, dict) else {}
+        rec = dict(cache[sym])
+        rec.update({f"p_{k}": p.get(k) for k in ("pattern", "tests", "base", "volume", "tightness", "room", "closeness", "rr")})
+        rec.update(f_tests=r.get("f_tests"), f_base=r.get("f_base"), f_udr=r.get("f_udr"), rr=r.rr, dist=r.dist,
+                   risk_pct=r.risk_pct, target_pct=r.target / r.entry - 1, value_cr=r.value_cr, price=r.price,
+                   tf=r.tf, pattern=r.pattern)
+        rows.append(rec)
+    X = pd.DataFrame(rows, index=S.index)
+    for f in meta["features"]:
+        if f not in X:
+            X[f] = np.nan
+    X = X[meta["features"]]
+    for c_, levels_ in meta["categories"].items():
+        X[c_] = pd.Categorical(X[c_], categories=levels_)
+    for f in meta["features"]:
+        if f not in meta["categories"]:
+            X[f] = pd.to_numeric(X[f], errors="coerce")
+    pred = model.predict(X)
+    q = np.array(meta["quantiles"])
+    return pd.Series(np.round(np.interp(pred, q, np.linspace(0, 100, len(q))), 1), index=S.index)
+
+
+def write_page(OUT, MODEL):
+    """Each model's folder gets a copy of the app page with the model named at the top."""
+    try:
+        h = open(os.path.join(HERE, "model_page.html"), encoding="utf-8").read()
+        banner = (f'<div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">'
+                  f'{MODEL_NAMES[MODEL]} · <a style="color:#f3c969" href="../model-a/">A</a> · '
+                  f'<a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · '
+                  f'<a style="color:#f3c969" href="../">current app</a></div>')
+        h = h.replace("<body>", "<body>" + banner, 1)
+        h = re.sub(r"<title>.*?</title>", f"<title>Model {MODEL} · Breakout picks</title>", h, count=1, flags=re.S)
+        open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(h)
+    except Exception as e:
+        print("page copy failed:", e)
+
+
+def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
+    col = "score" + MODEL
+    if S[col].isna().all():
+        print("model", MODEL, "has no scores - page left unchanged"); return
+    OUT = os.path.join(a.out, "model-" + MODEL.lower())
+    os.makedirs(os.path.join(OUT, "picks"), exist_ok=True)
+    latest_path = os.path.join(OUT, "latest.json")
+    S = S[S[col].notna()].copy()
+    S["score"] = S[col].round(1)
+    LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
+    order = ["score", "scoreA"] if col != "scoreA" else ["score"]   # ties broken by the other chart factors
+    elig = S[S.status.isin(LIVE)].sort_values(order, ascending=False).drop_duplicates("symbol")
+    HOLD = {"M": 250, "W": 90, "D": 30}
+    TNAME = {"M": "Long-term (monthly)", "W": "Medium-term (weekly)", "D": "Short-term (daily)"}
+    picks = elig.head(a.top).copy()                      # this model's top 20 by its own score
+    picks["group"] = picks.tf.map(TNAME)
+    MKT = {s_: k + 1 for k, s_ in enumerate(elig.symbol)}
+    print("model", MODEL, "picks by timeframe:", picks.tf.value_counts().to_dict())
+    rest = elig[~elig.symbol.isin(picks.symbol)]
+    watch = rest.head(40)
+    BT = load_backtest(a.out)
+
+    def chart_data(sym, tfk="D"):
+        src, n = {"D": (data[sym], 180), "W": (LIFE[sym], 104), "M": (MON[sym], 120)}[tfk]
+        df = E.prepare(src.iloc[-400:]).iloc[-n:]
+        return dict(t=[str(i.date()) for i in df.index], o=df.Open.round(2).tolist(), h=df.High.round(2).tolist(),
+                    l=df.Low.round(2).tolist(), c=df.Close.round(2).tolist(), v=df.Volume.astype(int).tolist(),
+                    sma50=[None if pd.isna(x) else round(x, 2) for x in df.sma50])
+
+    def life_data(sym):
+        w = LIFE[sym]
+        return dict(t=[str(i.date()) for i in w.index], o=[sig(x) for x in w.Open], h=[sig(x) for x in w.High],
+                    l=[sig(x) for x in w.Low], c=[sig(x) for x in w.Close])
+
+    def pack(r, chart=True):
+        p = {k: r[k] for k in ["symbol", "name", "exch", "pattern", "status", "close", "R", "entry", "stop", "target", "rr",
+                               "risk_pct", "dist", "score", "notes", "rs", "value_cr", "vol_ratio", "above200", "also",
+                               "lines", "start", "tf", "zone", "sector", "industry", "shariah", "theme"]}
+        p["group"] = r.get("group", "")
+        p["hold"] = HOLD[r["tf"]]
+        p["mkt_rank"] = MKT.get(r["symbol"])
+        p["low_liq"] = bool(r["value_cr"] < 5 or r["price"] < 20)
+        p["parts"] = r.get("parts") if isinstance(r.get("parts"), dict) else None
+        for k in ["f_tests", "f_base", "f_udr", "f_resist"]:
+            v = r.get(k)
+            p[k] = None if v is None or (isinstance(v, float) and not np.isfinite(v)) else float(v)
+        for k in ["close", "R", "entry", "stop", "target"]:
+            p[k] = round(float(p[k]), 2)
+        for k in ["rr", "risk_pct", "dist", "value_cr", "vol_ratio"]:
+            p[k] = None if p[k] is None or pd.isna(p[k]) else round(float(p[k]), 3)
+        p["also"] = p["also"] if isinstance(p["also"], list) else []
+        for k, v in list(p.items()):                       # no NaN in the JSON
+            if isinstance(v, float) and not np.isfinite(v):
+                p[k] = None
+        if r["symbol"] in LV:
+            p.update(LV[r["symbol"]])
+        if chart:
+            p["chart"] = chart_data(r["symbol"], r["tf"])
+            p["life"] = life_data(r["symbol"])
+            p["bt"] = bt_for(BT, float(r["score"]), r["pattern"], r["zone"]) if r["tf"] == "D" else None
+        else:
+            p.pop("lines", None)
+        return p
+
+    out = dict(asof=str(asof.date()), generated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
+               universe=len(uni), universe_nse=int((uni.exch == "NSE").sum()), universe_bse=int((uni.exch == "BSE").sum()),
+               scanned=len(data), setups=len(S), regime=regime,
+               picks=[pack(r) for _, r in picks.iterrows()],
+               watchlist=[pack(r, chart=False) for _, r in watch.iterrows()])
+    out["themes"] = TS
+    out["model"] = MODEL
+    out["model_name"] = MODEL_NAMES[MODEL]
+    out["eligible_n"] = len(MKT)
+    out["shariah"] = "All picks pass the screen: no banks, NBFCs or other finance, alcohol, tobacco, gambling or entertainment companies; debt and cash each no more than 50% of market value."
+    if BT:
+        out["backtest"] = {k: v for k, v in BT.items() if k in ("generated", "stocks", "years", "signals", "triggered",
+                                                                 "hit_rate", "avg_r", "by_score", "by_group", "by_pattern")}
+
+    hist_path = os.path.join(OUT, "history.json")
+    hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
+    hist = update_history(hist, data)
+    have = {(p["date"], p["symbol"]) for p in hist}
+    for p in out["picks"]:
+        if (out["asof"], p["symbol"]) not in have:
+            hist.append(dict(date=out["asof"], symbol=p["symbol"], name=p["name"], pattern=p["pattern"], group=p["group"],
+                             tf=p["tf"], hold=p["hold"],
+                             entry=p["entry"], stop=p["stop"], target=p["target"], score=p["score"], result="waiting"))
+    out["track_record"] = stats(hist)
+    json.dump(hist, open(hist_path, "w"), indent=0)
+    json.dump(out, open(latest_path, "w"), separators=(",", ":"))
+    arch = {k: v for k, v in out.items() if k not in ("watchlist", "picks", "backtest")}
+    arch["picks"] = [{k: v for k, v in p.items() if k not in ("chart", "life")} for p in out["picks"]]
+    json.dump(arch, open(os.path.join(OUT, "picks", out["asof"] + ".json"), "w"), separators=(",", ":"))
+    print("model", MODEL, "picks:", [p["symbol"] for p in out["picks"]])
+    write_page(OUT, MODEL)
+
+
+
+
+if __name__ == "__main__":
+    main()
