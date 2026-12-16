@@ -10366,5 +10366,122 @@
 "cash": 305099000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-16"
+},
+"DIACABS": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 598071060.0,
+"debt": 19787808000.0,
+"cash": 6480644000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"CORONA": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014General",
+"shares": 61160088.0,
+"debt": 1151600000.0,
+"cash": 989100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"CARTRADE": {
+"sector": "Consumer Cyclical",
+"industry": "Auto & Truck Dealerships",
+"shares": 48614885.0,
+"debt": 1285563000.0,
+"cash": 11869523000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"CRAFTSMAN": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 26154433.0,
+"debt": 38925500000.0,
+"cash": 5650200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"SKFINDUS": {
+"sector": "Industrials",
+"industry": "Tools & Accessories",
+"shares": 49437963.0,
+"debt": 269300000.0,
+"cash": 3571900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"DCW": {
+"sector": "Basic Materials",
+"industry": "Chemicals",
+"shares": 295155017.0,
+"debt": 3363890000.0,
+"cash": 3118480000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"KROSS": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 64509422.0,
+"debt": 1186830000.0,
+"cash": 284860000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"TARC": {
+"sector": "Real Estate",
+"industry": "Real Estate\u2014Development",
+"shares": 295096335.0,
+"debt": 17960781000.0,
+"cash": 1765954000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"CUMMINSIND": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 277200000.0,
+"debt": 372300000.0,
+"cash": 38384500000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"HUDCO": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 2001900000.0,
+"debt": 1651594600000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"PARKHOSPS": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"shares": 431930864.0,
+"debt": 5517230000.0,
+"cash": 3436430000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"NDRAUTO": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 23785304.0,
+"debt": 581911000.0,
+"cash": 67573000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"MTNL": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"shares": 630000000.0,
+"debt": 367327100000.0,
+"cash": 79452400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
 }
 }
