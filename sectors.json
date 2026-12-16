@@ -10483,5 +10483,14 @@
 "cash": 79452400000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-16"
+},
+"ASHIANA": {
+"sector": "Real Estate",
+"industry": "Real Estate\u2014Development",
+"shares": 100524857.0,
+"debt": 3294200000.0,
+"cash": 9258400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
 }
 }
