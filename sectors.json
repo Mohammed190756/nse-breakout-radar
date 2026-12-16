@@ -10177,5 +10177,194 @@
 "cash": 5616433000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-15"
+},
+"ARFIN": {
+"sector": "Basic Materials",
+"industry": "Aluminum",
+"shares": 168722482.0,
+"debt": 1110959000.0,
+"cash": 91568000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"LMW": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 10683000.0,
+"debt": 0.0,
+"cash": 17924800000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"HIKAL": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 123300748.0,
+"debt": 6388000000.0,
+"cash": 408000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"WOCKPHARMA": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 162492169.0,
+"debt": 22380000000.0,
+"cash": 7130000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"POWERINDIA": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 44572363.0,
+"debt": 836600000.0,
+"cash": 46261100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"KRISHNADEF": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 14933388.0,
+"debt": 21690000.0,
+"cash": 295314000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-16"
+},
+"BAJAJHLDNG": {
+"sector": "Financial Services",
+"industry": "Asset Management",
+"shares": 111293510.0,
+"debt": 0.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"SUDEEPPHRM": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 112948625.0,
+"debt": 1894175000.0,
+"cash": 1203339000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"ACMESOLAR": {
+"sector": "Utilities",
+"industry": "Utilities\u2014Renewable",
+"shares": 705984700.0,
+"debt": 275964390000.0,
+"cash": 107307540000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"EXIDEIND": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 850000000.0,
+"debt": 16169800000.0,
+"cash": 9361600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"RAYMONDREL": {
+"sector": "Real Estate",
+"industry": "Real Estate\u2014Development",
+"shares": 66551431.0,
+"debt": 12197300000.0,
+"cash": 3278300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"JKTYRE": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 288289511.0,
+"debt": 61246400000.0,
+"cash": 4845000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"VOGL": {
+"sector": "Basic Materials",
+"industry": "Other Industrial Metals & Mining",
+"shares": 3910388057.0,
+"debt": 27870000000.0,
+"cash": 84910000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"MFSL": {
+"sector": "Financial Services",
+"industry": "Insurance\u2014Life",
+"shares": 345114771.0,
+"debt": 25294100000.0,
+"cash": 6478600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"MEDPLUS": {
+"sector": "Healthcare",
+"industry": "Pharmaceutical Retailers",
+"shares": 120087613.0,
+"debt": 15489560000.0,
+"cash": 5573930000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"GODIGIT": {
+"sector": "Financial Services",
+"industry": "Insurance\u2014Property & Casualty",
+"shares": 925146582.0,
+"debt": 3500000000.0,
+"cash": 1120600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"TATASTEEL": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 12483527171.0,
+"debt": 1023675600000.0,
+"cash": 132847000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"BAJAJHFL": {
+"sector": "Financial Services",
+"industry": "Mortgage Finance",
+"shares": 8332334619.0,
+"debt": 1181767100000.0,
+"cash": 1161700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"BASF": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 43285640.0,
+"debt": 1764400000.0,
+"cash": 5878900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"DENTA": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 26700000.0,
+"debt": 31820000.0,
+"cash": 539890000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
+},
+"RESPONIND": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 266608544.0,
+"debt": 1401650000.0,
+"cash": 305099000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-16"
 }
 }
