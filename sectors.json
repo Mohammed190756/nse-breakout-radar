@@ -10492,5 +10492,14 @@
 "cash": 9258400000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-16"
+},
+"HNDFDS": {
+"sector": "Industrials",
+"industry": "Conglomerates",
+"shares": 121309002.0,
+"debt": 12201900000.0,
+"cash": 2656600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-17"
 }
 }

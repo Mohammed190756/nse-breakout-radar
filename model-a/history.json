@@ -740,5 +740,19 @@
 "target": 538.2,
 "score": 76.4,
 "result": "waiting"
+},
+{
+"date": "2026-12-16",
+"symbol": "SANOFICONR",
+"name": "Sanofi Consumer Healthcare India Limited",
+"pattern": "Ascending triangle",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 3783.22,
+"stop": 3496.24,
+"target": 4318.28,
+"score": 76.4,
+"result": "waiting"
 }
 ]
