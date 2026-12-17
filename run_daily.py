@@ -429,6 +429,38 @@ def band_of(close, lv):
     return G_MID
 
 
+
+def _complete(prev):
+    """True if the saved run was made after that day's close (not a half-day run during market hours)."""
+    try:
+        gen = dt.datetime.strptime(prev["generated"][:16], "%Y-%m-%d %H:%M")
+        asof = dt.date.fromisoformat(prev["asof"])
+    except Exception:
+        return False
+    return gen.date() > asof or gen.time() >= dt.time(15, 45)
+
+
+def session_ok(latest_path, force):
+    """Run only after the close, and only once per trading day (the schedule tries several times each evening)."""
+    now = dt.datetime.now(IST)
+    if now.weekday() < 5 and dt.time(9, 0) <= now.time() < dt.time(15, 45):
+        print("Market is open - waiting for the close so that no half-day prices are used.")
+        return False
+    if force or not os.path.exists(latest_path):
+        return True
+    try:
+        prev = json.load(open(latest_path))
+    except Exception:
+        return True
+    d = now.date() if (now.weekday() < 5 and now.time() >= dt.time(15, 45)) else now.date() - dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    if _complete(prev) and prev.get("asof", "") >= str(d):
+        print("Already updated with the", prev["asof"], "close - nothing to do.")
+        return False
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=".")
@@ -438,6 +470,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="scan only first N symbols (testing)")
     a = ap.parse_args()
     os.makedirs(os.path.join(a.out, "picks"), exist_ok=True)
+    if not session_ok(os.path.join(a.out, "latest.json"), a.force):
+        return
 
     uni = load_universe()
     if a.limit:
@@ -458,7 +492,7 @@ def main():
     latest_path = os.path.join(a.out, "latest.json")
     if os.path.exists(latest_path) and not a.force:
         prev = json.load(open(latest_path))
-        if prev.get("asof") == str(asof.date()):
+        if prev.get("asof") == str(asof.date()) and _complete(prev):
             print("No new trading session since last run (holiday?) — nothing to do.")
             return
 
