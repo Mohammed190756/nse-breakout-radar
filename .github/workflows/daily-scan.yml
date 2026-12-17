@@ -1,7 +1,13 @@
 name: Daily breakout scan
 on:
   schedule:
+    # several tries each evening (GitHub often delays or skips scheduled runs); the scanner
+    # does nothing during market hours or once that day's close is already in
+    - cron: "45 10 * * 1-5"
     - cron: "45 12 * * 1-5"
+    - cron: "45 14 * * 1-5"
+    - cron: "45 16 * * 1-5"
+    - cron: "30 0 * * 2-6"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -24,7 +30,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: Scan every NSE and BSE stock
-        run: python run_daily.py --out . --top 20 --min-value-cr 5 --force
+        run: python run_daily.py --out . --top 20 --min-value-cr 5 ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Save results
         run: |
           git config user.name "breakout-bot"
