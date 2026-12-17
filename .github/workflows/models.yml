@@ -7,6 +7,9 @@ on:
     - cron: "15 15 * * 1-5"
     - cron: "15 17 * * 1-5"
     - cron: "0 1 * * 2-6"
+  workflow_run:                       # starts by itself as soon as the main app's daily scan finishes
+    workflows: ["Daily breakout scan"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       train:
@@ -15,7 +18,8 @@ on:
         default: false
 permissions:
   contents: write
-concurrency: daily-scan
+concurrency:
+  group: models
 jobs:
   train:
     if: github.event_name == 'workflow_dispatch' && inputs.train
@@ -62,7 +66,12 @@ jobs:
           EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
           git config user.name breakout-bot
           git config user.email "$EM"
-          git add sectors.json model-*/
+          git add model-*/
           git commit -q -m "Model pages" || exit 0
-          git pull --rebase --autostash origin main
-          git push
+          git stash -u -q || true            # leave shared files (e.g. sectors.json) to the main scan
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 15
+          done
+          exit 1
