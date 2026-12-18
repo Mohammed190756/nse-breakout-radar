@@ -10834,5 +10834,257 @@
 "cash": 32226000000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-17"
+},
+"SMARTWORKS": {
+"sector": "Real Estate",
+"industry": "Real Estate Services",
+"shares": 114381076.0,
+"debt": 58746110000.0,
+"cash": 2255760000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"HEGAM": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 329798912.0,
+"debt": 11351300000.0,
+"cash": 14298100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"CUPID": {
+"sector": "Consumer Defensive",
+"industry": "Household & Personal Products",
+"shares": 1344660700.0,
+"debt": 563785000.0,
+"cash": 1856795000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-18"
+},
+"PAYTM": {
+"sector": "Technology",
+"industry": "Software\u2014Infrastructure",
+"shares": 641607824.0,
+"debt": 2640000000.0,
+"cash": 184000000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"PROTEAN": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 40779165.0,
+"debt": 1276500000.0,
+"cash": 3097400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"PARACABLES": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"shares": 327239473.0,
+"debt": 1386900000.0,
+"cash": 1119900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"NELCAST": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 87001200.0,
+"debt": 2354907000.0,
+"cash": 930618000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"CHEMPLASTS": {
+"sector": "Basic Materials",
+"industry": "Chemicals",
+"shares": 158109574.0,
+"debt": 17484400000.0,
+"cash": 5675100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"IDEAFORGE": {
+"sector": "Industrials",
+"industry": "Aerospace & Defense",
+"shares": 49708506.0,
+"debt": 84030000.0,
+"cash": 4120320000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"SBC": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"shares": 476190000.0,
+"debt": 3063760000.0,
+"cash": 411244000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"SIGACHI": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 382117010.0,
+"debt": 1751153000.0,
+"cash": 468615000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"ROLEXRINGS": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 262333120.0,
+"debt": 0.0,
+"cash": 2616770000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"TMCV": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Manufacturers",
+"shares": 3682789352.0,
+"debt": 37800000000.0,
+"cash": 139800000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"CEMPRO": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 171787584.0,
+"debt": 9213200000.0,
+"cash": 6074200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"XPROINDIA": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 23470391.0,
+"debt": 3159537000.0,
+"cash": 2385778000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"PTCIL": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 14992549.0,
+"debt": 3905954000.0,
+"cash": 1101975000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"BIOCON": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"shares": 1629694135.0,
+"debt": 156978000000.0,
+"cash": 36311000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"ASHOKLEY": {
+"sector": "Industrials",
+"industry": "Farm & Heavy Construction Machinery",
+"shares": 5873854552.0,
+"debt": 640669700000.0,
+"cash": 133077100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"YATRA": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"shares": 156916193.0,
+"debt": 1517170000.0,
+"cash": 2355510000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"TRANSRAILL": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 134514825.0,
+"debt": 7656000000.0,
+"cash": 11954100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"NFL": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"shares": 490578400.0,
+"debt": 45671500000.0,
+"cash": 4473600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"ADANIENSOL": {
+"sector": "Utilities",
+"industry": "Utilities\u2014Independent Power Producers",
+"shares": 1222954468.0,
+"debt": 518005400000.0,
+"cash": 86362600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"JSL": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 823949824.0,
+"debt": 76450200000.0,
+"cash": 38614700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"SCHAEFFLER": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 156303670.0,
+"debt": 481100000.0,
+"cash": 15363400000.0,
+"balance_date": "2026-06-30",
+"asof": "2026-12-18"
+},
+"CCAVENUE": {
+"sector": "Technology",
+"industry": "Software\u2014Infrastructure",
+"shares": 355474067.0,
+"debt": 4732500000.0,
+"cash": 14877600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"RCF": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"shares": 551688100.0,
+"debt": 36712700000.0,
+"cash": 58211400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"UCOBANK": {
+"sector": "Financial Services",
+"industry": "Banks\u2014Regional",
+"shares": 12539558979.0,
+"debt": 260749100000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
+},
+"ABFRL": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"shares": 1216387646.0,
+"debt": 69622500000.0,
+"cash": 12464700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-18"
 }
 }
