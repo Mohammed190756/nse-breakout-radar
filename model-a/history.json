@@ -1361,20 +1361,6 @@
 },
 {
 "date": "2026-12-18",
-"symbol": "JSWSTEEL",
-"name": "JSW Steel Limited",
-"pattern": "Cup & handle",
-"group": "Short-term (daily)",
-"tf": "D",
-"hold": 30,
-"entry": 1370.8,
-"stop": 1283.5,
-"target": 1559.7,
-"score": 78.7,
-"result": "waiting"
-},
-{
-"date": "2026-12-18",
 "symbol": "HITECHCORP",
 "name": "Hitech Corporation Limited",
 "pattern": "Multi-year high",
@@ -1384,6 +1370,20 @@
 "entry": 426.27,
 "stop": 394.0,
 "target": 506.96,
+"score": 78.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-18",
+"symbol": "JSWSTEEL",
+"name": "JSW Steel Limited",
+"pattern": "Cup & handle",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 1370.8,
+"stop": 1283.5,
+"target": 1559.7,
 "score": 78.7,
 "result": "waiting"
 },
