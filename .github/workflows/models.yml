@@ -60,7 +60,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt pyarrow lightgbm
-      - run: python run_daily2.py --out . --top 20 ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+      - run: python run_daily2.py --out . --top 10 ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Save the three model pages
         run: |
           EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
