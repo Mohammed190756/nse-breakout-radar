@@ -1,0 +1,31 @@
+name: Train new Model C (breakout study)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy pyarrow lightgbm
+      - name: Get the study results
+        run: |
+          git fetch --depth 1 origin bt4
+          mkdir st && git --work-tree=st checkout FETCH_HEAD -- . && git reset -q
+      - run: python train_c2.py st mc2
+      - name: Add the new Model C to the modelc branch
+        run: |
+          EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
+          git fetch --depth 1 origin modelc
+          mkdir mcb && git --work-tree=mcb checkout FETCH_HEAD -- . && git reset -q
+          cp mc2/* mcb/
+          cd mcb && git init -q -b modelc && git add .
+          git -c user.name=breakout-bot -c user.email="$EM" commit -q -m "Model C (breakout study)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" modelc
