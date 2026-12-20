@@ -131,6 +131,24 @@ def stock_rows(df, FE, t0, sample=None, rng=None):
     return rows, brk, fail
 
 
+def live_level(df):
+    """The ceiling a stock is sitting under at its last close (None if it is not 0-8% below one)."""
+    h, l, c = df.High.values, df.Low.values, df.Close.values
+    n = len(c)
+    cands, _, _ = scan_levels(h, l, c, t0=n - 1, events=False)
+    if not cands or cands[-1][0] != n - 1:
+        return None
+    t, P, pi, nxt = cands[-1]
+    rec = level_features(h, l, c, t, P, pi, nxt)
+    rec.update(P=float(P), pivot_t=int(pi))
+    return rec
+
+
+LEVEL_COLS = ["dist", "level_age", "touches", "base_depth", "lows_rise", "last_touch_bars", "closes_near20",
+              "level_is_hi252", "next_gap", "close_vs_5"]
+DROP = {"P", "pivot_t", "base_low", "y1", "y3", "y5", "y10", "symbol", "exch", "date", "year", "price", "w"}
+
+
 def run_shard(k, n, out, start_year=2000, sample=0.12, ev_sample=0.25):
     import run_daily as RD
     import backtest2 as B2
