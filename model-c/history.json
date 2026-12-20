@@ -1228,5 +1228,47 @@
 "target": 5914.7,
 "score": 83.7,
 "result": "waiting"
+},
+{
+"date": "2026-12-18",
+"symbol": "DELHIVERY",
+"name": "Delhivery Limited",
+"pattern": "Inverse head & shoulders",
+"group": "Long-term (monthly)",
+"tf": "M",
+"hold": 250,
+"entry": 491.47,
+"stop": 442.32,
+"target": 688.06,
+"score": 82.5,
+"result": "waiting"
+},
+{
+"date": "2026-12-18",
+"symbol": "HAL",
+"name": "Hindustan Aeronautics Limited",
+"pattern": "All-time high breakout",
+"group": "Long-term (monthly)",
+"tf": "M",
+"hold": 250,
+"entry": 5691.77,
+"stop": 5122.6,
+"target": 7968.48,
+"score": 81.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-18",
+"symbol": "LGEINDIA",
+"name": "LG Electronics India Limited",
+"pattern": "Pennant",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 1839.0,
+"stop": 1660.0,
+"target": 2207.1,
+"score": 80.9,
+"result": "waiting"
 }
 ]
