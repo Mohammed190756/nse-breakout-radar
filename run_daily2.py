@@ -472,6 +472,7 @@ def main():
     a = ap.parse_args()
     MODELS = [m_ for m_ in a.models.split(",") if m_]
     if not session_ok(os.path.join(a.out, "model-a", "latest.json"), a.force):
+        build_common(a.out)                          # the main scan may have finished since: refresh the agreement page
         return
 
     uni = load_universe()
@@ -592,6 +593,7 @@ def main():
     print("model scores ready:", {k: int(S[k].notna().sum()) for k in ("scoreA", "scoreB", "scoreC")})
     for MODEL in MODELS:
         publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
+    build_common(a.out)
 
 
 
@@ -599,6 +601,7 @@ def main():
 
 MODEL_NAMES = {"A": "Model A: 8 chart factors 90% (pattern, resistance tests, base, volume, tightness, room to run, closeness, reward:risk) + pressure building 10%",
                "B": "Model B: the chart alone — pattern quality 60%, resistance tests 20%, pressure building 20%",
+               "ALL": "All models agree: stocks in the top-10 lists of the current app and Models A, B and C (4 of 4 first, then 3 of 4, then 2 of 4)",
                "C": "Model C: machine-learned score, shown only for clean chart setups (2+ tests of the level, clear pattern, ₹1 Cr+ traded a day)"}
 MC_URL = "https://raw.githubusercontent.com/Mohammed190756/nse-breakout-radar/modelc/"
 TOP_N = 10
@@ -760,6 +763,57 @@ def model_c_scores(S, data, LV, LIFE):
             pd.Series(reasons, index=S.index))
 
 
+def build_common(out_dir):
+    """Fifth page: the stocks that appear in the top-10 lists of all four pages (current app, A, B, C).
+    When no stock is in all four, the ones in 3 of 4 and then 2 of 4 are shown, clearly labelled."""
+    LISTS = [("Current app", ""), ("Model A", "model-a"), ("Model B", "model-b"), ("Model C", "model-c")]
+    got = {}
+    for name, folder in LISTS:
+        try:
+            got[name] = json.load(open(os.path.join(out_dir, folder, "latest.json")))
+        except Exception as e:
+            print("agreement page: cannot read", name, e)
+    if not got:
+        return
+    asof = max(d.get("asof", "") for d in got.values())
+    used = [n for n, _ in LISTS if n in got and got[n].get("asof") == asof]   # only lists from the same closing day
+    stale = [n for n, _ in LISTS if n not in used]
+    rank, card = {}, {}
+    for n in used:
+        ps = sorted(got[n]["picks"], key=lambda p: -float(p.get("score") or 0))   # the order shown on that page
+        for i, p in enumerate(ps, 1):
+            rank.setdefault(p["symbol"], {})[n] = i
+            card.setdefault(p["symbol"], {})[n] = p
+    rows = [(s, r) for s, r in rank.items() if len(r) >= 2]
+    rows.sort(key=lambda x: (-len(x[1]), sum(x[1].values()) / len(x[1])))
+    picks = []
+    for s, r in rows[:TOP_N]:
+        src = next(card[s][n] for n in ("Model C", "Model A", "Model B", "Current app") if n in card[s])
+        p = dict(src)
+        p["agree_n"], p["agree_of"] = len(r), len(LISTS)
+        p["agree"] = {n: r[n] for n, _ in LISTS if n in r}
+        p["streak"], p["confidence"] = None, None
+        line = f"Picked by {len(r)} of {len(LISTS)}: " + " · ".join(f"{n} #{k}" for n, k in p["agree"].items())
+        p["reasons"] = [line] + [x for x in (src.get("reasons") or [])][:4]
+        p["c_reasons"] = (card[s].get("Model C") or {}).get("c_reasons") or []
+        picks.append(p)
+    n4 = sum(p["agree_n"] == len(LISTS) for p in picks)
+    base = got.get("Model A") or next(iter(got.values()))
+    res = dict(asof=asof, generated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
+               universe=base.get("universe"), universe_nse=base.get("universe_nse"), universe_bse=base.get("universe_bse"),
+               scanned=base.get("scanned"), setups=base.get("setups"), regime=base.get("regime", {}), themes=base.get("themes", []),
+               shariah=base.get("shariah"), picks=picks, watchlist=[], model="ALL", model_name=MODEL_NAMES["ALL"],
+               keep_order=True, lists_used=used, lists_missing=stale,
+               heading=((f"{n4} stock{'s' if n4 != 1 else ''} in all 4 lists" if n4 else "No stock is in all 4 lists today")
+                        + ((f" — then {len(picks) - n4} picked by 2 or 3 of the 4" if n4 else
+                            f" — showing the {len(picks)} picked by 2 or 3 of the 4") if len(picks) > n4 else "")))
+    OUT = os.path.join(out_dir, "model-common")
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(res, open(os.path.join(OUT, "latest.json"), "w"), separators=(",", ":"))
+    write_page(OUT, "ALL")
+    print("agreement page:", [(p["symbol"], p["agree_n"]) for p in picks], "lists", used, "missing", stale)
+
+
 def write_page(OUT, MODEL):
     """Each model's folder gets a copy of the app page with the model named at the top."""
     try:
@@ -767,9 +821,10 @@ def write_page(OUT, MODEL):
         banner = (f'<div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">'
                   f'{MODEL_NAMES[MODEL]} · <a style="color:#f3c969" href="../model-a/">A</a> · '
                   f'<a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · '
-                  f'<a style="color:#f3c969" href="../">current app</a></div>')
+                  f'<a style="color:#f3c969" href="../">current app</a> · <a style="color:#f3c969" href="../model-common/">all agree</a></div>')
         h = h.replace("<body>", "<body>" + banner, 1)
-        h = re.sub(r"<title>.*?</title>", f"<title>Model {MODEL} · Breakout picks</title>", h, count=1, flags=re.S)
+        h = re.sub(r"<title>.*?</title>", ("<title>All models agree · Breakout picks</title>" if MODEL == "ALL" else
+                   f"<title>Model {MODEL} · Breakout picks</title>"), h, count=1, flags=re.S)
         open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(h)
     except Exception as e:
         print("page copy failed:", e)
