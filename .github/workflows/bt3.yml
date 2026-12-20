@@ -1,0 +1,47 @@
+name: Anticipation back-test (buy before the breakout, sell after)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyarrow
+      - run: python backtest3.py --shard ${{ matrix.shard }} --shards 24 --out bt3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bt3-${{ matrix.shard }}
+          path: bt3/
+  merge:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bt3-*
+          path: parts
+          merge-multiple: true
+      - name: Save the results on their own branch (the app is not touched)
+        run: |
+          EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
+          ls -la parts
+          mkdir out && mv parts/*.parquet out/ && cd out
+          git init -q -b bt3
+          git add *.parquet
+          git -c user.name=breakout-bot -c user.email="$EM" commit -q -m "Anticipation back-test results"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" bt3
