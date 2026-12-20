@@ -11086,5 +11086,14 @@
 "cash": 12464700000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-18"
+},
+"SMSPHARMA": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014General",
+"shares": 93652030.0,
+"debt": 3494768000.0,
+"cash": 387298000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-20"
 }
 }
