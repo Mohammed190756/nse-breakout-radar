@@ -72,7 +72,7 @@ footer{color:var(--mute);font-size:12px;padding:20px;text-align:center}
 .err{background:#fdecea;border:1px solid #f5c2bd;padding:12px;border-radius:8px}
 </style>
 </head>
-<body><div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">Model C: machine-learned score, shown only for clean chart setups (2+ tests of the level, clear pattern, ₹1 Cr+ traded a day) · <a style="color:#f3c969" href="../model-a/">A</a> · <a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · <a style="color:#f3c969" href="../">current app</a></div>
+<body><div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">Model C: machine-learned score, shown only for clean chart setups (2+ tests of the level, clear pattern, ₹1 Cr+ traded a day) · <a style="color:#f3c969" href="../model-a/">A</a> · <a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · <a style="color:#f3c969" href="../">current app</a> · <a style="color:#f3c969" href="../model-common/">all agree</a></div>
 <header>
   <h1>India Breakout Radar</h1>
   <div class="sub" id="sub">Next-session breakout candidates from every NSE and BSE stock · updated each trading day after the close</div>
@@ -312,7 +312,7 @@ function card(p,i){
   return `<div class="pick"><div class="ph"><div><span class="rank">${i+1}</span><span class="sym">${esc(p.symbol)}</span>${p.mkt_rank&&window.ELN?`<span class="mrank" title="Rank among all qualifying stocks in the PDF report">#${p.mkt_rank} of ${window.ELN} in full market</span>`:''}
    <div class="nm">${esc(p.name)}${p.industry||p.sector?` · ${esc(p.industry||p.sector)}`:''}</div>
    <div style="margin-top:6px">${p.theme?`<span class="badge b-theme">${esc(p.theme)}</span> `:''}<span class="badge b-tf">${{M:'Long-term',W:'Medium-term',D:'Short-term'}[p.tf||'D']}</span> <span class="badge b-pat">${esc(p.pattern)}</span> <span class="badge ${st}">${esc(p.status)}</span> <span class="badge b-sh">Shariah ✓</span>${p.streak==null?'':p.streak===0?' <span class="badge b-new">New today</span>':` <span class="badge b-rep">Repeat · day ${p.streak+1}</span>`}${p.leader?' <span class="badge b-lead">★ Market leader</span>':''}${p.confidence?` <span class="badge b-conf">Confidence: ${p.confidence}</span>`:''}${p.low_liq?' <span class="badge b-low">Low liquidity</span>':''}</div></div>
-   <div class="score">${p.score}<small>score</small></div></div>
+   <div class="score">${p.agree_n?`${p.agree_n}/${p.agree_of}<small>lists agree</small>`:`${p.score}<small>score</small>`}</div></div>
    ${(p.reasons&&p.reasons.length)||(p.c_reasons&&p.c_reasons.length)?`<ul class="rsn"><b>Why it ranks #${i+1}</b>${(p.reasons||[]).map(x=>`<li>${esc(x)}</li>`).join('')}${p.c_reasons&&p.c_reasons.length?`<li><i>Model C's strongest reasons:</i> ${p.c_reasons.map(esc).join(' · ')}</li>`:''}</ul>`:''}
    <div class="levels">
      <div class="lv"><div class="l">Close</div><div class="v">₹${fmt(p.close)}</div></div>
@@ -340,7 +340,7 @@ async function load(){
   const bust='?v='+Date.now();
   try{
     const d=await (await fetch('latest.json'+bust)).json();
-    window.ELN=d.eligible_n; const TO={M:0,W:1,D:2}; d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
+    window.ELN=d.eligible_n; const TO={M:0,W:1,D:2}; if(!d.keep_order) d.picks.sort((a,b)=>(b.score-a.score)||(TO[a.tf||'D']-TO[b.tf||'D']));   // highest score first, same order as the PDF report
     document.getElementById('sub').textContent=`Picks for the session after ${d.asof} · generated ${d.generated} · ${d.scanned.toLocaleString('en-IN')} stocks scanned (${(d.universe_nse||0).toLocaleString('en-IN')} NSE + ${(d.universe_bse||0).toLocaleString('en-IN')} BSE-only listed), ${d.setups} setups found`;
     const r=d.regime||{}; const rc=r.above50&&r.above200?'up':(r.above200?'amb':'down');
     document.getElementById('kpis').innerHTML=
@@ -348,9 +348,9 @@ async function load(){
       kpi('Data as of',d.asof)+kpi('Picks',d.picks.length)+kpi('Setups found',d.setups)+
       (d.themes&&d.themes.length?`<div class="trend" style="flex-basis:100%"><h4>Theme strength today (information only — median 3- and 6-month return)</h4><ol>${d.themes.map(t=>`<li><b>${esc(t.theme)}</b> <span class="${t.r3>=0?'up':'down'}">${t.r3>0?'+':''}${t.r3}%</span> 3m · <span class="${t.r6>=0?'up':'down'}">${t.r6>0?'+':''}${t.r6}%</span> 6m</li>`).join('')}</ol>${d.shariah?`<div class="sh">☪ ${esc(d.shariah)}</div>`:''}</div>`:'');
     const cnt=k=>d.picks.filter(p=>(p.tf||'D')===k).length;
-    let html=`<h2 class="gh">${d.picks.length} picks — strongest breakout first <small>${cnt('M')} long-term · ${cnt('W')} medium-term · ${cnt('D')} short-term</small></h2>`;
+    let html=`<h2 class="gh">${d.heading?esc(d.heading):d.picks.length+' picks — strongest breakout first'} <small>${cnt('M')} long-term · ${cnt('W')} medium-term · ${cnt('D')} short-term</small></h2>`;
     d.picks.forEach((p,i)=>{html+=card(p,i);});
-    document.getElementById('cards').innerHTML=d.picks.length?html:'<div class="how">No setup met all the filters today. See the watchlist.</div>';
+    document.getElementById('cards').innerHTML=d.picks.length?html:(d.model==='ALL'?'<div class="how">No stock appears in two or more of the four lists today. Each page\'s own picks are still valid.</div>':'<div class="how">No setup met all the filters today. See the watchlist.</div>');
     d.picks.forEach((p,i)=>{drawLife(document.getElementById('lc'+i),p);drawChart(document.getElementById('ch'+i),p);});
     sortable(document.getElementById('wtable'),d.watchlist,[
       {k:'symbol',h:'Symbol'},{k:'tf',h:'Chart',f:x=>({M:'Monthly',W:'Weekly',D:'Daily'}[x]||'Daily')},{k:'pattern',h:'Pattern'},{k:'status',h:'Status'},{k:'score',h:'Score',n:1},
