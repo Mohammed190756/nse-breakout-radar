@@ -464,7 +464,7 @@ def session_ok(latest_path, force):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=".")
-    ap.add_argument("--top", type=int, default=20)
+    ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--min-value-cr", type=float, default=5.0, help="min 20-day avg traded value for picks (Rs crore)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="scan only first N symbols (testing)")
@@ -579,10 +579,16 @@ def main():
         return ths[0] if ths else ""
     S["theme"] = [best_theme(r) for _, r in S.iterrows()]          # shown on the card for information only
     S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
+    # ---- chart reading for every live setup: pressure building, buy zone, where the setup fails, market leader
+    CAND = {"D": data, "W": LIFE, "M": MON}
+    ex = [chart_extras(r, CAND[r.tf][r.symbol], data[r.symbol], float(rs.get(r.symbol, 50))) for _, r in S.iterrows()]
+    S = pd.concat([S.reset_index(drop=True), pd.DataFrame(ex)], axis=1)
     # ---- the three models score every live setup
-    S["scoreA"] = S.score                                   # Model A: 8 chart factors
-    S["scoreB"] = S.parts.map(lambda p: round(100 * p.get("pattern", 0) / E.W_PATTERN, 1) if isinstance(p, dict) else np.nan)
-    S["scoreC"] = model_c_scores(S, data, LV, LIFE)          # Model C: machine-learned from the full-market back-test
+    S["scoreC"], S["c_reasons"] = model_c_scores(S, data, LV, LIFE)   # Model C: machine-learned (uses the original factors)
+    S["scoreA"] = (0.9 * S.score + 10 * S.pressure).round(1)          # Model A: 8 chart factors 90% + pressure building 10%
+    pat = S.parts.map(lambda p: p.get("pattern", 0) / E.W_PATTERN if isinstance(p, dict) else np.nan)
+    tst = S.parts.map(lambda p: p.get("tests", 0) / E.W_TESTS if isinstance(p, dict) else np.nan)
+    S["scoreB"] = (100 * (0.6 * pat + 0.2 * tst + 0.2 * S.pressure)).round(1)   # Model B: the chart alone
     print("model scores ready:", {k: int(S[k].notna().sum()) for k in ("scoreA", "scoreB", "scoreC")})
     for MODEL in MODELS:
         publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
@@ -591,14 +597,111 @@ def main():
 
 
 
-MODEL_NAMES = {"A": "Model A: 8 chart factors (pattern 30, resistance tests 10, base 8, volume 15, tightness 10, room to run 10, closeness 9, reward:risk 8)",
-               "B": "Model B: chart pattern only (100% pattern quality)",
-               "C": "Model C: machine-learned from the full-market back-test (~60 price, volume, indicator and market measurements)"}
+MODEL_NAMES = {"A": "Model A: 8 chart factors 90% (pattern, resistance tests, base, volume, tightness, room to run, closeness, reward:risk) + pressure building 10%",
+               "B": "Model B: the chart alone — pattern quality 60%, resistance tests 20%, pressure building 20%",
+               "C": "Model C: machine-learned score, shown only for clean chart setups (2+ tests of the level, clear pattern, ₹1 Cr+ traded a day)"}
 MC_URL = "https://raw.githubusercontent.com/Mohammed190756/nse-breakout-radar/modelc/"
+TOP_N = 10
+ZONE = {"D": 0.02, "W": 0.03, "M": 0.05}          # buy zone: this far below the breakout level (but not below the base)
+HIGH_PATTERNS = ("All-time high breakout", "Multi-year high breakout", "Multi-year high", "52-week high")
+
+
+def chart_extras(r, cand, daily, rsv):
+    """Reads the chart of the setup's own timeframe: pressure building into the level, the buy zone,
+    the level where the setup fails (bottom of the base) and whether the stock is a market leader."""
+    out = dict(pressure=0.0, p_hl=0.0, p_dry=0.0, p_narrow=0.0, signs=[], base_low=float(r.stop), bz_lo=float(r.R),
+               in_zone=False, leader=False)
+    try:
+        d = E.prepare(cand.iloc[-400:])
+        n = len(d)
+        b0 = int(d.index.searchsorted(pd.Timestamp(r.start))) if r.get("start") else n - 20
+        b0 = min(max(0, b0), n - 7)
+        base = d.iloc[b0:n - 1]
+        last = d.iloc[-1]
+        k = max(2, len(base) // 3)
+        l1, l3 = float(base.Low.iloc[:k].min()), float(base.Low.iloc[-k:].min())
+        hl = float(np.clip((l3 / l1 - 1) / 0.08, 0, 1)) if l1 > 0 else 0.0
+        ratio = float(last.vol10 / last.vol50) if last.vol50 > 0 else np.nan
+        dry = float(np.clip((1.1 - ratio) / 0.5, 0, 1)) if np.isfinite(ratio) else 0.0
+        rng = (d.High.rolling(10).max() - d.Low.rolling(10).min()) / d.Close
+        r10 = float(rng.iloc[-1]); typ = float(rng.iloc[-110:-10].median()) if n > 40 else np.nan
+        nr = r10 / typ if np.isfinite(typ) and typ > 0 else np.nan
+        narrow = float(np.clip(1.5 - nr, 0, 1)) if np.isfinite(nr) else 0.0
+        u = {"D": "days", "W": "weeks", "M": "months"}[r.tf]
+        signs = []
+        if l3 > l1 * 1.01:
+            signs.append(f"Rising lows: the recent low is {(l3 / l1 - 1) * 100:.0f}% above the early low of the base")
+        if np.isfinite(ratio) and ratio < 0.85:
+            signs.append(f"Volume drying up: last 10 {u} at {ratio * 100:.0f}% of normal")
+        if np.isfinite(nr) and nr < 0.8:
+            signs.append(f"Price range narrowing: last 10 {u} {nr * 100:.0f}% of the usual range")
+        R = float(r.R)
+        base_low = float(base.Low.min())
+        if not base_low < R * 0.995:
+            base_low = float(r.stop)
+        bz_lo = max(R * (1 - ZONE[r.tf]), base_low)
+        out.update(pressure=round((hl + dry + narrow) / 3, 3), p_hl=round(hl, 2), p_dry=round(dry, 2),
+                   p_narrow=round(narrow, 2), signs=signs, base_low=round(base_low, 2), bz_lo=round(bz_lo, 2),
+                   in_zone=bool(bz_lo <= float(last.Close) <= R))
+    except Exception as e:
+        print("chart reading failed", r.symbol, r.tf, e)
+    try:                                             # market leader (the Model D idea, kept as a tag)
+        q = E.prepare(daily.iloc[-400:]).iloc[-1]
+        q20 = E.prepare(daily.iloc[-400:]).sma200.iloc[-21]
+        hi52 = float(daily.High.iloc[-252:].max())
+        out["leader"] = bool(rsv >= 85 and q.Close > q.sma50 > q.sma200 and q.sma200 > q20 and q.Close >= 0.85 * hi52
+                             and q.atr / q.Close <= 0.035 and q.value_cr >= 5)
+    except Exception:
+        pass
+    return out
+
+
+C_WORDS = {   # Model C measurement -> plain words (value shown after the colon)
+    "mkt_vs_sma200": ("Market vs its 200-day average", "pct"), "mkt_vs_sma50": ("Market vs its 50-day average", "pct"),
+    "mkt_ret21": ("Market 1-month change", "pct"), "mkt_ret63": ("Market 3-month change", "pct"),
+    "mkt_vol21": ("Market volatility", "pct"), "atr_pct": ("Typical daily swing", "pct"),
+    "from_hi52": ("Distance from 52-week high", "pct"), "from_lo52": ("Height above 52-week low", "pct"),
+    "from_ath": ("Distance from all-time high", "pct"), "from_atl": ("Height above all-time low", "pct"),
+    "vs_sma200": ("Price vs 200-day average", "pct"), "vs_sma50": ("Price vs 50-day average", "pct"),
+    "vs_sma20": ("Price vs 20-day average", "pct"), "slope_sma200": ("200-day average trend", "pct"),
+    "slope_sma50": ("50-day average trend", "pct"), "slope_sma20": ("20-day average trend", "pct"),
+    "ret_5": ("1-week change", "pct"), "ret_21": ("1-month change", "pct"), "ret_63": ("3-month change", "pct"),
+    "ret_126": ("6-month change", "pct"), "ret_252": ("1-year change", "pct"), "rsi14": ("RSI (14)", "num"),
+    "adx14": ("Trend strength (ADX)", "num"), "di_spread": ("Buyers vs sellers (DI spread)", "num"),
+    "bbw_pctile": ("Bollinger squeeze (percentile)", "num"), "range10_vs_typ": ("10-day range vs normal", "x"),
+    "vol_vs_50": ("Today's volume vs normal", "x"), "vol10_vs_50": ("10-day volume vs normal", "x"),
+    "updown_vol50": ("Up-day vs down-day volume", "x"), "close_in_range": ("Close position in the day's range", "pct"),
+    "up_days20": ("Up days in the last 20", "num"), "max_dd63": ("Deepest fall in 3 months", "pct"),
+    "dist": ("Distance below the level", "pct"), "risk_pct": ("Risk to the stop", "pct"),
+    "target_pct": ("Room to the target", "pct"), "rr": ("Reward : risk", "x"), "value_cr": ("Traded per day (₹ Cr)", "num"),
+    "log_turnover_cr": ("Trading activity", "num"), "age_years": ("Years listed", "num"), "f_tests": ("Tests of the level", "num"),
+    "f_base": ("Base length (bars)", "num"), "f_udr": ("Up/down volume in the base", "x"), "tf": ("Chart", "cat"),
+    "pattern": ("Pattern", "cat"), "p_pattern": ("Pattern quality points", "num"), "p_volume": ("Volume points", "num"),
+    "p_tightness": ("Tightness points", "num"), "p_room": ("Room-to-run points", "num"), "p_tests": ("Resistance-test points", "num"),
+    "p_closeness": ("Closeness points", "num"), "p_base": ("Base-length points", "num"), "p_rr": ("Reward:risk points", "num"),
+    "zero_vol_days20": ("Days without trades (last 20)", "num"), "gap_pct": ("Today's opening gap", "pct"),
+    "body_pct": ("Today's candle body", "pct"), "obv_slope20": ("On-balance volume trend", "num"),
+    "macd_n": ("MACD", "num"), "macd_hist_n": ("MACD histogram", "num"), "bbw": ("Bollinger width", "pct"),
+    "range10": ("10-day range", "pct"), "price": ("Price (₹)", "num"), "log_price": ("Price level", "num")}
+
+
+def _c_text(f, v):
+    lab, kind = C_WORDS.get(f, (f.replace("_", " "), "num"))
+    try:
+        if kind == "cat":
+            return f"{lab}: " + str({"M": "monthly", "W": "weekly", "D": "daily"}.get(str(v), v))
+        v = float(v)
+        if not np.isfinite(v):
+            return lab
+        return f"{lab}: " + ({"pct": f"{v * 100:+.1f}%", "x": f"{v:.2f}×"}.get(kind) or (f"{v:,.0f}" if abs(v) >= 100 else f"{v:.1f}"))
+    except Exception:
+        return lab
 
 
 def model_c_scores(S, data, LV, LIFE):
-    """Score every setup with the trained Model C (downloaded from the 'modelc' branch)."""
+    """Score every setup with the trained Model C (downloaded from the 'modelc' branch).
+    Also returns, for each setup, the three measurements that raised its score the most."""
+    none = (pd.Series(np.nan, index=S.index), pd.Series([[] for _ in range(len(S))], index=S.index))
     try:
         import requests, lightgbm as lgb
         import backtest2 as B2
@@ -607,7 +710,7 @@ def model_c_scores(S, data, LV, LIFE):
         model = lgb.Booster(model_str=txt)
     except Exception as e:
         print("Model C not available yet:", e)
-        return pd.Series(np.nan, index=S.index)
+        return none
     MK = B2.market()
     rows = []
     cache = {}
@@ -645,7 +748,16 @@ def model_c_scores(S, data, LV, LIFE):
             X[f] = pd.to_numeric(X[f], errors="coerce")
     pred = model.predict(X)
     q = np.array(meta["quantiles"])
-    return pd.Series(np.round(np.interp(pred, q, np.linspace(0, 100, len(q))), 1), index=S.index)
+    reasons = [[] for _ in range(len(X))]
+    try:
+        con = np.asarray(model.predict(X, pred_contrib=True))[:, :len(meta["features"])]
+        for i in range(len(X)):
+            top = [j for j in np.argsort(-con[i])[:3] if con[i, j] > 0]
+            reasons[i] = [_c_text(meta["features"][j], X.iloc[i, j]) for j in top]
+    except Exception as e:
+        print("Model C reasons unavailable:", e)
+    return (pd.Series(np.round(np.interp(pred, q, np.linspace(0, 100, len(q))), 1), index=S.index),
+            pd.Series(reasons, index=S.index))
 
 
 def write_page(OUT, MODEL):
@@ -674,16 +786,54 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     S["score"] = S[col].round(1)
     LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
     order = ["score", "scoreA"] if col != "scoreA" else ["score"]   # ties broken by the other chart factors
-    elig = S[S.status.isin(LIVE)].sort_values(order, ascending=False).drop_duplicates("symbol")
+    tests_ok = (S.f_tests.fillna(0) >= 2) | S.pattern.isin(HIGH_PATTERNS)   # a real ceiling: tested at least twice
+    S = S[S.status.isin(LIVE) & tests_ok]
+    if MODEL == "C":                                     # clean chart setups only, and stocks that actually trade
+        pq = S.parts.map(lambda p: p.get("pattern", 0) / E.W_PATTERN if isinstance(p, dict) else 0)
+        S = S[(pq >= 0.6) & (S.value_cr >= 1.0)]
+    elig = S.sort_values(order, ascending=False).drop_duplicates("symbol")
     HOLD = {"M": 250, "W": 90, "D": 30}
     TNAME = {"M": "Long-term (monthly)", "W": "Medium-term (weekly)", "D": "Short-term (daily)"}
-    picks = elig.head(a.top).copy()                      # this model's top 20 by its own score
+    picks = elig.head(min(a.top, TOP_N)).copy()          # this model's top 10: strongest breakout first
     picks["group"] = picks.tf.map(TNAME)
     MKT = {s_: k + 1 for k, s_ in enumerate(elig.symbol)}
     print("model", MODEL, "picks by timeframe:", picks.tf.value_counts().to_dict())
     rest = elig[~elig.symbol.isin(picks.symbol)]
     watch = rest.head(40)
     BT = load_backtest(a.out)
+    hist_path = os.path.join(OUT, "history.json")
+    hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
+    days = sorted({h_["date"] for h_ in hist if h_["date"] < str(asof.date())}, reverse=True)
+    onday = {}
+    for h_ in hist:
+        onday.setdefault(h_["date"], set()).add(h_["symbol"])
+    STREAK = {}
+    for s_ in picks.symbol:
+        k_ = 0
+        for d_ in days:
+            if s_ in onday.get(d_, ()):
+                k_ += 1
+            else:
+                break
+        STREAK[s_] = k_
+
+    def reasons_for(r, p):
+        """Plain-language reasons this setup ranks where it does."""
+        out_ = []
+        u = {"D": "day", "W": "week", "M": "month"}[r["tf"]]
+        if r["pattern"] in HIGH_PATTERNS:
+            out_.append(f"Pushing into a major high at ₹{float(r['R']):,.2f} — no old sellers above it")
+        elif r.get("f_tests"):
+            out_.append(f"{int(r['f_tests'])} tests of the ₹{float(r['R']):,.2f} ceiling ({r['pattern']})")
+        dist = float(r["dist"])
+        if dist > 0:
+            out_.append(f"{dist * 100:.1f}% below the breakout level" + (" — inside the buy zone" if r.get("in_zone") else ""))
+        else:
+            out_.append(f"Closed {-dist * 100:.1f}% above the breakout level this {u}")
+        out_ += list(r.get("signs") or [])[:3]
+        if r.get("leader"):
+            out_.append(f"Market leader: stronger than {float(r['rs']):.0f}% of stocks over 6 months, in an uptrend near its high")
+        return out_[:5]
 
     def chart_data(sym, tfk="D"):
         src, n = {"D": (data[sym], 180), "W": (LIFE[sym], 104), "M": (MON[sym], 120)}[tfk]
@@ -706,6 +856,17 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         p["mkt_rank"] = MKT.get(r["symbol"])
         p["low_liq"] = bool(r["value_cr"] < 5 or r["price"] < 20)
         p["parts"] = r.get("parts") if isinstance(r.get("parts"), dict) else None
+        for k in ["pressure", "base_low", "bz_lo"]:
+            v = r.get(k)
+            p[k] = None if v is None or not np.isfinite(float(v)) else round(float(v), 3)
+        p["in_zone"], p["leader"] = bool(r.get("in_zone")), bool(r.get("leader"))
+        p["signs"] = list(r.get("signs") or [])
+        p["streak"] = STREAK.get(r["symbol"], 0)          # 0 = new today, else consecutive earlier days on this page
+        p["reasons"] = reasons_for(r, p)
+        if MODEL == "C":
+            p["c_reasons"] = list(r.get("c_reasons") or [])
+            sc = float(r["score"])
+            p["confidence"] = "High" if sc >= 90 else "Medium" if sc >= 75 else "Low"
         for k in ["f_tests", "f_base", "f_udr", "f_resist"]:
             v = r.get(k)
             p[k] = None if v is None or (isinstance(v, float) and not np.isfinite(v)) else float(v)
@@ -741,8 +902,6 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         out["backtest"] = {k: v for k, v in BT.items() if k in ("generated", "stocks", "years", "signals", "triggered",
                                                                  "hit_rate", "avg_r", "by_score", "by_group", "by_pattern")}
 
-    hist_path = os.path.join(OUT, "history.json")
-    hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
     hist = update_history(hist, data)
     have = {(p["date"], p["symbol"]) for p in hist}
     for p in out["picks"]:
