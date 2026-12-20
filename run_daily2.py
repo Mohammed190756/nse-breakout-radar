@@ -585,14 +585,20 @@ def main():
     ex = [chart_extras(r, CAND[r.tf][r.symbol], data[r.symbol], float(rs.get(r.symbol, 50))) for _, r in S.iterrows()]
     S = pd.concat([S.reset_index(drop=True), pd.DataFrame(ex)], axis=1)
     # ---- the three models score every live setup
-    S["scoreC"], S["c_reasons"] = model_c_scores(S, data, LV, LIFE)   # Model C: machine-learned (uses the original factors)
+    C2 = model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni) if "C" in MODELS else None   # Model C: breakout study
+    S["scoreC"] = np.nan
     S["scoreA"] = (0.9 * S.score + 10 * S.pressure).round(1)          # Model A: 8 chart factors 90% + pressure building 10%
     pat = S.parts.map(lambda p: p.get("pattern", 0) / E.W_PATTERN if isinstance(p, dict) else np.nan)
     tst = S.parts.map(lambda p: p.get("tests", 0) / E.W_TESTS if isinstance(p, dict) else np.nan)
     S["scoreB"] = (100 * (0.6 * pat + 0.2 * tst + 0.2 * S.pressure)).round(1)   # Model B: the chart alone
     print("model scores ready:", {k: int(S[k].notna().sum()) for k in ("scoreA", "scoreB", "scoreC")})
     for MODEL in MODELS:
-        publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
+        if MODEL == "C":
+            if C2 is None or not len(C2):
+                print("Model C: no new scores today - page left unchanged"); continue
+            publish(MODEL, C2.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
+        else:
+            publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
     build_common(a.out)
 
 
@@ -602,7 +608,8 @@ def main():
 MODEL_NAMES = {"A": "Model A: 8 chart factors 90% (pattern, resistance tests, base, volume, tightness, room to run, closeness, reward:risk) + pressure building 10%",
                "B": "Model B: the chart alone — pattern quality 60%, resistance tests 20%, pressure building 20%",
                "ALL": "All models agree: stocks in the top-10 lists of the current app and Models A, B and C (4 of 4 first, then 3 of 4, then 2 of 4)",
-               "C": "Model C: machine-learned score, shown only for clean chart setups (2+ tests of the level, clear pattern, ₹1 Cr+ traded a day)"}
+               "C": "Model C: learned from every breakout on NSE/BSE since 2000 — the chance that the stock closes above its ceiling within the next 3 sessions"}
+C_CONF = {"High": 60.0, "Medium": 40.0}      # replaced by the levels saved with the model
 MC_URL = "https://raw.githubusercontent.com/Mohammed190756/nse-breakout-radar/modelc/"
 TOP_N = 10
 ZONE = {"D": 0.02, "W": 0.03, "M": 0.05}          # buy zone: this far below the breakout level (but not below the base)
@@ -675,7 +682,7 @@ C_WORDS = {   # Model C measurement -> plain words (value shown after the colon)
     "vol_vs_50": ("Today's volume vs normal", "x"), "vol10_vs_50": ("10-day volume vs normal", "x"),
     "updown_vol50": ("Up-day vs down-day volume", "x"), "close_in_range": ("Close position in the day's range", "pct"),
     "up_days20": ("Up days in the last 20", "num"), "max_dd63": ("Deepest fall in 3 months", "pct"),
-    "dist": ("Distance below the level", "pct"), "risk_pct": ("Risk to the stop", "pct"),
+    "dist": ("Distance below the ceiling", "pct"), "risk_pct": ("Risk to the stop", "pct"),
     "target_pct": ("Room to the target", "pct"), "rr": ("Reward : risk", "x"), "value_cr": ("Traded per day (₹ Cr)", "num"),
     "log_turnover_cr": ("Trading activity", "num"), "age_years": ("Years listed", "num"), "f_tests": ("Tests of the level", "num"),
     "f_base": ("Base length (bars)", "num"), "f_udr": ("Up/down volume in the base", "x"), "tf": ("Chart", "cat"),
@@ -684,8 +691,23 @@ C_WORDS = {   # Model C measurement -> plain words (value shown after the colon)
     "p_closeness": ("Closeness points", "num"), "p_base": ("Base-length points", "num"), "p_rr": ("Reward:risk points", "num"),
     "zero_vol_days20": ("Days without trades (last 20)", "num"), "gap_pct": ("Today's opening gap", "pct"),
     "body_pct": ("Today's candle body", "pct"), "obv_slope20": ("On-balance volume trend", "num"),
-    "macd_n": ("MACD", "num"), "macd_hist_n": ("MACD histogram", "num"), "bbw": ("Bollinger width", "pct"),
-    "range10": ("10-day range", "pct"), "price": ("Price (₹)", "num"), "log_price": ("Price level", "num")}
+    "macd_n": ("MACD", "pct"), "macd_hist_n": ("MACD histogram", "pct"), "bbw": ("Bollinger width", "pct"),
+    "range10": ("10-day range", "pct"), "price": ("Price (₹)", "num"), "log_price": ("Price level", "num"),
+    "level_age": ("Age of the ceiling (sessions)", "num"), "touches": ("Tests of the ceiling", "num"),
+    "base_depth": ("Depth of the base", "pct"), "lows_rise": ("Rise of recent lows above the base low", "pct"),
+    "last_touch_bars": ("Sessions since the last test", "num"), "closes_near20": ("Closes within 2% of the ceiling (20 days)", "num"),
+    "level_is_hi252": ("Ceiling is the 52-week high", "yn"), "next_gap": ("Clear room above the ceiling", "pct"),
+    "close_vs_5": ("Change over the last 5 sessions", "pct"), "vol3_vs_50": ("Last 3 days' volume vs normal", "x"),
+    "vol_trend": ("Volume picking up (3-day vs 10-day)", "x"), "rsi_max10": ("Highest RSI in 10 days", "num"),
+    "macd_cross_up": ("MACD turned up in the last 5 days", "yn"), "d5_rsi14": ("RSI change over 5 days", "num"),
+    "d10_rsi14": ("RSI change over 10 days", "num"), "d5_adx14": ("ADX change over 5 days", "num"),
+    "d10_adx14": ("ADX change over 10 days", "num"), "d5_di_spread": ("DI spread change over 5 days", "num"),
+    "d10_di_spread": ("DI spread change over 10 days", "num"), "d5_bbw_pctile": ("Squeeze change over 5 days", "num"),
+    "d10_bbw_pctile": ("Squeeze change over 10 days", "num"), "d5_obv_slope20": ("OBV trend change over 5 days", "num"),
+    "d10_obv_slope20": ("OBV trend change over 10 days", "num"), "d5_vs_sma50": ("Gain vs 50-day average over 5 days", "pct"),
+    "d10_vs_sma50": ("Gain vs 50-day average over 10 days", "pct"), "d5_range10_vs_typ": ("Range change over 5 days", "x"),
+    "d10_range10_vs_typ": ("Range change over 10 days", "x"), "d5_macd_hist_n": ("MACD histogram change over 5 days", "pct"),
+    "d3_macd_hist_n": ("MACD histogram change over 3 days", "pct")}
 
 
 def _c_text(f, v):
@@ -696,9 +718,113 @@ def _c_text(f, v):
         v = float(v)
         if not np.isfinite(v):
             return lab
+        if kind == "yn":
+            return f"{lab}: " + ("yes" if v >= 0.5 else "no")
         return f"{lab}: " + ({"pct": f"{v * 100:+.1f}%", "x": f"{v:.2f}×"}.get(kind) or (f"{v:,.0f}" if abs(v) >= 100 else f"{v:.1f}"))
     except Exception:
         return lab
+
+
+def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
+    """New Model C. For every stock sitting 0-8% under an untaken ceiling, the learned chance that it closes
+    0.5%+ above that ceiling within 3 sessions (bstudy.py). Returns setup rows ready for publish()."""
+    global C_CONF
+    try:
+        import requests, lightgbm as lgb
+        import backtest2 as B2, bstudy as BS
+        meta = requests.get(MC_URL + "metaC2.json", timeout=60).json()
+        model = lgb.Booster(model_str=requests.get(MC_URL + "modelC2.txt", timeout=120).text)
+        C_CONF = meta.get("confidence", C_CONF)
+    except Exception as e:
+        print("new Model C not available yet:", e)
+        return None
+    MK = B2.market()
+    keep, feats = [], []
+    for s_, df in data.items():
+        if len(df) < 300:
+            continue
+        try:
+            lv = BS.live_level(df)
+            if lv is None:
+                continue
+            Fd = B2.features(df)
+            Fd = Fd.join(BS.change_features(Fd))
+            if MK is not None:
+                Fd = Fd.join(MK.reindex(df.index, method="ffill"))
+            f = Fd.iloc[-1].to_dict()
+            L = LV.get(s_) or {}; c = float(df.Close.iloc[-1])
+            if L.get("ath"):
+                f["from_ath"] = c / L["ath"] - 1
+            if L.get("atl"):
+                f["from_atl"] = c / L["atl"] - 1
+            f["age_years"] = len(LIFE[s_]) / 52.0
+            f.update({k: lv[k] for k in BS.LEVEL_COLS})
+            f["value_cr"] = float((df.Close * df.Volume).iloc[-20:].mean() / 1e7)
+            keep.append((s_, lv, df)); feats.append(f)
+        except Exception as e:
+            print("Model C features failed", s_, e)
+    if not keep:
+        return None
+    X = pd.DataFrame(feats)
+    for f in meta["features"]:
+        if f not in X:
+            X[f] = np.nan
+    X = X[meta["features"]].apply(pd.to_numeric, errors="coerce").astype("float32")
+    prob = model.predict(X)
+    con = np.asarray(model.predict(X, pred_contrib=True))[:, :len(meta["features"])]
+    print(f"Model C: {len(keep)} stocks under a ceiling; mean chance {prob.mean():.3f}, top {np.sort(prob)[-10:].round(2)}")
+    order = [i for i in np.argsort(-prob) if X.value_cr.iloc[i] >= 1.0][:250]
+    syms = [keep[i][0] for i in order]
+    Fu = fundamentals(syms, {k: v.get("yahoo") for k, v in info.items()},
+                      prices={s_: float(data[s_].Close.iloc[-1]) for s_ in syms})
+    rows = []
+    for i in order:
+        s_, lv, df = keep[i]
+        ok, why = shariah(Fu.get(s_))
+        if not ok:
+            continue
+        try:
+            d = E.prepare(df.iloc[-400:]); off = len(df) - len(d); n = len(d)
+            P, bl = lv["P"], lv["base_low"]
+            pi = max(0, lv["pivot_t"] - off)
+            bi = pi + int(np.argmin(d.Low.values[pi:]))
+            eng = S[(S.symbol == s_) & ((S.R / P - 1).abs() < 0.015)] if len(S) else S
+            pat = eng.pattern.iloc[0] if len(eng) else "Resistance ceiling"
+            notes = (f"Ceiling at ₹{P:,.2f}, set {lv['level_age']} sessions ago and tested {lv['touches']} "
+                     f"time{'s' if lv['touches'] != 1 else ''}; the base is {lv['base_depth'] * 100:.0f}% deep.")
+            st = E._setup(pat, P, bl, P - bl, d, [[(pi, P), (n - 1, P)], [(bi, bl), (n - 1, bl)]], notes, pi)
+            if st is None:
+                continue
+            if st["status"] == "Broken out":
+                st["status"] = "Near breakout"
+            idx = d.index
+            st["lines"] = [[(str(idx[int(x)].date()), round(float(y), 2)) for x, y in seg] for seg in st["lines"]]
+            st["start"] = str(idx[pi].date())
+            last = d.iloc[-1]
+            Lv = LV.get(s_) or {}
+            fi = Fu.get(s_) or {}
+            r = dict(st, symbol=s_, name=info.get(s_, {}).get("name", s_), exch=info.get(s_, {}).get("exch", "NSE"),
+                     close=float(last.Close), price=float(last.Close), date=str(idx[-1].date()), tf="D",
+                     value_cr=float(X.value_cr.iloc[i]), vol_ratio=float(last.Volume / last.vol50) if last.vol50 > 0 else None,
+                     above200=bool(last.Close > last.sma200) if np.isfinite(last.sma200) else None, also=[],
+                     rs=round(float(rs.get(s_, 50)), 0), zone=band_of(float(last.Close), Lv),
+                     sector=fi.get("sector", ""), industry=fi.get("industry", ""), shariah=why, parts=None,
+                     f_tests=float(lv["touches"]), f_base=float(lv["level_age"]), f_udr=None,
+                     f_resist=round(P * (1 + lv["next_gap"]), 2) if np.isfinite(lv["next_gap"]) else None,
+                     score=round(float(prob[i]) * 100, 1))
+            ths = sorted(theme_of(s_, r["name"], r["industry"], T), key=lambda t: rank.get(t, 99))
+            r["theme"] = ths[0] if ths else ""
+            r["scoreA"] = r["scoreC"] = r["score"]
+            top = [j for j in np.argsort(-con[i])[:3] if con[i, j] > 0]
+            r["c_reasons"] = [_c_text(meta["features"][j], X.iloc[i, j]) for j in top]
+            r.update(chart_extras(pd.Series(r), df, df, float(rs.get(s_, 50))))
+            rows.append(r)
+        except Exception as e:
+            print("Model C card failed", s_, e)
+        if len(rows) >= 60:
+            break
+    print("Model C top:", [(r["symbol"], r["score"]) for r in rows[:10]])
+    return pd.DataFrame(rows)
 
 
 def model_c_scores(S, data, LV, LIFE):
@@ -841,11 +967,11 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     S["score"] = S[col].round(1)
     LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
     order = ["score", "scoreA"] if col != "scoreA" else ["score"]   # ties broken by the other chart factors
-    tests_ok = (S.f_tests.fillna(0) >= 2) | S.pattern.isin(HIGH_PATTERNS)   # a real ceiling: tested at least twice
-    S = S[S.status.isin(LIVE) & tests_ok]
-    if MODEL == "C":                                     # clean chart setups only, and stocks that actually trade
-        pq = S.parts.map(lambda p: p.get("pattern", 0) / E.W_PATTERN if isinstance(p, dict) else 0)
-        S = S[(pq >= 0.6) & (S.value_cr >= 1.0)]
+    if MODEL == "C":                                     # the learned model judges the ceiling itself; stocks must trade
+        S = S[S.status.isin(LIVE) & (S.value_cr >= 1.0)]
+    else:
+        tests_ok = (S.f_tests.fillna(0) >= 2) | S.pattern.isin(HIGH_PATTERNS)   # a real ceiling: tested at least twice
+        S = S[S.status.isin(LIVE) & tests_ok]
     elig = S.sort_values(order, ascending=False).drop_duplicates("symbol")
     HOLD = {"M": 250, "W": 90, "D": 30}
     TNAME = {"M": "Long-term (monthly)", "W": "Medium-term (weekly)", "D": "Short-term (daily)"}
@@ -876,6 +1002,9 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         """Plain-language reasons this setup ranks where it does."""
         out_ = []
         u = {"D": "day", "W": "week", "M": "month"}[r["tf"]]
+        if MODEL == "C" and pd.notna(r.get("score")):
+            out_.append(f"{float(r['score']):.0f}% chance of a close above ₹{float(r['R']):,.2f} within 3 sessions "
+                        f"(learned from every breakout since 2000)")
         if r["pattern"] in HIGH_PATTERNS:
             out_.append(f"Pushing into a major high at ₹{float(r['R']):,.2f} — no old sellers above it")
         elif r.get("f_tests"):
@@ -921,7 +1050,8 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         if MODEL == "C":
             p["c_reasons"] = list(r.get("c_reasons") or [])
             sc = float(r["score"])
-            p["confidence"] = "High" if sc >= 90 else "Medium" if sc >= 75 else "Low"
+            p["prob"] = round(sc, 1)
+            p["confidence"] = "High" if sc >= C_CONF["High"] else "Medium" if sc >= C_CONF["Medium"] else "Low"
         for k in ["f_tests", "f_base", "f_udr", "f_resist"]:
             v = r.get(k)
             p[k] = None if v is None or (isinstance(v, float) and not np.isfinite(v)) else float(v)
