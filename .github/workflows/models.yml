@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       train:
-        description: "Retrain Model C from the back-test results first"
+        description: "Retrain Model C from the breakout study first"
         type: boolean
         default: false
 permissions:
@@ -35,14 +35,14 @@ jobs:
       - run: pip install pandas numpy pyarrow lightgbm
       - name: Get the back-test results
         run: |
-          git fetch --depth 1 origin bt2
+          git fetch --depth 1 origin bt4
           mkdir bt && git --work-tree=bt checkout FETCH_HEAD -- . && git reset -q
           ls -la bt | head -40
-      - run: python modelc.py bt mc
+      - run: python train_c2.py bt mc
       - name: Save Model C on its own branch
         run: |
           EM=$(git log -50 --author=breakout-bot --format=%ae | head -1)
-          cd mc && rm -f scored.parquet
+          cd mc
           git init -q -b modelc
           git add .
           git -c user.name=breakout-bot -c user.email="$EM" commit -q -m "Model C"
