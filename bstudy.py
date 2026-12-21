@@ -2,11 +2,11 @@
 Breakout study (new Model C): what happens to price, volume, trend and indicators before and at a breakout.
 
 A "level" is a swing high (the highest high of 11 bars) that no daily close has yet cleared by 0.5% — an
-untaken ceiling. Each day a stock closes 0-8% below its nearest such ceiling (made at least 10 bars ago),
+untaken ceiling. Each day a stock closes 0-10% below its nearest such ceiling (made at least 10 bars ago),
 that day is a candidate. The label is whether it closes at least 0.5% above that ceiling within the next
-3 sessions. Two extra files describe the events themselves:
+5 sessions (y5, used for ranking) and within 10 (y10, shown for information). Two extra files describe the events themselves:
   * events: every breakout (first close 0.5%+ above a ceiling) and every failed attempt (came within 2% of
-    the ceiling, then fell 8% below it without breaking), with key measurements 20 days before to 20 after.
+    the ceiling, then fell 10% below it without breaking), with key measurements 20 days before to 20 after.
 
 The same code is used by the daily scan (only the last day), so the live score sees exactly what the study saw.
 
@@ -22,9 +22,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 K = 5            # swing high: highest of K bars each side
 LOOK = 750       # ceilings older than ~3 years are dropped
 MIN_AGE = 10     # a ceiling must be at least 10 bars old
-MAX_DIST = 0.08  # candidate: close up to 8% below the ceiling
+MAX_DIST = 0.10  # candidate: close 0-10% below the ceiling (never above it)
 BRK = 1.005      # breakout: close at least 0.5% above
-HORIZON = 3      # ... within 3 sessions
+HORIZON = 10     # labels need this many future sessions (ranked on 5, 10 shown for information)
 KEYS = ["rsi14", "macd_n", "macd_hist_n", "adx14", "di_spread", "vol_vs_50", "vol10_vs_50", "obv_slope20",
         "bbw_pctile", "range10_vs_typ", "vs_sma50", "vs_sma200"]
 OFFS = [-20, -10, -5, -3, -1, 0, 1, 3, 5, 10, 20]
@@ -84,7 +84,7 @@ def scan_levels(h, l, c, t0=0, events=True):
             above = sorted(a[0] for a in active if a[1] < t and t - a[1] >= MIN_AGE)
             if above:
                 P = above[0]
-                if ct >= P * (1 - MAX_DIST):
+                if P * (1 - MAX_DIST) <= ct < P:          # strictly below the ceiling
                     pi = next(a[1] for a in active if a[0] == P)
                     nxt = next((x for x in above[1:] if x > P * 1.005), np.nan)
                     cands.append((t, P, pi, nxt))
@@ -120,7 +120,7 @@ def stock_rows(df, FE, t0, sample=None, rng=None):
         if sample is not None:
             if t + HORIZON >= n:
                 continue
-            fut = c[t + 1:t + 1 + 10]
+            fut = c[t + 1:t + 1 + HORIZON]
             rec["y1"] = float(fut[:1].max() >= P * BRK)
             rec["y3"] = float(fut[:3].max() >= P * BRK)
             rec["y5"] = float(fut[:5].max() >= P * BRK) if len(fut) >= 5 else np.nan
@@ -132,7 +132,7 @@ def stock_rows(df, FE, t0, sample=None, rng=None):
 
 
 def live_level(df):
-    """The ceiling a stock is sitting under at its last close (None if it is not 0-8% below one)."""
+    """The ceiling a stock is sitting under at its last close (None if it is not 0-10% below one)."""
     h, l, c = df.High.values, df.Low.values, df.Close.values
     n = len(c)
     cands, _, _ = scan_levels(h, l, c, t0=n - 1, events=False)
