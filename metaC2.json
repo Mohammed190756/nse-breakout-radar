@@ -1,0 +1,166 @@
+{
+ "features": [
+  "dist",
+  "level_age",
+  "touches",
+  "base_depth",
+  "lows_rise",
+  "last_touch_bars",
+  "closes_near20",
+  "level_is_hi252",
+  "next_gap",
+  "close_vs_5",
+  "value_cr",
+  "ret_5",
+  "ret_21",
+  "ret_63",
+  "ret_126",
+  "ret_252",
+  "from_ath",
+  "from_atl",
+  "from_hi52",
+  "from_lo52",
+  "age_years",
+  "log_price",
+  "vs_sma20",
+  "slope_sma20",
+  "vs_sma50",
+  "slope_sma50",
+  "vs_sma200",
+  "slope_sma200",
+  "rsi14",
+  "macd_n",
+  "macd_hist_n",
+  "adx14",
+  "di_spread",
+  "atr_pct",
+  "bbw",
+  "bbw_pctile",
+  "range10",
+  "range10_vs_typ",
+  "vol_vs_50",
+  "vol10_vs_50",
+  "updown_vol50",
+  "log_turnover_cr",
+  "zero_vol_days20",
+  "obv_slope20",
+  "close_in_range",
+  "body_pct",
+  "gap_pct",
+  "up_days20",
+  "max_dd63",
+  "d5_rsi14",
+  "d10_rsi14",
+  "d5_adx14",
+  "d10_adx14",
+  "d5_di_spread",
+  "d10_di_spread",
+  "d5_bbw_pctile",
+  "d10_bbw_pctile",
+  "d5_obv_slope20",
+  "d10_obv_slope20",
+  "d5_vs_sma50",
+  "d10_vs_sma50",
+  "d5_range10_vs_typ",
+  "d10_range10_vs_typ",
+  "d5_macd_hist_n",
+  "d3_macd_hist_n",
+  "vol3_vs_50",
+  "vol_trend",
+  "rsi_max10",
+  "macd_cross_up",
+  "mkt_vs_sma50",
+  "mkt_vs_sma200",
+  "mkt_ret21",
+  "mkt_ret63",
+  "mkt_vol21"
+ ],
+ "target": "close >= ceiling x 1.005 within 5 sessions (ranking); 10 sessions shown",
+ "confidence": {
+  "High": 60.0,
+  "Medium": 45.0
+ },
+ "check": {
+  "y5": {
+   "trees": 129,
+   "test_rows": 111555,
+   "base_rate": 0.205,
+   "max_chance": 0.721,
+   "by_band": {
+    "0.0-0.1": [
+     45722,
+     0.061
+    ],
+    "0.1-0.2": [
+     26860,
+     0.176
+    ],
+    "0.2-0.3": [
+     14555,
+     0.274
+    ],
+    "0.3-0.4": [
+     9919,
+     0.373
+    ],
+    "0.4-0.5": [
+     7200,
+     0.475
+    ],
+    "0.5-0.6": [
+     5566,
+     0.57
+    ],
+    "0.6-0.7": [
+     1725,
+     0.641
+    ],
+    "0.7-1.0": [
+     8,
+     1.0
+    ]
+   }
+  },
+  "y10": {
+   "trees": 104,
+   "test_rows": 111555,
+   "base_rate": 0.326,
+   "max_chance": 0.756,
+   "by_band": {
+    "0.0-0.1": [
+     7547,
+     0.065
+    ],
+    "0.1-0.2": [
+     31118,
+     0.157
+    ],
+    "0.2-0.3": [
+     24170,
+     0.275
+    ],
+    "0.3-0.4": [
+     18566,
+     0.38
+    ],
+    "0.4-0.5": [
+     12763,
+     0.485
+    ],
+    "0.5-0.6": [
+     8705,
+     0.587
+    ],
+    "0.6-0.7": [
+     7548,
+     0.685
+    ],
+    "0.7-1.0": [
+     1138,
+     0.736
+    ]
+   }
+  }
+ },
+ "rows": 276156
+}
