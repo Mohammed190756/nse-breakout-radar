@@ -344,6 +344,24 @@ def theme_of(sym, name, industry, T):
     return out
 
 
+# Client's priority themes (21 Dec 2026). Ranking stays by score; in close calls these go first:
+# a themed stock moves ahead of others scoring up to 5 points higher (EV 4.5, power 4).
+PRIORITY_THEMES = {"Semiconductors & electronics": (1, 5.0, "Semiconductors"),
+                   "EV ecosystem": (2, 4.5, "EV ecosystem & charging"),
+                   "Power & power infrastructure": (3, 4.0, "Power & power infrastructure"),
+                   "Green energy": (3, 4.0, "Power & power infrastructure (green energy)")}
+
+
+def priority_theme(sym, name, industry, T):
+    """The client's highest-priority theme a stock belongs to ('' if none)."""
+    ths = [t for t in theme_of(sym, name, industry, T) if t in PRIORITY_THEMES]
+    return min(ths, key=lambda t: PRIORITY_THEMES[t][0]) if ths else ""
+
+
+def prio_bonus(t):
+    return PRIORITY_THEMES[t][1] if t in PRIORITY_THEMES else 0.0
+
+
 def theme_strength(T, data, names, F):
     """Each theme's median 3- and 6-month return across its members: today's ranking of the themes."""
     rows = []
@@ -577,6 +595,8 @@ def main():
         return ths[0] if ths else ""
     S["theme"] = [best_theme(r) for _, r in S.iterrows()]          # shown on the card for information only
     S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
+    S["ptheme"] = [priority_theme(r.symbol, r["name"], r.industry, T) for _, r in S.iterrows()]   # client's priority themes
+    print("priority-theme setups:", S.ptheme.value_counts().to_dict())
     S.drop(columns=["lines"]).to_csv(os.path.join(a.out, "all_setups.csv"), index=False)
 
     # ---- 20 picks, strict priority: long-term (monthly / all-time-high) breakouts first, then weekly, then daily
@@ -589,7 +609,7 @@ def main():
     TNAME = dict(TIERS)
     chosen, label = [], {}
     for tfk, _ in TIERS:                           # long-term, then weekly, then daily; best score first
-        pool = elig[elig.tf == tfk].sort_values("score", ascending=False)
+        pool = elig[elig.tf == tfk].assign(pkey=lambda x: x.score + x.ptheme.map(prio_bonus)).sort_values("pkey", ascending=False)
         for i, r in pool.iterrows():
             if len(chosen) >= a.top:
                 break
@@ -625,6 +645,8 @@ def main():
                                "risk_pct", "dist", "score", "notes", "rs", "value_cr", "vol_ratio", "above200", "also",
                                "lines", "start", "tf", "zone", "sector", "industry", "shariah", "theme"]}
         p["group"] = r.get("group", "")
+        p["ptheme"] = PRIORITY_THEMES[r["ptheme"]][2] if r.get("ptheme") in PRIORITY_THEMES else ""
+        p["pkey"] = round(float(r["score"]) + prio_bonus(r.get("ptheme")), 2)
         p["hold"] = HOLD[r["tf"]]
         p["mkt_rank"] = MKT.get(r["symbol"])
         for k in ["close", "R", "entry", "stop", "target"]:
