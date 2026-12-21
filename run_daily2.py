@@ -344,6 +344,24 @@ def theme_of(sym, name, industry, T):
     return out
 
 
+# Client's priority themes (21 Dec 2026). Ranking stays by score; in close calls these go first:
+# a themed stock moves ahead of others scoring up to 5 points higher (EV 4.5, power 4).
+PRIORITY_THEMES = {"Semiconductors & electronics": (1, 5.0, "Semiconductors"),
+                   "EV ecosystem": (2, 4.5, "EV ecosystem & charging"),
+                   "Power & power infrastructure": (3, 4.0, "Power & power infrastructure"),
+                   "Green energy": (3, 4.0, "Power & power infrastructure (green energy)")}
+
+
+def priority_theme(sym, name, industry, T):
+    """The client's highest-priority theme a stock belongs to ('' if none)."""
+    ths = [t for t in theme_of(sym, name, industry, T) if t in PRIORITY_THEMES]
+    return min(ths, key=lambda t: PRIORITY_THEMES[t][0]) if ths else ""
+
+
+def prio_bonus(t):
+    return PRIORITY_THEMES[t][1] if t in PRIORITY_THEMES else 0.0
+
+
 def theme_strength(T, data, names, F):
     """Each theme's median 3- and 6-month return across its members: today's ranking of the themes."""
     rows = []
@@ -580,6 +598,8 @@ def main():
         return ths[0] if ths else ""
     S["theme"] = [best_theme(r) for _, r in S.iterrows()]          # shown on the card for information only
     S["theme_rank"] = S.theme.map(lambda t: rank.get(t, 99) if t else 99)
+    S["ptheme"] = [priority_theme(r.symbol, r["name"], r.industry, T) for _, r in S.iterrows()]   # client's priority themes
+    print("priority-theme setups:", S.ptheme.value_counts().to_dict())
     # ---- chart reading for every live setup: pressure building, buy zone, where the setup fails, market leader
     CAND = {"D": data, "W": LIFE, "M": MON}
     ex = [chart_extras(r, CAND[r.tf][r.symbol], data[r.symbol], float(rs.get(r.symbol, 50))) for _, r in S.iterrows()]
@@ -834,6 +854,7 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
                      prob10=round(float(prob10[i]) * 100, 1) if np.isfinite(prob10[i]) else None)
             ths = sorted(theme_of(s_, r["name"], r["industry"], T), key=lambda t: rank.get(t, 99))
             r["theme"] = ths[0] if ths else ""
+            r["ptheme"] = priority_theme(s_, r["name"], r["industry"], T)
             r["scoreA"] = r["scoreC"] = r["score"]
             top = [j for j in np.argsort(-con[i])[:3] if con[i, j] > 0]
             r["c_reasons"] = [_c_text(meta["features"][j], X.iloc[i, j]) for j in top]
@@ -927,7 +948,8 @@ def build_common(out_dir):
     stale = [n for n, _ in LISTS if n not in used]
     rank, card = {}, {}
     for n in used:
-        ps = sorted(got[n]["picks"], key=lambda p: -float(p.get("score") or 0))   # the order shown on that page
+        ps = (got[n]["picks"] if got[n].get("keep_order") else          # the order shown on that page
+              sorted(got[n]["picks"], key=lambda p: -float(p.get("pkey") or p.get("score") or 0)))
         for i, p in enumerate(ps, 1):
             rank.setdefault(p["symbol"], {})[n] = i
             card.setdefault(p["symbol"], {})[n] = p
@@ -987,7 +1009,10 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     S = S[S[col].notna()].copy()
     S["score"] = S[col].round(1)
     LIVE = ["Near breakout", "Breakout today", "Breakout this week", "Breakout this month"]
-    order = ["score", "scoreA"] if col != "scoreA" else ["score"]   # ties broken by the other chart factors
+    if "ptheme" not in S:
+        S["ptheme"] = ""
+    S["pkey"] = S.score + S.ptheme.fillna("").map(prio_bonus)       # client's priority themes win close calls
+    order = ["pkey", "score", "scoreA"] if col != "scoreA" else ["pkey", "score"]
     if MODEL == "C":                                     # the learned model judges the ceiling itself; stocks must trade
         S = S[S.status.isin(LIVE) & (S.value_cr >= 1.0)]
     else:
@@ -1069,6 +1094,8 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         p["mkt_rank"] = MKT.get(r["symbol"])
         p["low_liq"] = bool(r["value_cr"] < 5 or r["price"] < 20)
         p["parts"] = r.get("parts") if isinstance(r.get("parts"), dict) else None
+        p["ptheme"] = PRIORITY_THEMES[r["ptheme"]][2] if r.get("ptheme") in PRIORITY_THEMES else ""
+        p["pkey"] = round(float(r["pkey"]), 2) if pd.notna(r.get("pkey")) else None
         for k in ["pressure", "base_low", "bz_lo"]:
             v = r.get(k)
             p[k] = None if v is None or not np.isfinite(float(v)) else round(float(v), 3)
@@ -1114,8 +1141,8 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     out["model"] = MODEL
     out["model_name"] = MODEL_NAMES[MODEL]
     out["eligible_n"] = len(MKT)
+    out["keep_order"] = True                             # picks are already in order (score, priority themes in close calls)
     if MODEL == "C":
-        out["keep_order"] = True
         cnt_ = picks.cap.value_counts().to_dict() if "cap" in picks else {}
         out["heading"] = (f"{len(picks)} picks: " + ", ".join(f"{cnt_.get(g, 0)} {g.lower()}" for g in CAP_SLOTS)
                           + " — each group ranked by the 5-session chance")
