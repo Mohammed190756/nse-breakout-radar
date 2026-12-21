@@ -1636,5 +1636,47 @@
 "target": 339.78,
 "score": 91.0,
 "result": "waiting"
+},
+{
+"date": "2026-12-21",
+"symbol": "M&M",
+"name": "Mahindra & Mahindra Limited",
+"pattern": "Cup & handle",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 3580.71,
+"stop": 3337.3,
+"target": 4360.3,
+"score": 89.6,
+"result": "waiting"
+},
+{
+"date": "2026-12-21",
+"symbol": "ENRIN",
+"name": "Siemens Energy India Limited",
+"pattern": "Pennant",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 3523.74,
+"stop": 3390.3,
+"target": 4221.4,
+"score": 89.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-21",
+"symbol": "MARUTI",
+"name": "Maruti Suzuki India Limited",
+"pattern": "Cup & handle",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 14376.0,
+"stop": 13271.0,
+"target": 17946.0,
+"score": 89.3,
+"result": "waiting"
 }
 ]

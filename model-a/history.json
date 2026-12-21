@@ -1719,5 +1719,33 @@
 "target": 5020.06,
 "score": 79.3,
 "result": "waiting"
+},
+{
+"date": "2026-12-21",
+"symbol": "CYIENTDLM",
+"name": "Cyient DLM Limited",
+"pattern": "Bull flag",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 882.64,
+"stop": 821.3,
+"target": 1073.8,
+"score": 78.0,
+"result": "waiting"
+},
+{
+"date": "2026-12-21",
+"symbol": "ENRIN",
+"name": "Siemens Energy India Limited",
+"pattern": "Pennant",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 3523.74,
+"stop": 3390.3,
+"target": 4221.4,
+"score": 76.9,
+"result": "waiting"
 }
 ]
