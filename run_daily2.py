@@ -608,8 +608,12 @@ def main():
 MODEL_NAMES = {"A": "Model A: 8 chart factors 90% (pattern, resistance tests, base, volume, tightness, room to run, closeness, reward:risk) + pressure building 10%",
                "B": "Model B: the chart alone — pattern quality 60%, resistance tests 20%, pressure building 20%",
                "ALL": "All models agree: stocks in the top-10 lists of the current app and Models A, B and C (4 of 4 first, then 3 of 4, then 2 of 4)",
-               "C": "Model C: learned from every breakout on NSE/BSE since 2000 — the chance that the stock closes above its ceiling within the next 3 sessions"}
-C_CONF = {"High": 60.0, "Medium": 40.0}      # replaced by the levels saved with the model
+               "C": "Model C: learned from every breakout on NSE/BSE since 2000 — stocks 0–10% below their ceiling, ranked by the chance of a close above it within 5 sessions (10-session chance shown for information); 6 large, 6 mid and 8 small caps"}
+C_CONF = {"High": 60.0, "Medium": 45.0}      # replaced by the levels saved with the model
+# Market-cap groups (AMFI list effective 1 Aug 2026, Jan-Jun 2026 averages): rank 100 = Rs 1.06 lakh Cr, rank 250 = Rs 33,664 Cr.
+# Update these two numbers after each AMFI rejig (next: list effective 1 Feb 2027).
+CAP_LARGE, CAP_MID = 106000.0, 33664.0       # Rs crore
+CAP_SLOTS = {"Large cap": 6, "Mid cap": 6, "Small cap": 8}
 MC_URL = "https://raw.githubusercontent.com/Mohammed190756/nse-breakout-radar/modelc/"
 TOP_N = 10
 ZONE = {"D": 0.02, "W": 0.03, "M": 0.05}          # buy zone: this far below the breakout level (but not below the base)
@@ -733,7 +737,11 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
         import requests, lightgbm as lgb
         import backtest2 as B2, bstudy as BS
         meta = requests.get(MC_URL + "metaC2.json", timeout=60).json()
-        model = lgb.Booster(model_str=requests.get(MC_URL + "modelC2.txt", timeout=120).text)
+        model = lgb.Booster(model_str=requests.get(MC_URL + "modelC2.txt", timeout=120).text)        # 5 sessions
+        try:
+            model10 = lgb.Booster(model_str=requests.get(MC_URL + "modelC2_10.txt", timeout=120).text)  # 10 sessions
+        except Exception:
+            model10 = None
         C_CONF = meta.get("confidence", C_CONF)
     except Exception as e:
         print("new Model C not available yet:", e)
@@ -771,17 +779,28 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
             X[f] = np.nan
     X = X[meta["features"]].apply(pd.to_numeric, errors="coerce").astype("float32")
     prob = model.predict(X)
+    prob10 = model10.predict(X) if model10 is not None else np.full(len(X), np.nan)
     con = np.asarray(model.predict(X, pred_contrib=True))[:, :len(meta["features"])]
     print(f"Model C: {len(keep)} stocks under a ceiling; mean chance {prob.mean():.3f}, top {np.sort(prob)[-10:].round(2)}")
-    order = [i for i in np.argsort(-prob) if X.value_cr.iloc[i] >= 1.0][:250]
+    liquid = [i for i in np.argsort(-prob) if X.value_cr.iloc[i] >= 1.0]
+    big = [i for i in liquid if X.value_cr.iloc[i] >= 20]       # large and mid caps trade far more than this
+    order = liquid[:400] + [i for i in big if i not in set(liquid[:400])]
+    order.sort(key=lambda i: -prob[i])
     syms = [keep[i][0] for i in order]
     Fu = fundamentals(syms, {k: v.get("yahoo") for k, v in info.items()},
                       prices={s_: float(data[s_].Close.iloc[-1]) for s_ in syms})
-    rows = []
+    rows, per = [], {g: 0 for g in CAP_SLOTS}
     for i in order:
         s_, lv, df = keep[i]
         ok, why = shariah(Fu.get(s_))
         if not ok:
+            continue
+        sh_ = (Fu.get(s_) or {}).get("shares")
+        mc = float(df.Close.iloc[-1]) * float(sh_) / 1e7 if sh_ else np.nan
+        if not np.isfinite(mc):
+            continue
+        cap = "Large cap" if mc >= CAP_LARGE else "Mid cap" if mc >= CAP_MID else "Small cap"
+        if per[cap] >= 25:
             continue
         try:
             d = E.prepare(df.iloc[-400:]); off = len(df) - len(d); n = len(d)
@@ -811,18 +830,20 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
                      sector=fi.get("sector", ""), industry=fi.get("industry", ""), shariah=why, parts=None,
                      f_tests=float(lv["touches"]), f_base=float(lv["level_age"]), f_udr=None,
                      f_resist=round(P * (1 + lv["next_gap"]), 2) if np.isfinite(lv["next_gap"]) else None,
-                     score=round(float(prob[i]) * 100, 1))
+                     score=round(float(prob[i]) * 100, 1), cap=cap, mcap_cr=round(mc, 0),
+                     prob10=round(float(prob10[i]) * 100, 1) if np.isfinite(prob10[i]) else None)
             ths = sorted(theme_of(s_, r["name"], r["industry"], T), key=lambda t: rank.get(t, 99))
             r["theme"] = ths[0] if ths else ""
             r["scoreA"] = r["scoreC"] = r["score"]
             top = [j for j in np.argsort(-con[i])[:3] if con[i, j] > 0]
             r["c_reasons"] = [_c_text(meta["features"][j], X.iloc[i, j]) for j in top]
             r.update(chart_extras(pd.Series(r), df, df, float(rs.get(s_, 50))))
-            rows.append(r)
+            rows.append(r); per[cap] += 1
         except Exception as e:
             print("Model C card failed", s_, e)
-        if len(rows) >= 60:
+        if all(v >= 25 for v in per.values()):
             break
+    print("Model C candidates by cap:", per)
     print("Model C top:", [(r["symbol"], r["score"]) for r in rows[:10]])
     return pd.DataFrame(rows)
 
@@ -975,7 +996,10 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     elig = S.sort_values(order, ascending=False).drop_duplicates("symbol")
     HOLD = {"M": 250, "W": 90, "D": 30}
     TNAME = {"M": "Long-term (monthly)", "W": "Medium-term (weekly)", "D": "Short-term (daily)"}
-    picks = elig.head(min(a.top, TOP_N)).copy()          # this model's top 10: strongest breakout first
+    if MODEL == "C" and "cap" in elig:                   # 6 large, 6 mid, 8 small caps, each ranked by the 5-session chance
+        picks = pd.concat([elig[elig.cap == g].head(n) for g, n in CAP_SLOTS.items()]).copy()
+    else:
+        picks = elig.head(min(a.top, TOP_N)).copy()      # this model's top 10: strongest breakout first
     picks["group"] = picks.tf.map(TNAME)
     MKT = {s_: k + 1 for k, s_ in enumerate(elig.symbol)}
     print("model", MODEL, "picks by timeframe:", picks.tf.value_counts().to_dict())
@@ -1003,21 +1027,26 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         out_ = []
         u = {"D": "day", "W": "week", "M": "month"}[r["tf"]]
         if MODEL == "C" and pd.notna(r.get("score")):
-            out_.append(f"{float(r['score']):.0f}% chance of a close above ₹{float(r['R']):,.2f} within 3 sessions "
-                        f"(learned from every breakout since 2000)")
+            p10 = r.get("prob10")
+            out_.append(f"{int(float(r['score']) + 0.5)}% chance of a close above ₹{float(r['R']) * 1.005:,.2f} (0.5% over the ₹{float(r['R']):,.2f} ceiling) "
+                        f"within 5 sessions" + (f" · {int(float(p10) + 0.5)}% within 10 sessions (for information)" if pd.notna(p10) else ""))
+            out_.append(f"{(1 - float(r['close']) / float(r['R'])) * 100:.1f}% below the ceiling — potential gain from today's close "
+                        f"to the ceiling +{float(r['dist']) * 100:.1f}%")
         if r["pattern"] in HIGH_PATTERNS:
             out_.append(f"Pushing into a major high at ₹{float(r['R']):,.2f} — no old sellers above it")
         elif r.get("f_tests"):
             out_.append(f"{int(r['f_tests'])} tests of the ₹{float(r['R']):,.2f} ceiling ({r['pattern']})")
         dist = float(r["dist"])
-        if dist > 0:
+        if MODEL == "C":
+            pass
+        elif dist > 0:
             out_.append(f"{dist * 100:.1f}% below the breakout level" + (" — inside the buy zone" if r.get("in_zone") else ""))
         else:
             out_.append(f"Closed {-dist * 100:.1f}% above the breakout level this {u}")
         out_ += list(r.get("signs") or [])[:3]
         if r.get("leader"):
             out_.append(f"Market leader: stronger than {float(r['rs']):.0f}% of stocks over 6 months, in an uptrend near its high")
-        return out_[:5]
+        return out_[:6]
 
     def chart_data(sym, tfk="D"):
         src, n = {"D": (data[sym], 180), "W": (LIFE[sym], 104), "M": (MON[sym], 120)}[tfk]
@@ -1051,6 +1080,9 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
             p["c_reasons"] = list(r.get("c_reasons") or [])
             sc = float(r["score"])
             p["prob"] = round(sc, 1)
+            p["prob10"] = r.get("prob10") if pd.notna(r.get("prob10")) else None
+            p["cap"] = r.get("cap")
+            p["mcap_cr"] = r.get("mcap_cr")
             p["confidence"] = "High" if sc >= C_CONF["High"] else "Medium" if sc >= C_CONF["Medium"] else "Low"
         for k in ["f_tests", "f_base", "f_udr", "f_resist"]:
             v = r.get(k)
@@ -1082,6 +1114,11 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     out["model"] = MODEL
     out["model_name"] = MODEL_NAMES[MODEL]
     out["eligible_n"] = len(MKT)
+    if MODEL == "C":
+        out["keep_order"] = True
+        cnt_ = picks.cap.value_counts().to_dict() if "cap" in picks else {}
+        out["heading"] = (f"{len(picks)} picks: " + ", ".join(f"{cnt_.get(g, 0)} {g.lower()}" for g in CAP_SLOTS)
+                          + " — each group ranked by the 5-session chance")
     out["shariah"] = "All picks pass the screen: no banks, NBFCs or other finance, alcohol, tobacco, gambling or entertainment companies; debt and cash each no more than 50% of market value."
     if BT:
         out["backtest"] = {k: v for k, v in BT.items() if k in ("generated", "stocks", "years", "signals", "triggered",
