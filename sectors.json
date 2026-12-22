@@ -11284,5 +11284,149 @@
 "cash": 12293800000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-21"
+},
+"KMEW": {
+"sector": "Industrials",
+"industry": "Marine Shipping",
+"shares": 126821585.0,
+"debt": 2717964000.0,
+"cash": 3066437000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"OAL": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 33653576.0,
+"debt": 4433151000.0,
+"cash": 118446000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"SAILIFE": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"shares": 212418216.0,
+"debt": 6195700000.0,
+"cash": 1713640000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"IPCALAB": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 253704218.0,
+"debt": 7527600000.0,
+"cash": 11483100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"HFCL": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"shares": 1530602463.0,
+"debt": 19381700000.0,
+"cash": 12338300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"FCL": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 1164500900.0,
+"debt": 71283000.0,
+"cash": 1025388000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"AMAGI": {
+"sector": "Technology",
+"industry": "Software\u2014Application",
+"shares": 216338944.0,
+"debt": 262470000.0,
+"cash": 17753300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"DEEDEV": {
+"sector": "Industrials",
+"industry": "Metal Fabrication",
+"shares": 75239438.0,
+"debt": 6581885000.0,
+"cash": 1670062000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"PRECWIRE": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 182807975.0,
+"debt": 3677990000.0,
+"cash": 4249380000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"CHENNPETRO": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"shares": 148911400.0,
+"debt": 22016100000.0,
+"cash": 7068300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"MANGLMCEM": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"shares": 27497298.0,
+"debt": 9773566000.0,
+"cash": 2668911000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"ECLERX": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 94050718.0,
+"debt": 5107330000.0,
+"cash": 14246640000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"VIKRAMSOLR": {
+"sector": "Technology",
+"industry": "Solar",
+"shares": 362330181.0,
+"debt": 11794340000.0,
+"cash": 5734890000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"MRPL": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"shares": 1752598777.0,
+"debt": 102036900000.0,
+"cash": 9233500000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"ATLANTAELE": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 76896625.0,
+"debt": 730600000.0,
+"cash": 1094300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
+},
+"SCI": {
+"sector": "Industrials",
+"industry": "Marine Shipping",
+"shares": 465799010.0,
+"debt": 25167100000.0,
+"cash": 47006200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-22"
 }
 }
