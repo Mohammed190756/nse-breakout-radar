@@ -486,7 +486,7 @@ def main():
     ap.add_argument("--min-value-cr", type=float, default=5.0, help="min 20-day avg traded value for picks (Rs crore)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="scan only first N symbols (testing)")
-    ap.add_argument("--models", default="A,B,C", help="which models to publish, each to its own folder")
+    ap.add_argument("--models", default="A,B,C,E", help="which models to publish, each to its own folder")
     a = ap.parse_args()
     MODELS = [m_ for m_ in a.models.split(",") if m_]
     if not session_ok(os.path.join(a.out, "model-a", "latest.json"), a.force):
@@ -607,6 +607,7 @@ def main():
     # ---- the three models score every live setup
     C2 = model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni) if "C" in MODELS else None   # Model C: breakout study
     S["scoreC"] = np.nan
+    E5 = model_e_setups(data, LV, LIFE, rs, info, S, T, rank) if "E" in MODELS else None   # Model E: all-time high
     S["scoreA"] = (0.9 * S.score + 10 * S.pressure).round(1)          # Model A: 8 chart factors 90% + pressure building 10%
     pat = S.parts.map(lambda p: p.get("pattern", 0) / E.W_PATTERN if isinstance(p, dict) else np.nan)
     tst = S.parts.map(lambda p: p.get("tests", 0) / E.W_TESTS if isinstance(p, dict) else np.nan)
@@ -617,6 +618,10 @@ def main():
             if C2 is None or not len(C2):
                 print("Model C: no new scores today - page left unchanged"); continue
             publish(MODEL, C2.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
+        elif MODEL == "E":
+            if E5 is None or not len(E5):
+                print("Model E: nothing to publish today"); continue
+            publish(MODEL, E5.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
         else:
             publish(MODEL, S.copy(), a, uni, data, LV, LIFE, MON, asof, regime, TS, info)
     build_common(a.out)
@@ -627,9 +632,11 @@ def main():
 
 MODEL_NAMES = {"A": "Model A: 8 chart factors 90% (pattern, resistance tests, base, volume, tightness, room to run, closeness, reward:risk) + pressure building 10%",
                "B": "Model B: the chart alone — pattern quality 60%, resistance tests 20%, pressure building 20%",
-               "ALL": "All models agree: stocks in the top-10 lists of the current app and Models A, B and C (4 of 4 first, then 3 of 4, then 2 of 4)",
+               "E": "Model E: all-time high — stocks 0–20% below their lifetime high (set at least 3 months ago), closest first; 20 picks, any size",
+               "ALL": "All models agree: stocks picked by several of the lists — current app and Models A, B, C and E (most lists first)",
                "C": "Model C: learned from every breakout on NSE/BSE since 2000 — stocks 0–10% below their ceiling, ranked by the chance of a close above it within 5 sessions (10-session chance shown for information); 6 large, 6 mid and 8 small caps"}
 C_CONF = {"High": 60.0, "Medium": 45.0}      # replaced by the levels saved with the model
+C2M = {}                                      # Model C's learned models, reused by Model E
 # Market-cap groups (AMFI list effective 1 Aug 2026, Jan-Jun 2026 averages): rank 100 = Rs 1.06 lakh Cr, rank 250 = Rs 33,664 Cr.
 # Update these two numbers after each AMFI rejig (next: list effective 1 Feb 2027).
 CAP_LARGE, CAP_MID = 106000.0, 33664.0       # Rs crore
@@ -767,6 +774,7 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
         print("new Model C not available yet:", e)
         return None
     MK = B2.market()
+    C2M.update(meta=meta, model=model, model10=model10, MK=MK)
     keep, feats = [], []
     for s_, df in data.items():
         if len(df) < 300:
@@ -869,6 +877,151 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
     return pd.DataFrame(rows)
 
 
+E_PICKS = 20            # Model E: picks in one list, any company size
+E_ZONE = 0.20           # up to 20% below the all-time high
+E_MIN_AGE_DAYS = 91     # the all-time high must be at least ~3 months old to count as a ceiling
+
+
+def model_e_setups(data, LV, LIFE, rs, info, S, T, rank):
+    """Model E. Stocks 0-20% below their all-time (lifetime) high, set at least 3 months ago, plus those that
+    closed 0.5%+ above such a high in the last 3 sessions. Score = ATH strength (closeness 25, age of the high 20,
+    retests 15, base depth 10, pressure building 15, accumulation 10, trend 5). Ranked closest first in publish()."""
+    import backtest2 as B2, bstudy as BS
+    cands = []
+    for s_, df in data.items():
+        try:
+            W = LIFE.get(s_)
+            if W is None or len(W) < 20 or len(df) < 60:
+                continue
+            val = float((df.Close * df.Volume).iloc[-20:].mean() / 1e7)
+            if not val >= 1.0:
+                continue
+            c = float(df.Close.iloc[-1]); asof_ = df.index[-1]
+            L = LV.get(s_) or {}
+            # the all-time high before the last 3 sessions, to recognise a fresh breakout
+            dd = df.iloc[:-3]
+            Wb = W[W.index < dd.index[-1] - pd.Timedelta(days=6)]
+            hi_d, hi_w = float(dd.High.max()), (float(Wb.High.max()) if len(Wb) else 0.0)
+            prev_ath = max(hi_d, hi_w)
+            prev_date = dd.High.idxmax() if hi_d >= hi_w else Wb.High.idxmax()
+            just = bool((df.Close.iloc[-3:] >= prev_ath * 1.005).any()) and c >= prev_ath
+            if just:
+                ath, ath_date = prev_ath, pd.Timestamp(prev_date)
+            else:
+                ath, ath_date = float(L.get("ath") or df.High.max()), pd.Timestamp(L.get("ath_date") or df.High.idxmax())
+                if not c < ath:
+                    continue
+            age = (asof_ - ath_date).days
+            dist = 1 - c / ath
+            if age < E_MIN_AGE_DAYS or dist > E_ZONE:
+                continue
+            after = W[W.index > ath_date + pd.Timedelta(days=7)]
+            if just:
+                after = after[after.index < dd.index[-1]]
+            hits = np.where(after.High.values >= ath * 0.95)[0]
+            retests = int(1 + np.sum(np.diff(hits) > 2)) if len(hits) else 0
+            base_low = float(after.Low.min()) if len(after) else float(df.Low.iloc[-20:].min())
+            depth = 1 - base_low / ath
+            q = E.prepare(df.iloc[-400:]).iloc[-1]
+            up = df.Volume.iloc[-50:][df.Close.diff().iloc[-50:] > 0].sum()
+            dn = df.Volume.iloc[-50:][df.Close.diff().iloc[-50:] < 0].sum()
+            udr = float(up / dn) if dn > 0 else 2.0
+            years = age / 365.25
+            part = dict(close=25 * (1 - max(dist, 0) / E_ZONE), age=20 * min(years / 3, 1), retests=15 * min(retests / 3, 1),
+                        base=10 * float(np.clip((0.6 - depth) / 0.25, 0, 1)), accum=10 * float(np.clip((udr - 0.8) / 0.7, 0, 1)),
+                        trend=5.0 if (q.Close > q.sma50 > q.sma200) else 0.0)
+            cands.append(dict(s=s_, df=df, W=W, c=c, ath=ath, ath_date=ath_date, age=age, dist=dist, just=just,
+                              retests=retests, base_low=base_low, depth=depth, years=years, part=part, val=val))
+        except Exception as e:
+            print("Model E failed", s_, e)
+    print("Model E candidates:", len(cands), "fresh breakouts:", sum(x["just"] for x in cands))
+    if not cands:
+        return None
+    syms = [x["s"] for x in cands]
+    Fu = fundamentals(syms, {k: v.get("yahoo") for k, v in info.items()}, prices={x["s"]: x["c"] for x in cands})
+    meta, model, model10, MK = C2M.get("meta"), C2M.get("model"), C2M.get("model10"), C2M.get("MK")
+    rows = []
+    for x in cands:
+        s_ = x["s"]
+        ok, why = shariah(Fu.get(s_))
+        if not ok:
+            continue
+        try:
+            df, W, ath, c = x["df"], x["W"], x["ath"], x["c"]
+            d = E.prepare(W.iloc[-400:]); n = len(d)
+            ai = int(d.index.searchsorted(x["ath_date"] - pd.Timedelta(days=6)))
+            ai = min(max(ai, 0), n - 2)
+            seg = d.Low.values[ai + 1:] if ai + 1 < n else d.Low.values[-2:]
+            bi = ai + 1 + int(np.argmin(seg)) if ai + 1 < n else n - 2
+            bl = min(x["base_low"], ath * 0.97)
+            notes = (f"All-time high ₹{ath:,.2f} set {x['ath_date'].date()} ({x['years']:.1f} years ago); "
+                     f"{x['retests']} retest{'s' if x['retests'] != 1 else ''} since; deepest fall {x['depth'] * 100:.0f}%.")
+            st = E._setup("All-time high", ath, bl, ath - bl, d, [[(ai, ath), (n - 1, ath)], [(bi, bl), (n - 1, bl)]], notes, ai)
+            if st is None:
+                continue
+            st["status"] = "Broke out (all-time high)" if x["just"] else "Near breakout"
+            idx = d.index
+            st["lines"] = [[(str(idx[int(a_)].date()), round(float(b_), 2)) for a_, b_ in seg_] for seg_ in st["lines"]]
+            st["start"] = str(idx[ai].date())
+            last = E.prepare(df.iloc[-400:]).iloc[-1]
+            Lv = LV.get(s_) or {}; fi = Fu.get(s_) or {}
+            sh_ = fi.get("shares")
+            mc = c * float(sh_) / 1e7 if sh_ else np.nan
+            cap = ("Large cap" if mc >= CAP_LARGE else "Mid cap" if mc >= CAP_MID else "Small cap") if np.isfinite(mc) else ""
+            r = dict(st, symbol=s_, name=info.get(s_, {}).get("name", s_), exch=info.get(s_, {}).get("exch", "NSE"),
+                     close=c, price=c, date=str(df.index[-1].date()), tf="W", value_cr=x["val"],
+                     vol_ratio=float(last.Volume / last.vol50) if last.vol50 > 0 else None,
+                     above200=bool(last.Close > last.sma200) if np.isfinite(last.sma200) else None, also=[],
+                     rs=round(float(rs.get(s_, 50)), 0), zone=band_of(c, Lv), sector=fi.get("sector", ""),
+                     industry=fi.get("industry", ""), shariah=why, parts=None, f_tests=float(x["retests"]),
+                     f_base=float(round(x["age"] / 7)), f_udr=None, f_resist=None, cap=cap,
+                     mcap_cr=round(mc, 0) if np.isfinite(mc) else None, e_dist=round(x["dist"] * 100, 2),
+                     ath=round(ath, 2), ath_date=str(x["ath_date"].date()), ath_years=round(x["years"], 1),
+                     retests=x["retests"], base_depth_pct=round(x["depth"] * 100, 1), just_broke=x["just"],
+                     prob5=np.nan, prob10=np.nan, c_reasons=[])
+            ths = sorted(theme_of(s_, r["name"], r["industry"], T), key=lambda t: rank.get(t, 99))
+            r["theme"] = ths[0] if ths else ""
+            r["ptheme"] = priority_theme(s_, r["name"], r["industry"], T)
+            r.update(chart_extras(pd.Series(r), W, df, float(rs.get(s_, 50))))
+            r["score"] = round(sum(x["part"].values()) + 15 * float(r.get("pressure") or 0), 1)
+            r["scoreA"] = r["scoreC"] = r["scoreE"] = r["score"]
+            if model is not None and not x["just"] and x["dist"] <= 0.10:     # learned chance (study covers up to 10% below)
+                try:
+                    Fd = B2.features(df); Fd = Fd.join(BS.change_features(Fd))
+                    if MK is not None:
+                        Fd = Fd.join(MK.reindex(df.index, method="ffill"))
+                    f = Fd.iloc[-1].to_dict()
+                    if Lv.get("ath"):
+                        f["from_ath"] = c / Lv["ath"] - 1
+                    if Lv.get("atl"):
+                        f["from_atl"] = c / Lv["atl"] - 1
+                    f["age_years"] = len(W) / 52.0
+                    h_, l_, c_ = df.High.values, df.Low.values, df.Close.values
+                    near = np.where(h_ >= ath * 0.985)[0]
+                    lo10 = float(l_[-10:].min())
+                    f.update(dist=ath / c - 1, level_age=min(int(np.busday_count(x["ath_date"].date(), df.index[-1].date())), 750),
+                             touches=x["retests"] + 1, base_depth=x["depth"], lows_rise=lo10 / x["base_low"] - 1,
+                             last_touch_bars=int(len(c_) - 1 - near[-1]) if len(near) else 750,
+                             closes_near20=int((c_[-20:] >= ath * 0.98).sum()),
+                             level_is_hi252=float(ath >= h_[-252:].max() * 0.995), next_gap=np.nan,
+                             close_vs_5=float(c_[-1] / c_[-6] - 1), value_cr=x["val"])
+                    X = pd.DataFrame([f])
+                    for k in meta["features"]:
+                        if k not in X:
+                            X[k] = np.nan
+                    X = X[meta["features"]].apply(pd.to_numeric, errors="coerce").astype("float32")
+                    r["prob5"] = round(float(model.predict(X)[0]) * 100, 1)
+                    if model10 is not None:
+                        r["prob10"] = round(float(model10.predict(X)[0]) * 100, 1)
+                except Exception as e:
+                    print("Model E chance failed", s_, e)
+            rows.append(r)
+        except Exception as e:
+            print("Model E card failed", s_, e)
+    print("Model E rows:", len(rows))
+    return pd.DataFrame(rows) if rows else None
+
+
 def model_c_scores(S, data, LV, LIFE):
     """Score every setup with the trained Model C (downloaded from the 'modelc' branch).
     Also returns, for each setup, the three measurements that raised its score the most."""
@@ -934,7 +1087,7 @@ def model_c_scores(S, data, LV, LIFE):
 def build_common(out_dir):
     """Fifth page: the stocks that appear in the top-10 lists of all four pages (current app, A, B, C).
     When no stock is in all four, the ones in 3 of 4 and then 2 of 4 are shown, clearly labelled."""
-    LISTS = [("Current app", ""), ("Model A", "model-a"), ("Model B", "model-b"), ("Model C", "model-c")]
+    LISTS = [("Current app", ""), ("Model A", "model-a"), ("Model B", "model-b"), ("Model C", "model-c"), ("Model E", "model-e")]
     got = {}
     for name, folder in LISTS:
         try:
@@ -950,6 +1103,7 @@ def build_common(out_dir):
     for n in used:
         ps = (got[n]["picks"] if got[n].get("keep_order") else          # the order shown on that page
               sorted(got[n]["picks"], key=lambda p: -float(p.get("pkey") or p.get("score") or 0)))
+        ps = [p for p in ps if not p.get("just_broke")]       # Model E's fresh breakouts are information only
         for i, p in enumerate(ps, 1):
             rank.setdefault(p["symbol"], {})[n] = i
             card.setdefault(p["symbol"], {})[n] = p
@@ -973,9 +1127,9 @@ def build_common(out_dir):
                scanned=base.get("scanned"), setups=base.get("setups"), regime=base.get("regime", {}), themes=base.get("themes", []),
                shariah=base.get("shariah"), picks=picks, watchlist=[], model="ALL", model_name=MODEL_NAMES["ALL"],
                keep_order=True, lists_used=used, lists_missing=stale,
-               heading=((f"{n4} stock{'s' if n4 != 1 else ''} in all 4 lists" if n4 else "No stock is in all 4 lists today")
-                        + ((f" — then {len(picks) - n4} picked by 2 or 3 of the 4" if n4 else
-                            f" — showing the {len(picks)} picked by 2 or 3 of the 4") if len(picks) > n4 else "")))
+               heading=((f"{n4} stock{'s' if n4 != 1 else ''} in all {len(LISTS)} lists" if n4 else f"No stock is in all {len(LISTS)} lists today")
+                        + ((f" — then {len(picks) - n4} picked by 2 or more of the {len(LISTS)}" if n4 else
+                            f" — showing the {len(picks)} picked by 2 or more of the {len(LISTS)}") if len(picks) > n4 else "")))
     OUT = os.path.join(out_dir, "model-common")
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(os.path.join(OUT, "latest.json"), "w"), separators=(",", ":"))
@@ -990,6 +1144,7 @@ def write_page(OUT, MODEL):
         banner = (f'<div style="background:#1b2a41;color:#fff;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif">'
                   f'{MODEL_NAMES[MODEL]} · <a style="color:#f3c969" href="../model-a/">A</a> · '
                   f'<a style="color:#f3c969" href="../model-b/">B</a> · <a style="color:#f3c969" href="../model-c/">C</a> · '
+                  f'<a style="color:#f3c969" href="../model-e/">E</a> · '
                   f'<a style="color:#f3c969" href="../">current app</a> · <a style="color:#f3c969" href="../model-common/">all agree</a></div>')
         h = h.replace("<body>", "<body>" + banner, 1)
         h = re.sub(r"<title>.*?</title>", ("<title>All models agree · Breakout picks</title>" if MODEL == "ALL" else
@@ -1013,16 +1168,27 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         S["ptheme"] = ""
     S["pkey"] = S.score + S.ptheme.fillna("").map(prio_bonus)       # client's priority themes win close calls
     order = ["pkey", "score", "scoreA"] if col != "scoreA" else ["pkey", "score"]
-    if MODEL == "C":                                     # the learned model judges the ceiling itself; stocks must trade
+    if MODEL == "E":                                     # all-time high: smallest gap first; near-ties (0.2 pts) by ATH
+        S = S[S.value_cr >= 1.0].copy()                  # strength; priority themes move ahead of stocks up to 1 pt closer
+        adj = S.e_dist - S.ptheme.fillna("").map(lambda t: 1.0 if t in PRIORITY_THEMES else 0.0)
+        S["pkey"] = -np.floor(adj / 0.2) * 1000 + S.score
+        order = ["pkey"]
+    elif MODEL == "C":                                   # the learned model judges the ceiling itself; stocks must trade
         S = S[S.status.isin(LIVE) & (S.value_cr >= 1.0)]
     else:
         tests_ok = (S.f_tests.fillna(0) >= 2) | S.pattern.isin(HIGH_PATTERNS)   # a real ceiling: tested at least twice
         S = S[S.status.isin(LIVE) & tests_ok]
     elig = S.sort_values(order, ascending=False).drop_duplicates("symbol")
+    if MODEL == "E":                                     # fresh breakouts after the stocks still below their high
+        elig = pd.concat([elig[~elig.just_broke], elig[elig.just_broke]])
     HOLD = {"M": 250, "W": 90, "D": 30}
     TNAME = {"M": "Long-term (monthly)", "W": "Medium-term (weekly)", "D": "Short-term (daily)"}
     if MODEL == "C" and "cap" in elig:                   # 6 large, 6 mid, 8 small caps, each ranked by the 5-session chance
         picks = pd.concat([elig[elig.cap == g].head(n) for g, n in CAP_SLOTS.items()]).copy()
+    elif MODEL == "E":                                   # 20 closest to their all-time high, then up to 5 fresh breakouts
+        main_ = elig[~elig.just_broke].head(E_PICKS).assign(section="Closest to their all-time high")
+        brk_ = elig[elig.just_broke].sort_values("e_dist").head(5).assign(section="Just broke out (for information)")
+        picks = pd.concat([main_, brk_]).copy()
     else:
         picks = elig.head(min(a.top, TOP_N)).copy()      # this model's top 10: strongest breakout first
     picks["group"] = picks.tf.map(TNAME)
@@ -1051,6 +1217,24 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         """Plain-language reasons this setup ranks where it does."""
         out_ = []
         u = {"D": "day", "W": "week", "M": "month"}[r["tf"]]
+        if MODEL == "E":
+            ath, ad = float(r["ath"]), str(r.get("ath_date"))
+            if r.get("just_broke"):
+                out_.append(f"Closed above its all-time high of ₹{ath:,.2f} (set {ad}, {float(r['ath_years']):.1f} years earlier) "
+                            f"in the last 3 sessions — now {-float(r['e_dist']):.1f}% above it")
+            else:
+                out_.append(f"{float(r['e_dist']):.1f}% below its all-time high of ₹{ath:,.2f} (set {ad}, "
+                            f"{float(r['ath_years']):.1f} years ago) — breakout = a close at ₹{ath * 1.005:,.2f} or more")
+            rt = int(r.get("retests") or 0)
+            out_.append(f"Came back within 5% of the all-time high {rt} time{'s' if rt != 1 else ''} since it was set; "
+                        f"deepest fall from it {float(r['base_depth_pct']):.0f}%")
+            if pd.notna(r.get("prob5")):
+                out_.append(f"Learned chance of a close above the all-time high: {int(float(r['prob5']) + 0.5)}% within 5 sessions, "
+                            f"{int(float(r['prob10']) + 0.5)}% within 10 (estimate, from the breakout study)")
+            out_ += list(r.get("signs") or [])[:2]
+            if r.get("leader"):
+                out_.append(f"Market leader: stronger than {float(r['rs']):.0f}% of stocks over 6 months")
+            return out_[:6]
         if MODEL == "C" and pd.notna(r.get("score")):
             p10 = r.get("prob10")
             out_.append(f"{int(float(r['score']) + 0.5)}% chance of a close above ₹{float(r['R']) * 1.005:,.2f} (0.5% over the ₹{float(r['R']):,.2f} ceiling) "
@@ -1111,6 +1295,12 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
             p["cap"] = r.get("cap")
             p["mcap_cr"] = r.get("mcap_cr")
             p["confidence"] = "High" if sc >= C_CONF["High"] else "Medium" if sc >= C_CONF["Medium"] else "Low"
+        if MODEL == "E":
+            for k in ("e_dist", "ath", "ath_date", "ath_years", "retests", "base_depth_pct", "prob5", "prob10", "cap",
+                      "mcap_cr", "section", "just_broke"):
+                v = r.get(k)
+                v = None if v is None or (isinstance(v, float) and not np.isfinite(v)) else (bool(v) if k == "just_broke" else v)
+                p["e_" + k if k in ("ath", "ath_date") else k] = v      # the lifetime ath/ath_date fields stay for the chart
         for k in ["f_tests", "f_base", "f_udr", "f_resist"]:
             v = r.get(k)
             p[k] = None if v is None or (isinstance(v, float) and not np.isfinite(v)) else float(v)
@@ -1142,6 +1332,10 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     out["model_name"] = MODEL_NAMES[MODEL]
     out["eligible_n"] = len(MKT)
     out["keep_order"] = True                             # picks are already in order (score, priority themes in close calls)
+    if MODEL == "E":
+        nb = int(picks.just_broke.sum()) if "just_broke" in picks else 0
+        out["heading"] = (f"{len(picks) - nb} stocks closest to their all-time high"
+                          + (f" + {nb} that just broke above it" if nb else ""))
     if MODEL == "C":
         cnt_ = picks.cap.value_counts().to_dict() if "cap" in picks else {}
         out["heading"] = (f"{len(picks)} picks: " + ", ".join(f"{cnt_.get(g, 0)} {g.lower()}" for g in CAP_SLOTS)
