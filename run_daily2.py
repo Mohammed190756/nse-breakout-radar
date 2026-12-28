@@ -880,6 +880,7 @@ def model_c2_setups(data, LV, LIFE, rs, info, S, T, rank, uni):
 E_PICKS = 20            # Model E: picks in one list, any company size
 E_ZONE = 0.20           # up to 20% below the all-time high
 E_MIN_AGE_DAYS = 91     # the all-time high must be at least ~3 months old to count as a ceiling
+E_MULTI_YEARS = 2.0     # client (28 Dec 2026): all-time highs set 2+ years ago (multi-year records) are listed first
 
 
 def model_e_setups(data, LV, LIFE, rs, info, S, T, rank):
@@ -1172,6 +1173,7 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
         S = S[S.value_cr >= 1.0].copy()                  # strength; priority themes move ahead of stocks up to 1 pt closer
         adj = S.e_dist - S.ptheme.fillna("").map(lambda t: 1.0 if t in PRIORITY_THEMES else 0.0)
         S["pkey"] = -np.floor(adj / 0.2) * 1000 + S.score
+        S["pkey"] += np.where(S.ath_years.astype(float) >= E_MULTI_YEARS, 1e7, 0.0)   # multi-year highs first
         order = ["pkey"]
     elif MODEL == "C":                                   # the learned model judges the ceiling itself; stocks must trade
         S = S[S.status.isin(LIVE) & (S.value_cr >= 1.0)]
@@ -1186,7 +1188,9 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     if MODEL == "C" and "cap" in elig:                   # 6 large, 6 mid, 8 small caps, each ranked by the 5-session chance
         picks = pd.concat([elig[elig.cap == g].head(n) for g, n in CAP_SLOTS.items()]).copy()
     elif MODEL == "E":                                   # 20 closest to their all-time high, then up to 5 fresh breakouts
-        main_ = elig[~elig.just_broke].head(E_PICKS).assign(section="Closest to their all-time high")
+        main_ = elig[~elig.just_broke].head(E_PICKS).copy()
+        main_["section"] = np.where(main_.ath_years.astype(float) >= E_MULTI_YEARS,
+                                    "Multi-year high (set 2+ years ago)", "Closest to their all-time high (newer highs)")
         brk_ = elig[elig.just_broke].sort_values("e_dist").head(5).assign(section="Just broke out (for information)")
         picks = pd.concat([main_, brk_]).copy()
     else:
@@ -1334,7 +1338,8 @@ def publish(MODEL, S, a, uni, data, LV, LIFE, MON, asof, regime, TS, info):
     out["keep_order"] = True                             # picks are already in order (score, priority themes in close calls)
     if MODEL == "E":
         nb = int(picks.just_broke.sum()) if "just_broke" in picks else 0
-        out["heading"] = (f"{len(picks) - nb} stocks closest to their all-time high"
+        nm = int((picks.section == "Multi-year high (set 2+ years ago)").sum())
+        out["heading"] = (f"{len(picks) - nb} stocks closest to their all-time high ({nm} multi-year highs first)"
                           + (f" + {nb} that just broke above it" if nb else ""))
     if MODEL == "C":
         cnt_ = picks.cap.value_counts().to_dict() if "cap" in picks else {}
