@@ -11770,5 +11770,167 @@
 "cash": 918897000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-24"
+},
+"LICHSGFIN": {
+"sector": "Financial Services",
+"industry": "Mortgage Finance",
+"shares": 550063000.0,
+"debt": 2750408800000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"GABRIEL": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 191634227.0,
+"debt": 13603590000.0,
+"cash": 3067840000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"FIEMIND": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 26319660.0,
+"debt": 633532000.0,
+"cash": 2274214000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"MANYAVAR": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"shares": 242978245.0,
+"debt": 4109770000.0,
+"cash": 5944180000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"MUTHOOTFIN": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 401468476.0,
+"debt": 1791534690000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"GREENPLY": {
+"sector": "Basic Materials",
+"industry": "Lumber & Wood Production",
+"shares": 124902045.0,
+"debt": 6342512000.0,
+"cash": 424360000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"ONESOURCE": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"shares": 114673791.0,
+"debt": 17548450000.0,
+"cash": 486350000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"SANDUMA": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 486104814.0,
+"debt": 9040700000.0,
+"cash": 6027700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"GPPL": {
+"sector": "Industrials",
+"industry": "Marine Shipping",
+"shares": 483439910.0,
+"debt": 294210000.0,
+"cash": 9635790000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"CELLO": {
+"sector": "Consumer Cyclical",
+"industry": "Furnishings, Fixtures & Appliances",
+"shares": 225538273.0,
+"debt": 284923000.0,
+"cash": 6068660000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"MOLDTKPAC": {
+"sector": "Consumer Cyclical",
+"industry": "Packaging & Containers",
+"shares": 66457828.0,
+"debt": 2035702000.0,
+"cash": 227625000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"CMSINFO": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"shares": 160063415.0,
+"debt": 2674050000.0,
+"cash": 3833680000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"EPL": {
+"sector": "Consumer Cyclical",
+"industry": "Packaging & Containers",
+"shares": 320821173.0,
+"debt": 10856000000.0,
+"cash": 2133000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"OSWALPUMPS": {
+"sector": "Industrials",
+"industry": "Electrical Equipment & Parts",
+"shares": 114004897.0,
+"debt": 5477010000.0,
+"cash": 3529850000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"APTUS": {
+"sector": "Financial Services",
+"industry": "Mortgage Finance",
+"shares": 500830236.0,
+"debt": 84233141000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"SHRIRAMFIN": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 2353045034.0,
+"debt": 1626735100000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"NOCIL": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 167024930.0,
+"debt": 65600000.0,
+"cash": 2255100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
+},
+"SUZLON": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 13746422921.0,
+"debt": 6729000000.0,
+"cash": 13931800000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-28"
 }
 }
