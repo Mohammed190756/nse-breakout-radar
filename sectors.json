@@ -11932,5 +11932,140 @@
 "cash": 13931800000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-28"
+},
+"AHCL": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 531515000.0,
+"debt": 722891000.0,
+"cash": 79844000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"FOSECOIND": {
+"sector": "Basic Materials",
+"industry": "Chemicals",
+"shares": 7537259.0,
+"debt": 22729000.0,
+"cash": 3791875000.0,
+"balance_date": "2026-06-30",
+"asof": "2026-12-29"
+},
+"KENNAMET": {
+"sector": "Industrials",
+"industry": "Tools & Accessories",
+"shares": 21978240.0,
+"debt": 19000000.0,
+"cash": 467000000.0,
+"balance_date": "2026-06-30",
+"asof": "2026-12-29"
+},
+"SGMART": {
+"sector": "Industrials",
+"industry": "Industrial Distribution",
+"shares": 126074400.0,
+"debt": 527300000.0,
+"cash": 7176200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"RSL": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"shares": 83567658.0,
+"debt": 131596000.0,
+"cash": 696666000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"PNGSREVA": {
+"sector": "Consumer Cyclical",
+"industry": "Luxury Goods",
+"shares": 31698400.0,
+"debt": 1697180000.0,
+"cash": 3546520000.0,
+"balance_date": "2026-03-31",
+"asof": "2026-12-29"
+},
+"IIFLCAPS": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"shares": 315352013.0,
+"debt": 22512289000.0,
+"cash": 48321888000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"ANDHRSUGAR": {
+"sector": "Basic Materials",
+"industry": "Chemicals",
+"shares": 135535390.0,
+"debt": 58100000.0,
+"cash": 4341169000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"ESCORTS": {
+"sector": "Industrials",
+"industry": "Farm & Heavy Construction Machinery",
+"shares": 111877754.0,
+"debt": 1521500000.0,
+"cash": 75983700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"ZFCVINDIA": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 113805504.0,
+"debt": 518861000.0,
+"cash": 21390683000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"ANTELOPUS": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"shares": 35162358.0,
+"debt": 107100000.0,
+"cash": 1015200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"NETWORK18": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"shares": 1542000018.0,
+"debt": 32504500000.0,
+"cash": 1350000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"GMDCLTD": {
+"sector": "Energy",
+"industry": "Thermal Coal",
+"shares": 318000000.0,
+"debt": 3425700000.0,
+"cash": 22479900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"FEDFINA": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 375141782.0,
+"debt": 139019200000.0,
+"cash": 8265300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
+},
+"BUILDPRO": {
+"sector": "Consumer Cyclical",
+"industry": "Home Improvement Retail",
+"shares": 121246630.0,
+"debt": 779200000.0,
+"cash": 710400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-29"
 }
 }
