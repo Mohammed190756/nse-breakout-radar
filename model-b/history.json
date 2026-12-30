@@ -52,9 +52,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 318.85,
-"last": 317.65,
-"r_multiple": -0.07,
-"return_pct": -0.38
+"last": 324.2,
+"r_multiple": 0.3,
+"return_pct": 1.68
 },
 {
 "date": "2026-12-15",
@@ -273,9 +273,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 14983.82,
-"last": 14326.0,
-"r_multiple": -0.56,
-"return_pct": -4.39
+"last": 14362.0,
+"r_multiple": -0.53,
+"return_pct": -4.15
 },
 {
 "date": "2026-12-15",
@@ -391,9 +391,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 324.62,
-"last": 343.15,
-"r_multiple": 0.57,
-"return_pct": 5.71
+"last": 341.15,
+"r_multiple": 0.51,
+"return_pct": 5.09
 },
 {
 "date": "2026-12-15",
@@ -410,9 +410,9 @@
 "result": "open",
 "triggered_on": "2026-12-16",
 "fill": 1595.0,
-"last": 1512.0,
-"r_multiple": -0.43,
-"return_pct": -5.2
+"last": 1446.5,
+"r_multiple": -0.77,
+"return_pct": -9.31
 },
 {
 "date": "2026-12-15",
@@ -429,9 +429,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 5726.0,
-"last": 5452.0,
-"r_multiple": -0.45,
-"return_pct": -4.79
+"last": 5645.0,
+"r_multiple": -0.13,
+"return_pct": -1.41
 },
 {
 "date": "2026-12-15",
@@ -467,9 +467,9 @@
 "result": "open",
 "triggered_on": "2026-12-16",
 "fill": 366.35,
-"last": 347.7,
-"r_multiple": -0.78,
-"return_pct": -5.09
+"last": 348.05,
+"r_multiple": -0.76,
+"return_pct": -5.0
 },
 {
 "date": "2026-12-16",
@@ -524,9 +524,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 318.85,
-"last": 317.65,
-"r_multiple": -0.07,
-"return_pct": -0.38
+"last": 324.2,
+"r_multiple": 0.3,
+"return_pct": 1.68
 },
 {
 "date": "2026-12-16",
@@ -745,9 +745,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 14983.82,
-"last": 14326.0,
-"r_multiple": -0.56,
-"return_pct": -4.39
+"last": 14362.0,
+"r_multiple": -0.53,
+"return_pct": -4.15
 },
 {
 "date": "2026-12-16",
@@ -811,9 +811,9 @@
 "result": "open",
 "triggered_on": "2026-12-18",
 "fill": 915.15,
-"last": 945.6,
-"r_multiple": 0.69,
-"return_pct": 3.33
+"last": 939.9,
+"r_multiple": 0.56,
+"return_pct": 2.7
 },
 {
 "date": "2026-12-17",
@@ -849,9 +849,9 @@
 "result": "open",
 "triggered_on": "2026-12-18",
 "fill": 2001.99,
-"last": 2097.0,
-"r_multiple": 0.47,
-"return_pct": 4.75
+"last": 2040.3,
+"r_multiple": 0.19,
+"return_pct": 1.91
 },
 {
 "date": "2026-12-17",
@@ -868,9 +868,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 319.41,
-"last": 317.65,
-"r_multiple": -0.11,
-"return_pct": -0.55
+"last": 324.2,
+"r_multiple": 0.29,
+"return_pct": 1.5
 },
 {
 "date": "2026-12-17",
@@ -1141,9 +1141,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 319.41,
-"last": 317.65,
-"r_multiple": -0.11,
-"return_pct": -0.55
+"last": 324.2,
+"r_multiple": 0.29,
+"return_pct": 1.5
 },
 {
 "date": "2026-12-18",
@@ -1268,9 +1268,9 @@
 "result": "open",
 "triggered_on": "2026-12-22",
 "fill": 303.51,
-"last": 291.65,
-"r_multiple": -0.82,
-"return_pct": -3.91
+"last": 294.55,
+"r_multiple": -0.62,
+"return_pct": -2.95
 },
 {
 "date": "2026-12-18",
@@ -1315,9 +1315,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 103.9,
-"last": 107.36,
-"r_multiple": 0.35,
-"return_pct": 3.33
+"last": 105.99,
+"r_multiple": 0.21,
+"return_pct": 2.01
 },
 {
 "date": "2026-12-18",
@@ -1334,9 +1334,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 914.59,
-"last": 945.6,
-"r_multiple": 0.71,
-"return_pct": 3.39
+"last": 939.9,
+"r_multiple": 0.58,
+"return_pct": 2.77
 },
 {
 "date": "2026-12-18",
@@ -1381,9 +1381,9 @@
 "result": "open",
 "triggered_on": "2026-12-21",
 "fill": 5726.0,
-"last": 5452.0,
-"r_multiple": -0.45,
-"return_pct": -4.79
+"last": 5645.0,
+"r_multiple": -0.13,
+"return_pct": -1.41
 },
 {
 "date": "2026-12-18",
@@ -1630,9 +1630,9 @@
 "result": "open",
 "triggered_on": "2026-12-22",
 "fill": 330.0,
-"last": 343.15,
-"r_multiple": 0.38,
-"return_pct": 3.98
+"last": 341.15,
+"r_multiple": 0.32,
+"return_pct": 3.38
 },
 {
 "date": "2026-12-21",
@@ -1663,9 +1663,9 @@
 "result": "open",
 "triggered_on": "2026-12-22",
 "fill": 303.51,
-"last": 291.65,
-"r_multiple": -0.82,
-"return_pct": -3.91
+"last": 294.55,
+"r_multiple": -0.62,
+"return_pct": -2.95
 },
 {
 "date": "2026-12-21",
@@ -1752,9 +1752,9 @@
 "result": "open",
 "triggered_on": "2026-12-23",
 "fill": 306.62,
-"last": 291.65,
-"r_multiple": -0.85,
-"return_pct": -4.88
+"last": 294.55,
+"r_multiple": -0.69,
+"return_pct": -3.94
 },
 {
 "date": "2026-12-22",
@@ -1940,9 +1940,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 204.6,
-"last": 197.08,
-"r_multiple": -0.54,
-"return_pct": -3.68
+"last": 200.49,
+"r_multiple": -0.3,
+"return_pct": -2.01
 },
 {
 "date": "2026-12-23",
@@ -2076,9 +2076,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 204.61,
-"last": 197.08,
-"r_multiple": -0.54,
-"return_pct": -3.68
+"last": 200.49,
+"r_multiple": -0.3,
+"return_pct": -2.01
 },
 {
 "date": "2026-12-24",
@@ -2134,7 +2134,7 @@
 "stop": 2662.96,
 "target": 3806.8,
 "score": 92.9,
-"result": "open",
+"result": "waiting",
 "triggered_on": "2026-12-29",
 "fill": 2958.85,
 "last": 2976.2,
@@ -2452,6 +2452,48 @@
 "stop": 1090.8,
 "target": 1513.8,
 "score": 90.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-29",
+"symbol": "EUROPRATIK",
+"name": "Euro Pratik Sales Limited",
+"pattern": "Bull flag",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 204.61,
+"stop": 190.75,
+"target": 251.53,
+"score": 95.2,
+"result": "waiting"
+},
+{
+"date": "2026-12-29",
+"symbol": "CEIGALL",
+"name": "Ceigall India Limited",
+"pattern": "Cup & handle",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 393.73,
+"stop": 369.0,
+"target": 495.95,
+"score": 93.7,
+"result": "waiting"
+},
+{
+"date": "2026-12-29",
+"symbol": "EIMCOELECO",
+"name": "Eimco Elecon (India) Limited",
+"pattern": "Bull flag",
+"group": "Short-term (daily)",
+"tf": "D",
+"hold": 30,
+"entry": 2974.4,
+"stop": 2676.96,
+"target": 3822.3,
+"score": 92.6,
 "result": "waiting"
 }
 ]

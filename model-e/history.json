@@ -70,9 +70,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 1484.44,
-"last": 1483.3,
-"r_multiple": -0.01,
-"return_pct": -0.08
+"last": 1515.5,
+"r_multiple": 0.21,
+"return_pct": 2.09
 },
 {
 "date": "2026-12-24",
@@ -114,7 +114,7 @@
 "stop": 2780.23,
 "target": 4017.0,
 "score": 60.0,
-"result": "open",
+"result": "waiting",
 "triggered_on": "2026-12-29",
 "fill": 3089.14,
 "last": 3070.6,
@@ -304,9 +304,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 1580.0,
-"last": 1560.6,
-"r_multiple": -0.1,
-"return_pct": -1.23
+"last": 1543.0,
+"r_multiple": -0.18,
+"return_pct": -2.34
 },
 {
 "date": "2026-12-24",
@@ -323,9 +323,9 @@
 "result": "open",
 "triggered_on": "2026-12-28",
 "fill": 26615.0,
-"last": 26920.0,
-"r_multiple": 0.11,
-"return_pct": 1.15
+"last": 26625.0,
+"r_multiple": 0.0,
+"return_pct": 0.04
 },
 {
 "date": "2026-12-28",
@@ -956,6 +956,34 @@
 "stop": 1336.0,
 "target": 2078.22,
 "score": 61.8,
+"result": "waiting"
+},
+{
+"date": "2026-12-29",
+"symbol": "FINEORG",
+"name": "Fine Organic Industries Limited",
+"pattern": "All-time high",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 7350.74,
+"stop": 6615.66,
+"target": 10291.03,
+"score": 67.6,
+"result": "waiting"
+},
+{
+"date": "2026-12-29",
+"symbol": "AEGISLOG",
+"name": "Aegis Logistics Limited",
+"pattern": "All-time high",
+"group": "Medium-term (weekly)",
+"tf": "W",
+"hold": 90,
+"entry": 1533.29,
+"stop": 1379.96,
+"target": 1977.2,
+"score": 67.3,
 "result": "waiting"
 }
 ]
