@@ -168,34 +168,32 @@ def _fetch(pairs, chunk=60, pause=2.0, failed=None):
 
 
 def refetch_full(pairs, asof):
-    """Yahoo's bulk daily history sometimes leaves out the latest session for many stocks, while its chart endpoint
-    (range=5d) has it. Fetch the last few daily bars there. Returns {symbol: DataFrame of recent daily bars}."""
-    import urllib.request, concurrent.futures as cf
-    H = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
-
-    def one(pair):
-        sym, y = pair
+    """Yahoo's period="max" history sometimes leaves out the latest session for many stocks, while its short-range
+    data (period="5d") has it. Fetch the last few daily bars that way. Returns {symbol: DataFrame of recent bars}."""
+    import yfinance as yf
+    out = {}
+    for i in range(0, len(pairs), 100):
+        part = pairs[i:i + 100]
+        data = None
         for attempt in range(3):
             try:
-                u = f"https://query1.finance.yahoo.com/v8/finance/chart/{y}?interval=1d&range=5d"
-                r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=20))["chart"]["result"][0]
-                q = r["indicators"]["quote"][0]
-                idx = pd.to_datetime(r["timestamp"], unit="s") + pd.Timedelta(hours=5, minutes=30)
-                df = pd.DataFrame({"Open": q["open"], "High": q["high"], "Low": q["low"], "Close": q["close"],
-                                   "Volume": q["volume"]}, index=idx.normalize()).dropna()
+                data = yf.download([y for _, y in part], period="5d", interval="1d", group_by="ticker",
+                                   auto_adjust=False, threads=True, progress=False)
+                break
+            except Exception as e:
+                print("recent-bars error", i, e, flush=True); time.sleep(20 * (attempt + 1))
+        for sym, y in part:
+            try:
+                df = data[y] if isinstance(data.columns, pd.MultiIndex) else data
+                df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
                 df = df[(df.Close > 0) & (df.Low > 0)]
-                return sym, df
+                df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
+                if len(df) and df.index[-1] >= asof:
+                    out[sym] = df
             except Exception:
-                time.sleep(2 * (attempt + 1))
-        return sym, None
-
-    out = {}
-    with cf.ThreadPoolExecutor(8) as ex:
-        for n, (sym, df) in enumerate(ex.map(one, pairs), 1):
-            if df is not None and len(df) and df.index[-1] >= asof:
-                out[sym] = df
-            if n % 500 == 0:
-                print(f"recent bars checked {n}/{len(pairs)}  fresh={len(out)}", flush=True)
+                pass
+        print(f"recent bars {min(i + 100, len(pairs))}/{len(pairs)}  fresh={len(out)}", flush=True)
+        time.sleep(1.0)
     return out
 
 
