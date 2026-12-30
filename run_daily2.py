@@ -544,7 +544,12 @@ def main():
     ap.add_argument("--models", default="A,B,C,E", help="which models to publish, each to its own folder")
     a = ap.parse_args()
     MODELS = [m_ for m_ in a.models.split(",") if m_]
-    if not session_ok(os.path.join(a.out, "model-a", "latest.json"), a.force):
+    now_ = dt.datetime.now(IST)
+    intraday = now_.weekday() < 5 and dt.time(9, 0) <= now_.time() < dt.time(15, 45)
+    cutoff = pd.Timestamp(now_.date()) if (intraday and a.force) else None   # manual run in market hours: use
+    if cutoff is not None:                                                    # only bars before today (last close)
+        print("Market is open - manual run uses prices up to the previous close only", flush=True)
+    elif not session_ok(os.path.join(a.out, "model-a", "latest.json"), a.force):
         build_common(a.out)                          # the main scan may have finished since: refresh the agreement page
         return
 
@@ -554,6 +559,10 @@ def main():
     info = uni.set_index("symbol")[["name", "exch", "yahoo"]].to_dict("index")
     data, LV, LIFE, MON = {}, {}, {}, {}
     for sym, full in download_full(uni):
+        if cutoff is not None:
+            full = full[full.index < cutoff]
+            if len(full) < 120:
+                continue
         data[sym] = full.iloc[-KEEP_BARS:]
         LV[sym] = levels(full)
         LIFE[sym] = weekly(full)
@@ -568,6 +577,8 @@ def main():
         ymap = dict(zip(uni.symbol, uni.yahoo))
         got = refetch_full([(k, ymap[k]) for k in stale if isinstance(ymap.get(k), str)], asof)
         for k, rows in got.items():
+            if cutoff is not None:
+                rows = rows[rows.index < cutoff]
             try:
                 patch_recent(k, rows, data, LV, LIFE, MON)
             except Exception as e:
