@@ -12067,5 +12067,113 @@
 "cash": 710400000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-29"
+},
+"DCBBANK": {
+"sector": "Financial Services",
+"industry": "Banks\u2014Regional",
+"shares": 322189412.0,
+"debt": 57505600000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"JLHL": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"shares": 327830110.0,
+"debt": 6686910000.0,
+"cash": 4317670000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"IOLCP": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 293527510.0,
+"debt": 2012600000.0,
+"cash": 1361700000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"TALBROAUTO": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"shares": 61728150.0,
+"debt": 588494000.0,
+"cash": 839760000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"ABSLAMC": {
+"sector": "Financial Services",
+"industry": "Asset Management",
+"shares": 289375135.0,
+"debt": 605100000.0,
+"cash": 1332200000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"J&KBANK": {
+"sector": "Financial Services",
+"industry": "Banks\u2014Regional",
+"shares": 1101182463.0,
+"debt": 53810000000.0,
+"cash": 0.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"KWIL": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 2349591262.0,
+"debt": 5233000000.0,
+"cash": 2765000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"POKARNA": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"shares": 31004000.0,
+"debt": 4563890000.0,
+"cash": 729864000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"JSWINFRA": {
+"sector": "Industrials",
+"industry": "Marine Shipping",
+"shares": 2326114941.0,
+"debt": 84119800000.0,
+"cash": 76727100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"PREMEXPLN": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"shares": 53761195.0,
+"debt": 485883000.0,
+"cash": 781740000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"FIVESTAR": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 295195658.0,
+"debt": 79679421000.0,
+"cash": 11277239000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
+},
+"ASHOKA": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"shares": 280723217.0,
+"debt": 16609582000.0,
+"cash": 5876886000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-30"
 }
 }
