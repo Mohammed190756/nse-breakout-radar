@@ -168,35 +168,60 @@ def _fetch(pairs, chunk=60, pause=2.0, failed=None):
 
 
 def refetch_full(pairs, asof):
-    """Yahoo's period="max" history sometimes leaves out the latest session for many stocks. Download those again
-    with an explicit start/end date, which does include it. Returns {symbol: cleaned full history ending at asof}."""
-    import yfinance as yf
-    out = {}
-    end = str((pd.Timestamp(asof) + pd.Timedelta(days=2)).date())
-    for i in range(0, len(pairs), 60):
-        part = pairs[i:i + 60]
-        data = None
+    """Yahoo's bulk daily history sometimes leaves out the latest session for many stocks, while its chart endpoint
+    (range=5d) has it. Fetch the last few daily bars there. Returns {symbol: DataFrame of recent daily bars}."""
+    import urllib.request, concurrent.futures as cf
+    H = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
+
+    def one(pair):
+        sym, y = pair
         for attempt in range(3):
             try:
-                data = yf.download([y for _, y in part], start="1980-01-01", end=end, interval="1d", group_by="ticker",
-                                   auto_adjust=False, threads=True, progress=False)
-                break
-            except Exception as e:
-                print("refetch error", i, e, flush=True); time.sleep(30 * (attempt + 1))
-        for sym, y in part:
-            try:
-                df = data[y] if isinstance(data.columns, pd.MultiIndex) else data
-                df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+                u = f"https://query1.finance.yahoo.com/v8/finance/chart/{y}?interval=1d&range=5d"
+                r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=20))["chart"]["result"][0]
+                q = r["indicators"]["quote"][0]
+                idx = pd.to_datetime(r["timestamp"], unit="s") + pd.Timedelta(hours=5, minutes=30)
+                df = pd.DataFrame({"Open": q["open"], "High": q["high"], "Low": q["low"], "Close": q["close"],
+                                   "Volume": q["volume"]}, index=idx.normalize()).dropna()
                 df = df[(df.Close > 0) & (df.Low > 0)]
-                df.index = pd.to_datetime(df.index).tz_localize(None)
-                df = fix_history(clean(df)) if len(df) >= 120 else None
-                if df is not None and df.index[-1] >= asof:
-                    out[sym] = df
+                return sym, df
             except Exception:
-                pass
-        print(f"refetched {min(i + 60, len(pairs))}/{len(pairs)}  fresh so far={len(out)}", flush=True)
-        time.sleep(2.0)
+                time.sleep(2 * (attempt + 1))
+        return sym, None
+
+    out = {}
+    with cf.ThreadPoolExecutor(8) as ex:
+        for n, (sym, df) in enumerate(ex.map(one, pairs), 1):
+            if df is not None and len(df) and df.index[-1] >= asof:
+                out[sym] = df
+            if n % 500 == 0:
+                print(f"recent bars checked {n}/{len(pairs)}  fresh={len(out)}", flush=True)
     return out
+
+
+def patch_recent(k, rows, data, LV, LIFE, MON):
+    """Adds the missing recent daily bars to a stock's history and updates its levels and weekly/monthly series."""
+    d = data[k]
+    rows = rows[rows.index > d.index[-1]]
+    if not len(rows):
+        return
+    d = pd.concat([d, rows[d.columns]]).iloc[-KEEP_BARS:]
+    data[k] = d
+    lv = dict(LV.get(k) or {})
+    hi_i, lo_i = rows.High.idxmax(), rows.Low.idxmin()
+    if rows.High.max() > lv.get("ath", 0):
+        lv["ath"], lv["ath_date"] = round(float(rows.High.max()), 2), str(hi_i.date())
+    if rows.Low.min() < lv.get("atl", 1e18):
+        lv["atl"], lv["atl_date"] = round(float(rows.Low.min()), 2), str(lo_i.date())
+    y = d.iloc[-252:]
+    lv["hi52"], lv["lo52"] = round(float(y.High.max()), 2), round(float(y.Low.min()), 2)
+    LV[k] = lv
+    w = weekly(d)
+    if len(w) > 2 and k in LIFE:
+        LIFE[k] = pd.concat([LIFE[k][LIFE[k].index < w.index[1]], w.iloc[1:]])
+    m = TF.resample(d, "ME")
+    if len(m) > 2 and k in MON:
+        MON[k] = pd.concat([MON[k][MON[k].index < m.index[1]], m.iloc[1:]])
 
 
 def download_full(uni: pd.DataFrame):
@@ -544,9 +569,11 @@ def main():
         print(f"{len(stale)} of {len(data)} stocks lack the {asof.date()} prices - downloading them again", flush=True)
         ymap = dict(zip(uni.symbol, uni.yahoo))
         got = refetch_full([(k, ymap[k]) for k in stale if isinstance(ymap.get(k), str)], asof)
-        for k, full in got.items():
-            data[k] = full.iloc[-KEEP_BARS:]
-            LV[k] = levels(full); LIFE[k] = weekly(full); MON[k] = TF.resample(full, "ME")
+        for k, rows in got.items():
+            try:
+                patch_recent(k, rows, data, LV, LIFE, MON)
+            except Exception as e:
+                print("patch failed", k, e)
         n_all = len(data)
         data = {k: v for k, v in data.items() if v.index[-1] >= asof}   # never publish yesterday's price as today's
         print(f"fixed {len(got)}; stocks with {asof.date()} prices: {len(data)} of {n_all}", flush=True)
