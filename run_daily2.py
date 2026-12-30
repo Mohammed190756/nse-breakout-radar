@@ -167,6 +167,38 @@ def _fetch(pairs, chunk=60, pause=2.0, failed=None):
         time.sleep(pause)
 
 
+def refetch_full(pairs, asof):
+    """Yahoo's period="max" history sometimes leaves out the latest session for many stocks. Download those again
+    with an explicit start/end date, which does include it. Returns {symbol: cleaned full history ending at asof}."""
+    import yfinance as yf
+    out = {}
+    end = str((pd.Timestamp(asof) + pd.Timedelta(days=2)).date())
+    for i in range(0, len(pairs), 60):
+        part = pairs[i:i + 60]
+        data = None
+        for attempt in range(3):
+            try:
+                data = yf.download([y for _, y in part], start="1980-01-01", end=end, interval="1d", group_by="ticker",
+                                   auto_adjust=False, threads=True, progress=False)
+                break
+            except Exception as e:
+                print("refetch error", i, e, flush=True); time.sleep(30 * (attempt + 1))
+        for sym, y in part:
+            try:
+                df = data[y] if isinstance(data.columns, pd.MultiIndex) else data
+                df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+                df = df[(df.Close > 0) & (df.Low > 0)]
+                df.index = pd.to_datetime(df.index).tz_localize(None)
+                df = fix_history(clean(df)) if len(df) >= 120 else None
+                if df is not None and df.index[-1] >= asof:
+                    out[sym] = df
+            except Exception:
+                pass
+        print(f"refetched {min(i + 60, len(pairs))}/{len(pairs)}  fresh so far={len(out)}", flush=True)
+        time.sleep(2.0)
+    return out
+
+
 def download_full(uni: pd.DataFrame):
     """Yields (symbol, full daily history since listing) for every stock in the universe.
     BSE stocks Yahoo does not know by their BSE code are tried again by their BSE symbol."""
@@ -507,6 +539,19 @@ def main():
         sys.exit("no data downloaded")
     asof = max(df.index[-1] for df in data.values())
     data = {k: v for k, v in data.items() if v.index[-1] >= asof - pd.Timedelta(days=5)}
+    stale = [k for k, v in data.items() if v.index[-1] < asof]
+    if stale:                                            # Yahoo left out the latest session for these: fetch them again
+        print(f"{len(stale)} of {len(data)} stocks lack the {asof.date()} prices - downloading them again", flush=True)
+        ymap = dict(zip(uni.symbol, uni.yahoo))
+        got = refetch_full([(k, ymap[k]) for k in stale if isinstance(ymap.get(k), str)], asof)
+        for k, full in got.items():
+            data[k] = full.iloc[-KEEP_BARS:]
+            LV[k] = levels(full); LIFE[k] = weekly(full); MON[k] = TF.resample(full, "ME")
+        n_all = len(data)
+        data = {k: v for k, v in data.items() if v.index[-1] >= asof}   # never publish yesterday's price as today's
+        print(f"fixed {len(got)}; stocks with {asof.date()} prices: {len(data)} of {n_all}", flush=True)
+        if len(data) < 0.7 * n_all:
+            sys.exit(f"Only {len(data)} of {n_all} stocks have {asof.date()} prices - not publishing stale pages")
     print("stocks with current prices:", len(data))
 
     latest_path = os.path.join(a.out, "model-a", "latest.json")
