@@ -12175,5 +12175,158 @@
 "cash": 5876886000.0,
 "balance_date": "2026-09-30",
 "asof": "2026-12-30"
+},
+"OPTIEMUS": {
+"sector": "Technology",
+"industry": "Electronics & Computer Distribution",
+"shares": 90166450.0,
+"debt": 4176282000.0,
+"cash": 388874000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"AFFLE": {
+"sector": "Communication Services",
+"industry": "Advertising Agencies",
+"shares": 143895827.0,
+"debt": 52570000.0,
+"cash": 22016660000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"MANORAMA": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 63122390.0,
+"debt": 5178711000.0,
+"cash": 4751391000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"E2E": {
+"sector": "Technology",
+"industry": "Software\u2014Infrastructure",
+"shares": 205390390.0,
+"debt": 4971502000.0,
+"cash": 7490121000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"NAVA": {
+"sector": "Industrials",
+"industry": "Conglomerates",
+"shares": 283312597.0,
+"debt": 30052022000.0,
+"cash": 34433783000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"RELIANCE": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"shares": 13532472634.0,
+"debt": 4053220000000.0,
+"cash": 3279970000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"AMANTA": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 38829351.0,
+"debt": 2038837000.0,
+"cash": 271559000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"ADANIENT": {
+"sector": "Energy",
+"industry": "Thermal Coal",
+"shares": 1353722600.0,
+"debt": 1179329400000.0,
+"cash": 256151900000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"GRMOVER": {
+"sector": "Consumer Defensive",
+"industry": "Packaged Foods",
+"shares": 207210000.0,
+"debt": 2863646000.0,
+"cash": 788360000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"WANBURY": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers\u2014Specialty & Generic",
+"shares": 34966928.0,
+"debt": 2366802000.0,
+"cash": 128681000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"HAPPSTMNDS": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"shares": 150261936.0,
+"debt": 16657800000.0,
+"cash": 19012500000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"ADANIPOWER": {
+"sector": "Utilities",
+"industry": "Utilities\u2014Independent Power Producers",
+"shares": 19284694705.0,
+"debt": 630611100000.0,
+"cash": 169212400000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"KSB": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"shares": 174039220.0,
+"debt": 63000000.0,
+"cash": 2069000000.0,
+"balance_date": "2026-06-30",
+"asof": "2026-12-31"
+},
+"VEDL": {
+"sector": "Basic Materials",
+"industry": "Other Industrial Metals & Mining",
+"shares": 3904801732.0,
+"debt": 311130000000.0,
+"cash": 269640000000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"TEJASNET": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"shares": 178141021.0,
+"debt": 49698600000.0,
+"cash": 5082100000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"GUJENERGY": {
+"sector": "Utilities",
+"industry": "Utilities\u2014Regulated Gas",
+"shares": 938230849.0,
+"debt": 34273700000.0,
+"cash": 90168300000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
+},
+"AYE": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"shares": 245006942.0,
+"debt": 59049300000.0,
+"cash": 13416600000.0,
+"balance_date": "2026-09-30",
+"asof": "2026-12-31"
 }
 }
